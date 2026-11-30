@@ -105,9 +105,9 @@ test('anonymous route succeeds without Authorization and returns stable errors, 
   assert.equal((await second.json()).image.base64,png)
 })
 
-test('optional image accepts null and rejects URLs, malformed base64 and oversized data', () => {
+test('optional image accepts null and rejects malformed base64 and oversized data', () => {
   assert.equal(lib.parseLogoInput({prompt:'logo',image:null}).image,undefined)
-  for(const image of ['',123,{},'https://example.com/a.png','data:image/svg+xml;base64,PHN2Zz4=','data:image/png;base64,abcd!', 'data:image/png;base64,abc']) {
+  for(const image of ['',123,{},'data:image/svg+xml;base64,PHN2Zz4=','data:image/png;base64,abcd!', 'data:image/png;base64,abc']) {
     assert.throws(()=>lib.parseLogoInput({prompt:'logo',image}),{code:'INVALID_IMAGE'})
   }
   assert.throws(()=>lib.parseLogoInput({prompt:'logo',image:'data:image/png;base64,'+Buffer.alloc(lib.MAX_LOGO_IMAGE_BYTES+1).toString('base64')}),{code:'IMAGE_TOO_LARGE'})
@@ -157,4 +157,32 @@ test('edit requests preserve billing error mapping without retries', async () =>
   let calls=0
   await assert.rejects(lib.generateLogo(lib.parseLogoInput({prompt:'logo',image:`data:image/png;base64,${bytes.toString('base64')}`}), 'u',{env,fetch:async()=>{calls++;return Response.json({error:{code:'credit_balance_exhausted'}},{status:429})}}),{code:'OPENAI_QUOTA_EXCEEDED'})
   assert.equal(calls,1)
+})
+
+test('HTTP and HTTPS image URLs are passed unchanged only to OpenAI edits', async () => {
+  for (const image of ['http://images.example.com/logo.png','https://cdn.example.com/image?signature=a%2Bb%2Fc&expires=2000000000']) {
+    let calls=0
+    await lib.generateLogo(lib.parseLogoInput({prompt:'make it blue',background:'opaque',image}),'u',{env,fetch:async(url,init)=>{
+      calls++
+      assert.equal(url,'https://api.openai.com/v1/images/edits')
+      const body=JSON.parse(init.body)
+      assert.equal(body.images[0].image_url,image)
+      assert.equal(body.background,'opaque')
+      return success()
+    }})
+    assert.equal(calls,1)
+  }
+})
+test('rejects malformed, unsupported, credential-bearing and oversized image URLs', () => {
+  for(const image of ['https://','https://bad host/image.png','file:///tmp/image.png','ftp://example.com/a.png','https://user:pass@example.com/a.png','https://example.com/a.png#fragment','https://example.com/'+ 'x'.repeat(8192)]) {
+    assert.throws(()=>lib.parseLogoInput({prompt:'logo',image}),{code:'INVALID_IMAGE'})
+  }
+})
+test('unreadable upstream image URLs return actionable sanitized errors', async () => {
+  await assert.rejects(lib.generateLogo(lib.parseLogoInput({prompt:'logo',image:'https://example.com/a.png?secret=private'}),'u',{env,fetch:async()=>Response.json({error:{code:'invalid_image_url',message:'secret=private'}},{status:400})}),e=>e.code==='INVALID_IMAGE' && e.status===400 && !e.message.includes('secret'))
+})
+test('anonymous HTTP route accepts an optional remote image URL', async () => {
+  const image='https://example.com/logo.png'
+  const response=await route(async input=>{assert.equal(input.image,image);return {image:{base64:png}}})(req(JSON.stringify({prompt:'logo',image})))
+  assert.equal(response.status,200)
 })

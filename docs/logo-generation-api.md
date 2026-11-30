@@ -31,12 +31,23 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
 - `prompt`：必填，去除首尾空白后 1–4000 个字符。
 - `background`：可选，`transparent`（默认）或 `opaque`。
 - 每次固定生成 1 张 1024×1024 PNG，medium 质量。客户端不能指定模型、批量数或质量。
-- `image`：可选，单张图片的 Base64 Data URL，例如 `data:image/png;base64,...`。省略或传 `null` 表示不使用图片；空字符串报错。支持 PNG、JPEG、WebP，不接受图片 URL、SVG、动画或图片数组。
-- 图片解码后最多 5 MiB、1600 万像素，服务端检查真实格式与解码有效性。
+- `image`：可选，单张图片的 HTTP/HTTPS URL 或 Base64 Data URL，例如 `data:image/png;base64,...`。省略或传 `null` 表示不使用图片；空字符串报错。支持 PNG、JPEG、WebP，不接受 SVG、动画或图片数组。
+- Base64 图片解码后最多 5 MiB、1600 万像素，服务端检查真实格式与解码有效性。
+- 图片 URL 最长 8192 个字符，不能含用户名/密码、空白或 `#` 片段。URL（含签名查询参数）原样提交给 OpenAI，由 OpenAI 下载；本后端不下载远程图片，也不向图片地址发送 API Key。链接必须可从公网直接获取图片，无需 Cookie 或额外鉴权头；可使用有效期足够长的签名链接。远程图片的大小、格式及可读性由 OpenAI 校验，Base64 的本地大小/像素校验不适用于 URL。
 - 请求体必须为 JSON 对象：带图片时最多 7 MiB，不带图片时最多 32 KiB。部署网关/反向代理的请求体限制应至少为 7 MiB。
 - 图片编辑还会产生图片输入 token 费用。
 
-### 图片 + 描述生成
+### 图片 URL + 描述生成
+
+```bash
+curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"保留主体结构，改为蓝金配色","background":"transparent","image":"https://example.com/reference-logo.png"}'
+```
+
+将示例 URL 换为实际可访问的图片直链。仍可省略 `image`，仅使用描述生成。
+
+### Base64 图片 + 描述生成
 
 ```json
 {
@@ -95,7 +106,7 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
 | --- | --- | --- |
 | 400 | INVALID_INPUT | 修改 JSON、描述或背景参数 |
 | 413 | INPUT_TOO_LARGE | 缩小请求体 |
-| 400 | INVALID_IMAGE | 提供有效的 PNG/JPEG/WebP Data URL，检查格式、动画和像素上限 |
+| 400 | INVALID_IMAGE | 检查图片 URL 格式、可访问性和有效期，或 Base64 图片格式、动画和像素上限 |
 | 413 | IMAGE_TOO_LARGE | 将图片压缩到 5 MiB 以内 |
 | 415 | INVALID_CONTENT_TYPE | 使用 application/json |
 | 429 | LOGO_BUSY / LOGO_RATE_LIMITED | 等待 Retry-After 指定秒数 |

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto"
+import { URL } from "node:url"
 import sharp from "sharp"
 
 export const MAX_LOGO_IMAGE_BYTES = 5 * 1024 * 1024
@@ -6,12 +7,23 @@ export const MAX_LOGO_REQUEST_BYTES = 7 * 1024 * 1024
 
 function parseImage(value: unknown): string | undefined {
   if (value == null) return undefined
-  if (typeof value !== "string") throw new LogoError("INVALID_IMAGE", "image 必须为图片 Base64 Data URL", 400)
+  if (typeof value !== "string") throw new LogoError("INVALID_IMAGE", "image 必须为 HTTP/HTTPS 图片 URL 或 Base64 Data URL", 400)
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value)
+      if (value.length > 8192 || /\s/.test(value) || !url.hostname || url.username || url.password || url.hash) throw new Error("Invalid URL")
+      // Forward the original URL, preserving signed query strings. Never fetch
+      // user-supplied URLs from this backend or forward our Authorization to them.
+      return value
+    } catch {
+      throw new LogoError("INVALID_IMAGE", "图片 URL 无效，不能含登录凭据、空白或片段，且不能超过 8192 个字符", 400)
+    }
+  }
   if (value.length > Math.ceil(MAX_LOGO_IMAGE_BYTES / 3) * 4 + 32) {
     throw new LogoError("IMAGE_TOO_LARGE", "图片不能超过 5 MiB", 413)
   }
   const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value)
-  if (!match || match[2].length % 4 !== 0) throw new LogoError("INVALID_IMAGE", "image 仅支持 PNG、JPEG 或 WebP 的 Base64 Data URL", 400)
+  if (!match || match[2].length % 4 !== 0) throw new LogoError("INVALID_IMAGE", "image 仅支持 HTTP/HTTPS 图片 URL 或 PNG、JPEG、WebP 的 Base64 Data URL", 400)
   const bytes = Buffer.from(match[2], "base64")
   if (bytes.length > MAX_LOGO_IMAGE_BYTES) throw new LogoError("IMAGE_TOO_LARGE", "图片不能超过 5 MiB", 413)
   if (bytes.toString("base64") !== match[2]) throw new LogoError("INVALID_IMAGE", "图片 Base64 编码无效", 400)
@@ -67,6 +79,9 @@ function upstreamError(status: number, payload: unknown, retryHeader: string | n
   if (quotaCodes.includes(String(error.code)) || error.type === "insufficient_quota") {
     return new LogoError("OPENAI_QUOTA_EXCEEDED", "图片生成服务额度不足，请联系管理员充值或调整额度", 503)
   }
+  if (status === 400 && ["invalid_image_url", "invalid_image", "image_parse_error", "image_download_failed", "invalid_image_format"].includes(String(error.code))) {
+    return new LogoError("INVALID_IMAGE", "OpenAI 无法读取图片，请检查图片格式、URL 公网访问权限或链接是否过期", 400)
+  }
   if (status === 401) return new LogoError("OPENAI_AUTH_ERROR", "图片生成服务密钥无效，请联系管理员", 503)
   if (status === 403 || status === 404) return new LogoError("OPENAI_ACCESS_DENIED", "图片生成模型不可用或无访问权限，请联系管理员", 503)
   if (["content_policy_violation", "moderation_blocked", "safety_violations"].includes(String(error.code))) {
@@ -87,7 +102,7 @@ export async function generateLogo(input: ReturnType<typeof parseLogoInput>, use
   const env = options.env ?? process.env
   const apiKey = env.OPENAI_API_KEY?.trim()
   if (!apiKey) throw new LogoError("LOGO_NOT_CONFIGURED", "图片生成服务尚未配置，请联系管理员", 503)
-  if (input.image) await validateImage(input.image)
+  if (input.image?.startsWith("data:")) await validateImage(input.image)
   const model = env.OPENAI_LOGO_MODEL?.trim() || "gpt-image-2.6-flare"
   const configuredTimeout = Number(env.OPENAI_LOGO_TIMEOUT_MS ?? 180000)
   const timeout = Number.isInteger(configuredTimeout) && configuredTimeout >= 1000 && configuredTimeout <= 240000 ? configuredTimeout : 180000
