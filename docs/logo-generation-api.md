@@ -20,7 +20,21 @@ OPENAI_LOGO_TIMEOUT_MS=180000
 
 Key 不能放入客户端、`NEXT_PUBLIC_*`、日志或版本库。模型可通过环境变量调整，但必须支持当前 PNG、透明背景和 medium quality 参数。超时允许 1000–240000 毫秒，非法配置回退到 180000。部署平台、反向代理及客户端需允许至少 300 秒的请求时长；路由 `maxDuration=300` 不能覆盖代理自身的超时设置。
 
-## 请求
+## 请求参数
+
+使用 `POST`，请求头为 `Content-Type: application/json`，无需登录 token。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `prompt` | string | 是 | 生成或修改要求，去除首尾空白后 1–4000 个字符 |
+| `background` | string | 否 | `transparent`（默认，透明背景）或 `opaque`（不透明背景） |
+| `image` | string / null | 否 | 单张参考图片的 HTTP/HTTPS URL 或 Base64 Data URL；省略或 `null` 表示纯文字生成 |
+
+`image` 是一个字符串，不是对象或数组；不需要另传 `image_url` 字段。每次固定返回 1 张 1024×1024、medium 质量的 PNG，客户端不能指定模型、批量数或质量。
+
+## 调用示例
+
+### 方式一：仅描述，不传图片
 
 ```bash
 curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
@@ -28,16 +42,7 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
   -d '{"prompt":"为一家名叫山间咖啡的咖啡店设计简约绿色 Logo，包含山峰和咖啡杯","background":"transparent"}'
 ```
 
-- `prompt`：必填，去除首尾空白后 1–4000 个字符。
-- `background`：可选，`transparent`（默认）或 `opaque`。
-- 每次固定生成 1 张 1024×1024 PNG，medium 质量。客户端不能指定模型、批量数或质量。
-- `image`：可选，单张图片的 HTTP/HTTPS URL 或 Base64 Data URL，例如 `data:image/png;base64,...`。省略或传 `null` 表示不使用图片；空字符串报错。支持 PNG、JPEG、WebP，不接受 SVG、动画或图片数组。
-- Base64 图片解码后最多 5 MiB、1600 万像素，服务端检查真实格式与解码有效性。
-- 图片 URL 最长 8192 个字符，不能含用户名/密码、空白或 `#` 片段。URL（含签名查询参数）原样提交给 OpenAI，由 OpenAI 下载；本后端不下载远程图片，也不向图片地址发送 API Key。链接必须可从公网直接获取图片，无需 Cookie 或额外鉴权头；可使用有效期足够长的签名链接。远程图片的大小、格式及可读性由 OpenAI 校验，Base64 的本地大小/像素校验不适用于 URL。
-- 请求体必须为 JSON 对象：带图片时最多 7 MiB，不带图片时最多 32 KiB。部署网关/反向代理的请求体限制应至少为 7 MiB。
-- 图片编辑还会产生图片输入 token 费用。
-
-### 图片 URL + 描述生成
+### 方式二：图片 URL + 描述
 
 ```bash
 curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
@@ -45,9 +50,11 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
   -d '{"prompt":"保留主体结构，改为蓝金配色","background":"transparent","image":"https://example.com/reference-logo.png"}'
 ```
 
-将示例 URL 换为实际可访问的图片直链。仍可省略 `image`，仅使用描述生成。
+将示例 URL 换为实际可访问的图片直链，例如腾讯 COS 对象地址，而不是相册分享页或 HTML 网页。
 
-### Base64 图片 + 描述生成
+本服务将 `image` 原样放入 OpenAI 请求的 `images[0].image_url`，由 OpenAI 下载参考图。签名 URL 的查询参数会一并保留，因此不要去掉 `?` 后面的签名和有效期参数。
+
+### 方式三：Base64 图片 + 描述
 
 ```json
 {
@@ -74,6 +81,16 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
   --data-binary @/tmp/logo-edit-request.json
 ```
 
+## 输入限制
+
+- `image` 省略或传 `null` 时不使用图片；空字符串报错。参考图片应为 PNG、JPEG 或 WebP。Base64 输入在本地拒绝 SVG、动画和图片数组；远程图片由 OpenAI 检查。
+- Base64 图片解码后最多 5 MiB、1600 万像素，服务端检查真实格式与解码有效性。
+- 图片 URL 最长 8192 个字符，不能含用户名/密码、空白或 `#` 片段。URL（含签名查询参数）原样提交给 OpenAI，由 OpenAI 下载；本后端不下载远程图片，也不向图片地址发送 API Key。链接必须可从公网直接获取图片，无需 Cookie 或额外鉴权头；可使用有效期足够长的签名链接。远程图片的大小、格式及可读性由 OpenAI 校验，Base64 的本地大小/像素校验不适用于 URL。
+- 请求体必须为 JSON 对象：带图片时最多 7 MiB，不带图片时最多 32 KiB。部署网关/反向代理的请求体限制应至少为 7 MiB。
+- 图片编辑还会产生图片输入 token 费用。
+
+## 成功响应
+
 成功返回 HTTP 200：
 
 ```json
@@ -89,6 +106,37 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
 ```
 
 网页可将 `data:image/png;base64,` 与 `image.base64` 拼接作为图片 src；移动端可解码 Base64 保存为 PNG。接口不存储图片，也不返回永久 URL。Base64 响应可能较大，需检查部署平台响应大小限制。
+
+### JavaScript 调用与图片展示
+
+以下示例适用于同源网页；Node.js 客户端可将请求地址换为完整的线上 URL。跨域网页需通过自己的后端转发，当前接口未配置跨域 CORS。
+
+```javascript
+async function generateLogo(prompt, image) {
+  const response = await fetch("/api/logo/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      prompt,
+      background: "transparent",
+      ...(image ? { image } : {}),
+    }),
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(`${result.code}: ${result.error}`);
+  }
+  return `data:${result.image.mimeType};base64,${result.image.base64}`;
+}
+
+// 不传第二个参数：纯文字生成
+// const src = await generateLogo("绿色咖啡店 Logo");
+// 传图片直链：参考图片生成
+const src = await generateLogo("保留主体结构，改为蓝金配色", "https://example.com/logo.png");
+document.querySelector("#logo-preview").src = src;
+```
+
+`#logo-preview` 应为页面中已有的 `<img>` 元素。Base64 图片同样可作为第二个参数传入。
 
 ## 错误
 
@@ -126,7 +174,7 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
 
 限流和临时上游故障还包含 `retryAfter` 秒数及 `Retry-After` 响应头。服务端不自动重试付费请求。超时、断连或取消不保证上游停止计费，客户端不要对所有失败无条件重试。本接口没有持久化任务和幂等重放，客户端应禁用重复点击。
 
-所有匿名请求共用公共预算：单进程每分钟最多 3 次，最多 1 个进行中请求；失败请求也计入窗口。不使用客户端可伪造的 IP 请求头作为限流身份。进程重启后清空，多实例部署需要网关或共享存储的全局限流/预算控制。这不是每日消费额度机制。
+所有匿名请求共用公共预算：单进程每分钟最多 3 次，最多 1 个进行中请求；通过请求体解析并进入生成流程的失败请求也计入窗口。不使用客户端可伪造的 IP 请求头作为限流身份。进程重启后清空，多实例部署需要网关或共享存储的全局限流/预算控制。这不是每日消费额度机制。
 
 所有响应 `Cache-Control: no-store`。日志仅输出内部错误码和 HTTP 状态，不输出描述、图片、Key 或 OpenAI 原始错误。
 
@@ -137,6 +185,8 @@ npm run test:logo
 ```
 
 使用模拟 OpenAI 响应验证真实服务和匿名路由代码，无需数据库连接或 API 额度。真实生成还需部署环境具备网络连接、有效额度和模型权限。
+
+2026-11-30 本地 HTTP 实测：纯文字、Base64 参考图和 HTTP/HTTPS URL 传参流程均已覆盖测试；其中 COS HTTPS 图片直链实测返回 HTTP 200，约 12.6 秒生成 1024×1024 PNG。本地调用 OpenAI 使用美国代理。耗时为单次记录，不代表服务时延保证；HTTP 明文 URL 的传参通过模拟测试，真实远程下载验证使用的是 HTTPS。
 
 参考：[OpenAI 图片生成文档](https://developers.openai.com/api/docs/guides/image-generation)、[OpenAI 错误码](https://developers.openai.com/api/docs/guides/error-codes)。
 
