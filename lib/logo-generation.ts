@@ -1,4 +1,36 @@
 import { createHash } from "node:crypto"
+import sharp from "sharp"
+
+export const MAX_LOGO_IMAGE_BYTES = 5 * 1024 * 1024
+export const MAX_LOGO_REQUEST_BYTES = 7 * 1024 * 1024
+
+function parseImage(value: unknown): string | undefined {
+  if (value == null) return undefined
+  if (typeof value !== "string") throw new LogoError("INVALID_IMAGE", "image 必须为图片 Base64 Data URL", 400)
+  if (value.length > Math.ceil(MAX_LOGO_IMAGE_BYTES / 3) * 4 + 32) {
+    throw new LogoError("IMAGE_TOO_LARGE", "图片不能超过 5 MiB", 413)
+  }
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value)
+  if (!match || match[2].length % 4 !== 0) throw new LogoError("INVALID_IMAGE", "image 仅支持 PNG、JPEG 或 WebP 的 Base64 Data URL", 400)
+  const bytes = Buffer.from(match[2], "base64")
+  if (bytes.length > MAX_LOGO_IMAGE_BYTES) throw new LogoError("IMAGE_TOO_LARGE", "图片不能超过 5 MiB", 413)
+  if (bytes.toString("base64") !== match[2]) throw new LogoError("INVALID_IMAGE", "图片 Base64 编码无效", 400)
+  return value
+}
+
+async function validateImage(image: string) {
+  const mime = image.slice(11, image.indexOf(";"))
+  const bytes = Buffer.from(image.slice(image.indexOf(",") + 1), "base64")
+  try {
+    const decoded = sharp(bytes, { limitInputPixels: 16_000_000, failOn: "warning" })
+    const metadata = await decoded.metadata()
+    if (metadata.format !== mime || (metadata.pages ?? 1) !== 1) throw new Error("Unsupported image")
+    // Decode pixels too: metadata alone can accept truncated image files.
+    await decoded.stats()
+  } catch {
+    throw new LogoError("INVALID_IMAGE", "图片无效、格式不匹配、含动画或超过 1600 万像素", 400)
+  }
+}
 
 export class LogoError extends Error {
   constructor(
@@ -22,7 +54,7 @@ export function parseLogoInput(value: unknown) {
   if (background !== "transparent" && background !== "opaque") {
     throw new LogoError("INVALID_INPUT", "background 仅支持 transparent 或 opaque", 400)
   }
-  return { prompt: body.prompt.trim(), background }
+  return { prompt: body.prompt.trim(), background, image: parseImage(body.image) }
 }
 
 function object(value: unknown): Record<string, unknown> {
@@ -55,6 +87,7 @@ export async function generateLogo(input: ReturnType<typeof parseLogoInput>, use
   const env = options.env ?? process.env
   const apiKey = env.OPENAI_API_KEY?.trim()
   if (!apiKey) throw new LogoError("LOGO_NOT_CONFIGURED", "图片生成服务尚未配置，请联系管理员", 503)
+  if (input.image) await validateImage(input.image)
   const model = env.OPENAI_LOGO_MODEL?.trim() || "gpt-image-2.6-flare"
   const configuredTimeout = Number(env.OPENAI_LOGO_TIMEOUT_MS ?? 180000)
   const timeout = Number.isInteger(configuredTimeout) && configuredTimeout >= 1000 && configuredTimeout <= 240000 ? configuredTimeout : 180000
@@ -62,7 +95,7 @@ export async function generateLogo(input: ReturnType<typeof parseLogoInput>, use
   const signal = options.signal ? AbortSignal.any([timeoutSignal, options.signal]) : timeoutSignal
   try {
     // No automatic retries: a lost response may already have incurred a charge.
-    const response = await (options.fetch ?? fetch)("https://api.openai.com/v1/images/generations", {
+    const response = await (options.fetch ?? fetch)(`https://api.openai.com/v1/images/${input.image ? "edits" : "generations"}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       signal,
@@ -70,8 +103,11 @@ export async function generateLogo(input: ReturnType<typeof parseLogoInput>, use
       body: JSON.stringify({
         model, n: 1, size: "1024x1024", quality: "medium", output_format: "png",
         background: input.background,
+        ...(input.image ? { images: [{ image_url: input.image }] } : {}),
         safety_identifier: createHash("sha256").update(`logo:${userID}`).digest("hex"),
-        prompt: "Create a professional logo from the following brief. Use a clear, centered composition, crisp shapes and generous padding. Return only the logo, without a presentation mockup. Include text only if requested in the brief.\n\n" + input.prompt,
+        prompt: (input.image
+          ? "Create a new professional logo using the supplied image as a reference. Follow the brief for what to preserve and change. "
+          : "Create a professional logo from the following brief. ") + "Use a clear, centered composition, crisp shapes and generous padding. Return only the logo, without a presentation mockup. Include text only if requested in the brief.\n\n" + input.prompt,
       }),
     })
     const payload: unknown = await response.json().catch((error: unknown) => {

@@ -6,7 +6,7 @@ const ts = require('typescript')
 function load(path, deps = {}) {
   const exports = {}
   vm.runInNewContext(ts.transpileModule(readFileSync(require.resolve(path), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   }).outputText, { exports, require: name => deps[name] ?? require(name), process, Buffer, AbortSignal, Response, console, fetch })
   return exports
 }
@@ -103,4 +103,58 @@ test('anonymous route succeeds without Authorization and returns stable errors, 
   assert.equal(second.status,200)
   assert.equal(second.headers.get('cache-control'),'no-store')
   assert.equal((await second.json()).image.base64,png)
+})
+
+test('optional image accepts null and rejects URLs, malformed base64 and oversized data', () => {
+  assert.equal(lib.parseLogoInput({prompt:'logo',image:null}).image,undefined)
+  for(const image of ['',123,{},'https://example.com/a.png','data:image/svg+xml;base64,PHN2Zz4=','data:image/png;base64,abcd!', 'data:image/png;base64,abc']) {
+    assert.throws(()=>lib.parseLogoInput({prompt:'logo',image}),{code:'INVALID_IMAGE'})
+  }
+  assert.throws(()=>lib.parseLogoInput({prompt:'logo',image:'data:image/png;base64,'+Buffer.alloc(lib.MAX_LOGO_IMAGE_BYTES+1).toString('base64')}),{code:'IMAGE_TOO_LARGE'})
+})
+
+test('PNG, JPEG and WebP reference images use edits with preserved prompt and background', async () => {
+  const sharp=require('sharp')
+  for(const format of ['png','jpeg','webp']) {
+    const bytes=await sharp({create:{width:16,height:16,channels:3,background:'#00aa55'}}).toFormat(format).toBuffer()
+    const image=`data:image/${format};base64,${bytes.toString('base64')}`
+    const result=await lib.generateLogo(lib.parseLogoInput({prompt:'change to blue',background:'opaque',image}),'public-logo',{env,fetch:async(url,init)=>{
+      assert.equal(url,'https://api.openai.com/v1/images/edits')
+      const body=JSON.parse(init.body)
+      assert.deepEqual(body.images,[{image_url:image}])
+      assert.match(body.prompt,/change to blue/)
+      assert.match(body.prompt,/supplied image/)
+      assert.equal(body.background,'opaque')
+      assert.equal(body.n,1)
+      return success()
+    }})
+    assert.equal(result.image.base64,png)
+  }
+})
+
+test('invalid, truncated, mismatched and oversized pixel images never reach OpenAI', async () => {
+  const sharp=require('sharp')
+  const bytes=await sharp({create:{width:16,height:16,channels:3,background:'#00aa55'}}).png().toBuffer()
+  const large=await sharp({create:{width:4001,height:4000,channels:3,background:'#00aa55'}}).png().toBuffer()
+  for(const image of ['data:image/png;base64,aGVsbG8=',`data:image/jpeg;base64,${bytes.toString('base64')}`,`data:image/png;base64,${bytes.subarray(0,45).toString('base64')}`,`data:image/png;base64,${large.toString('base64')}`]) {
+    await assert.rejects(lib.generateLogo(lib.parseLogoInput({prompt:'logo',image}),'u',{env,fetch:()=>{assert.fail('must not call upstream')}}),{code:'INVALID_IMAGE'})
+  }
+})
+
+test('route forwards optional image and rejects actual oversized bodies without Content-Length', async () => {
+  let calls=0
+  const handler=route(async input=>{calls++;assert.equal(input.image,`data:image/png;base64,${png}`);return {image:{base64:png}}})
+  const imageRequest=req(JSON.stringify({prompt:'logo',image:`data:image/png;base64,${png}`}))
+  assert.equal((await handler(imageRequest)).status,200)
+  const tooLarge=await handler(req(JSON.stringify({prompt:'logo',image:'x'.repeat(lib.MAX_LOGO_REQUEST_BYTES)})))
+  assert.equal(tooLarge.status,413)
+  assert.equal((await tooLarge.json()).code,'INPUT_TOO_LARGE')
+  assert.equal(calls,1)
+})
+
+test('edit requests preserve billing error mapping without retries', async () => {
+  const bytes=await require('sharp')({create:{width:16,height:16,channels:3,background:'#00aa55'}}).png().toBuffer()
+  let calls=0
+  await assert.rejects(lib.generateLogo(lib.parseLogoInput({prompt:'logo',image:`data:image/png;base64,${bytes.toString('base64')}`}), 'u',{env,fetch:async()=>{calls++;return Response.json({error:{code:'credit_balance_exhausted'}},{status:429})}}),{code:'OPENAI_QUOTA_EXCEEDED'})
+  assert.equal(calls,1)
 })

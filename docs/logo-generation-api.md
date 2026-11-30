@@ -2,6 +2,12 @@
 
 `POST /api/logo/generate`，公开匿名接口，无需登录，也无需 Authorization 请求头。OpenAI Key 仅保存在服务端。服务端直接调用 OpenAI Images API，不需要新增 npm 依赖或数据库迁移。
 
+线上接口：`POST https://teamspace.timeprint.net/api/logo/generate`。
+
+本地调试地址：`POST http://localhost:3000/api/logo/generate`。
+
+不传 `image` 时按文字生成；传 `image` 时结合参考图片和文字生成新 Logo，服务端自动调用 OpenAI `/v1/images/edits`。返回结构保持一致。
+
 ## 服务端配置
 
 在 `.env` 或部署平台配置以下变量，重启服务后生效：
@@ -17,7 +23,7 @@ Key 不能放入客户端、`NEXT_PUBLIC_*`、日志或版本库。模型可通�
 ## 请求
 
 ```bash
-curl --max-time 300 http://localhost:3000/api/logo/generate \
+curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
   -H 'Content-Type: application/json' \
   -d '{"prompt":"为一家名叫山间咖啡的咖啡店设计简约绿色 Logo，包含山峰和咖啡杯","background":"transparent"}'
 ```
@@ -25,7 +31,37 @@ curl --max-time 300 http://localhost:3000/api/logo/generate \
 - `prompt`：必填，去除首尾空白后 1–4000 个字符。
 - `background`：可选，`transparent`（默认）或 `opaque`。
 - 每次固定生成 1 张 1024×1024 PNG，medium 质量。客户端不能指定模型、批量数或质量。
-- 请求体最多 32 KB，必须为 JSON 对象。
+- `image`：可选，单张图片的 Base64 Data URL，例如 `data:image/png;base64,...`。省略或传 `null` 表示不使用图片；空字符串报错。支持 PNG、JPEG、WebP，不接受图片 URL、SVG、动画或图片数组。
+- 图片解码后最多 5 MiB、1600 万像素，服务端检查真实格式与解码有效性。
+- 请求体必须为 JSON 对象：带图片时最多 7 MiB，不带图片时最多 32 KiB。部署网关/反向代理的请求体限制应至少为 7 MiB。
+- 图片编辑还会产生图片输入 token 费用。
+
+### 图片 + 描述生成
+
+```json
+{
+  "prompt": "保留参考图的山峰和咖啡杯结构，改为蓝金配色，简化线条",
+  "background": "transparent",
+  "image": "data:image/png;base64,<图片的完整 Base64>"
+}
+```
+
+从本地 PNG 文件构造请求（将 `reference.png` 换成实际文件；JPEG/WebP 需对应修改 MIME 类型）：
+
+```bash
+python3 - <<'PYIMAGE' > /tmp/logo-edit-request.json
+import base64, json
+from pathlib import Path
+print(json.dumps({
+    "prompt": "保留参考图的主体结构，改为蓝金配色，简化线条",
+    "background": "transparent",
+    "image": "data:image/png;base64," + base64.b64encode(Path("reference.png").read_bytes()).decode()
+}))
+PYIMAGE
+curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
+  -H 'Content-Type: application/json' \
+  --data-binary @/tmp/logo-edit-request.json
+```
 
 成功返回 HTTP 200：
 
@@ -59,6 +95,8 @@ curl --max-time 300 http://localhost:3000/api/logo/generate \
 | --- | --- | --- |
 | 400 | INVALID_INPUT | 修改 JSON、描述或背景参数 |
 | 413 | INPUT_TOO_LARGE | 缩小请求体 |
+| 400 | INVALID_IMAGE | 提供有效的 PNG/JPEG/WebP Data URL，检查格式、动画和像素上限 |
+| 413 | IMAGE_TOO_LARGE | 将图片压缩到 5 MiB 以内 |
 | 415 | INVALID_CONTENT_TYPE | 使用 application/json |
 | 429 | LOGO_BUSY / LOGO_RATE_LIMITED | 等待 Retry-After 指定秒数 |
 | 503 | LOGO_NOT_CONFIGURED | 管理员配置服务端 Key |
@@ -90,3 +128,5 @@ npm run test:logo
 使用模拟 OpenAI 响应验证真实服务和匿名路由代码，无需数据库连接或 API 额度。真实生成还需部署环境具备网络连接、有效额度和模型权限。
 
 参考：[OpenAI 图片生成文档](https://developers.openai.com/api/docs/guides/image-generation)、[OpenAI 错误码](https://developers.openai.com/api/docs/guides/error-codes)。
+
+图片编辑参数参考：[OpenAI Images Edit API](https://developers.openai.com/api/reference/resources/images/methods/edit)。

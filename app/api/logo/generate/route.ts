@@ -1,4 +1,4 @@
-import { createLogoLimiter, generateLogo, LogoError, parseLogoInput } from "@/lib/logo-generation"
+import { createLogoLimiter, generateLogo, LogoError, MAX_LOGO_REQUEST_BYTES, parseLogoInput } from "@/lib/logo-generation"
 
 export const runtime = "nodejs"
 export const maxDuration = 300
@@ -15,13 +15,15 @@ async function readInput(req: Request) {
       const { value, done } = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > 32768) {
+      if (size > MAX_LOGO_REQUEST_BYTES) {
         await reader.cancel()
-        throw new LogoError("INPUT_TOO_LARGE", "请求体不能超过 32 KB", 413)
+        throw new LogoError("INPUT_TOO_LARGE", "请求体不能超过 7 MiB", 413)
       }
       chunks.push(value)
     }
-    return parseLogoInput(JSON.parse(Buffer.concat(chunks).toString("utf8")))
+    const body = JSON.parse(Buffer.concat(chunks).toString("utf8"))
+    if (body?.image == null && size > 32768) throw new LogoError("INPUT_TOO_LARGE", "不含图片的请求体不能超过 32 KiB", 413)
+    return parseLogoInput(body)
   } catch (error) {
     if (error instanceof LogoError) throw error
     throw new LogoError("INVALID_INPUT", "请提供有效的 JSON 请求体", 400)
