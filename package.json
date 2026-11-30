@@ -18,6 +18,7 @@
     "db:migrate:status": "prisma migrate status",
     "db:studio": "prisma studio",
     "worker:exports": "node --env-file-if-exists=.env --import tsx scripts/workspace-export-worker.ts",
+    "test:logo": "node --test scripts/logo-generation.test.cjs",
     "test:workspace": "node --import tsx --test scripts/workspace.test.ts",
     "test:verification-analytics": "node --import tsx --test scripts/verification-analytics.test.ts",
     "test:verification-analytics:browser": "playwright test --config playwright.analytics.config.ts",

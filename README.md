@@ -11,3 +11,7 @@ App 客户端如果自行检查旧 `expiresAt`，也应改为以服务端鉴权�
 长期 token 具有持续访问权限，应妥善保存；泄露时需删除对应 Session 撤销。
 
 鉴权回归测试：`node --test scripts/auth.test.cjs`。
+
+## Logo 生成接口
+
+`POST /api/logo/generate`：用户描述生成 PNG Logo，无需登录，具有公共限流。配置及调用方式见 [接口文档](docs/logo-generation-api.md)。

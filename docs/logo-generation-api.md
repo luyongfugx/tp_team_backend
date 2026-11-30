@@ -1,0 +1,92 @@
+# Logo 生成 API
+
+`POST /api/logo/generate`，公开匿名接口，无需登录，也无需 Authorization 请求头。OpenAI Key 仅保存在服务端。服务端直接调用 OpenAI Images API，不需要新增 npm 依赖或数据库迁移。
+
+## 服务端配置
+
+在 `.env` 或部署平台配置以下变量，重启服务后生效：
+
+```dotenv
+OPENAI_API_KEY=<服务端 OpenAI API Key>
+OPENAI_LOGO_MODEL=gpt-image-2.6-flare
+OPENAI_LOGO_TIMEOUT_MS=180000
+```
+
+Key 不能放入客户端、`NEXT_PUBLIC_*`、日志或版本库。模型可通过环境变量调整，但必须支持当前 PNG、透明背景和 medium quality 参数。超时允许 1000–240000 毫秒，非法配置回退到 180000。部署平台、反向代理及客户端需允许至少 300 秒的请求时长；路由 `maxDuration=300` 不能覆盖代理自身的超时设置。
+
+## 请求
+
+```bash
+curl --max-time 300 http://localhost:3000/api/logo/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"为一家名叫山间咖啡的咖啡店设计简约绿色 Logo，包含山峰和咖啡杯","background":"transparent"}'
+```
+
+- `prompt`：必填，去除首尾空白后 1–4000 个字符。
+- `background`：可选，`transparent`（默认）或 `opaque`。
+- 每次固定生成 1 张 1024×1024 PNG，medium 质量。客户端不能指定模型、批量数或质量。
+- 请求体最多 32 KB，必须为 JSON 对象。
+
+成功返回 HTTP 200：
+
+```json
+{
+  "image": {
+    "base64": "iVBORw0KGgo...",
+    "mimeType": "image/png",
+    "width": 1024,
+    "height": 1024
+  },
+  "model": "gpt-image-2.6-flare"
+}
+```
+
+网页可将 `data:image/png;base64,` 与 `image.base64` 拼接作为图片 src；移动端可解码 Base64 保存为 PNG。接口不存储图片，也不返回永久 URL。Base64 响应可能较大，需检查部署平台响应大小限制。
+
+## 错误
+
+兼容现有接口的字符串 `error`，增加稳定的 `code` 和 `retryable`；客户端应按 code 判断，不依赖中文提示。
+
+```json
+{
+  "error": "图片生成服务额度不足，请联系管理员充值或调整额度",
+  "code": "OPENAI_QUOTA_EXCEEDED",
+  "retryable": false
+}
+```
+
+| HTTP | code | 处理方式 |
+| --- | --- | --- |
+| 400 | INVALID_INPUT | 修改 JSON、描述或背景参数 |
+| 413 | INPUT_TOO_LARGE | 缩小请求体 |
+| 415 | INVALID_CONTENT_TYPE | 使用 application/json |
+| 429 | LOGO_BUSY / LOGO_RATE_LIMITED | 等待 Retry-After 指定秒数 |
+| 503 | LOGO_NOT_CONFIGURED | 管理员配置服务端 Key |
+| 503 | OPENAI_QUOTA_EXCEEDED | 管理员充值或调整项目/组织额度，不应自动重试 |
+| 503 | OPENAI_AUTH_ERROR | 管理员更换失效 Key |
+| 503 | OPENAI_ACCESS_DENIED | 检查模型名称、权限、组织验证或区域访问限制 |
+| 400 | CONTENT_REJECTED | 修改生成描述 |
+| 429 | OPENAI_RATE_LIMITED | 等待 Retry-After 指定秒数 |
+| 502 | OPENAI_UNAVAILABLE | 上游服务异常，可稍后重试 |
+| 502 | OPENAI_REQUEST_FAILED | 管理员检查模型及参数配置 |
+| 502 | OPENAI_INVALID_RESPONSE | 上游未返回有效 PNG，请人工检查 |
+| 502 | OPENAI_NETWORK_ERROR | 网络失败，生成结果未知，手动决定是否重试 |
+| 504 | OPENAI_TIMEOUT | 超时，生成结果未知，手动决定是否重试 |
+| 499 | REQUEST_CANCELLED | 客户端取消请求 |
+| 500 | INTERNAL_ERROR | 本服务内部错误 |
+
+限流和临时上游故障还包含 `retryAfter` 秒数及 `Retry-After` 响应头。服务端不自动重试付费请求。超时、断连或取消不保证上游停止计费，客户端不要对所有失败无条件重试。本接口没有持久化任务和幂等重放，客户端应禁用重复点击。
+
+所有匿名请求共用公共预算：单进程每分钟最多 3 次，最多 1 个进行中请求；失败请求也计入窗口。不使用客户端可伪造的 IP 请求头作为限流身份。进程重启后清空，多实例部署需要网关或共享存储的全局限流/预算控制。这不是每日消费额度机制。
+
+所有响应 `Cache-Control: no-store`。日志仅输出内部错误码和 HTTP 状态，不输出描述、图片、Key 或 OpenAI 原始错误。
+
+## 验证
+
+```bash
+npm run test:logo
+```
+
+使用模拟 OpenAI 响应验证真实服务和匿名路由代码，无需数据库连接或 API 额度。真实生成还需部署环境具备网络连接、有效额度和模型权限。
+
+参考：[OpenAI 图片生成文档](https://developers.openai.com/api/docs/guides/image-generation)、[OpenAI 错误码](https://developers.openai.com/api/docs/guides/error-codes)。

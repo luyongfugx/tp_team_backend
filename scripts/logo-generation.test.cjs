@@ -1,0 +1,106 @@
+const assert = require('node:assert/strict')
+const { test } = require('node:test')
+const { readFileSync } = require('node:fs')
+const vm = require('node:vm')
+const ts = require('typescript')
+function load(path, deps = {}) {
+  const exports = {}
+  vm.runInNewContext(ts.transpileModule(readFileSync(require.resolve(path), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, { exports, require: name => deps[name] ?? require(name), process, Buffer, AbortSignal, Response, console, fetch })
+  return exports
+}
+const lib = load('../lib/logo-generation.ts')
+const env = { OPENAI_API_KEY: 'test-secret' }
+const input = lib.parseLogoInput({ prompt: '  咖啡店 logo  ' })
+const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
+const success = () => Response.json({ data: [{ b64_json: png }] })
+test('validates prompt, background and malformed inputs', () => {
+  for (const body of [null, [], {}, {prompt: ''}, {prompt: 2}, {prompt:'x'.repeat(4001)}, {prompt:'x',background:'invalid'}]) assert.throws(() => lib.parseLogoInput(body), {code:'INVALID_INPUT'})
+  assert.equal(input.prompt, '咖啡店 logo')
+  assert.equal(input.background, 'transparent')
+})
+test('sends fixed cost parameters and hashed user, returns PNG', async () => {
+  let calls = 0
+  const result = await lib.generateLogo(input, 'user-email@example.com', {env, fetch: async (url, init) => {
+    calls++
+    assert.equal(url, 'https://api.openai.com/v1/images/generations')
+    const body = JSON.parse(init.body)
+    assert.equal(body.n, 1)
+    assert.equal(body.quality, 'medium')
+    assert.equal(body.output_format, 'png')
+    assert.match(body.safety_identifier, /^[a-f0-9]{64}$/)
+    assert.equal(init.headers.Authorization, 'Bearer test-secret')
+    return success()
+  }})
+  assert.equal(calls, 1)
+  assert.equal(result.image.base64, png)
+})
+test('maps quota errors separately from rate limits and hides upstream secrets', async () => {
+  for (const [status, error, code, retryable] of [
+    [429,{code:'insufficient_quota'},'OPENAI_QUOTA_EXCEEDED',false],
+    ...['credit_balance_exhausted','project_spend_limit_exceeded','organization_spend_limit_exceeded','organization_usage_limit_exceeded','billing_hard_limit_reached'].map(code => [429,{code},'OPENAI_QUOTA_EXCEEDED',false]),
+    [429,{type:'insufficient_quota'},'OPENAI_QUOTA_EXCEEDED',false],
+    [429,{code:'slow_down'},'OPENAI_RATE_LIMITED',true],
+    [401,{},'OPENAI_AUTH_ERROR',false], [403,{},'OPENAI_ACCESS_DENIED',false], [404,{},'OPENAI_ACCESS_DENIED',false],
+    [400,{code:'moderation_blocked'},'CONTENT_REJECTED',false],
+    [400,{code:'content_policy_violation'},'CONTENT_REJECTED',false],
+    [500,{},'OPENAI_UNAVAILABLE',true], [503,{},'OPENAI_UNAVAILABLE',true], [400,{},'OPENAI_REQUEST_FAILED',false],
+  ]) {
+    let calls = 0
+    await assert.rejects(lib.generateLogo(input, 'u', {env, fetch: async () => {
+      calls++
+      return Response.json({error:{...error,message:'sensitive upstream text'}},{status,headers:{'Retry-After':'12'}})
+    }}), e => e.code === code && e.retryable === retryable && !e.message.includes('sensitive'))
+    assert.equal(calls, 1)
+  }
+})
+test('handles missing key, invalid image/JSON, network and cancellation', async () => {
+  await assert.rejects(lib.generateLogo(input,'u',{env:{}, fetch: () => {throw Error('must not call')}}),{code:'LOGO_NOT_CONFIGURED'})
+  for (const response of [Response.json({}),Response.json({data:[{b64_json:'garbage'}]}),new Response('<html>bad gateway</html>')]) {
+    await assert.rejects(lib.generateLogo(input,'u',{env,fetch:async()=>response}),{code:'OPENAI_INVALID_RESPONSE'})
+  }
+  await assert.rejects(lib.generateLogo(input,'u',{env,fetch:async()=>{throw Error('secret')}}),{code:'OPENAI_NETWORK_ERROR'})
+  await assert.rejects(lib.generateLogo(input,'u',{env,signal:AbortSignal.abort(),fetch:async(_,init)=>{init.signal.throwIfAborted()}}),{code:'REQUEST_CANCELLED'})
+})
+test('timeout includes response body consumption', async () => {
+  await assert.rejects(lib.generateLogo(input,'u',{env:{...env,OPENAI_LOGO_TIMEOUT_MS:'1000'},fetch:async(_,init)=>({ok:true,json:()=>new Promise((_,reject)=> {
+    const timer=setTimeout(()=>reject(Error('test guard')),2000)
+    init.signal.addEventListener('abort',()=>{clearTimeout(timer);reject(init.signal.reason)},{once:true})
+  })})}),{code:'OPENAI_TIMEOUT'})
+})
+test('limits per-user and global concurrency, releases once, resets window', () => {
+  const acquire = lib.createLogoLimiter()
+  const release = acquire('a',0)
+  assert.throws(()=>acquire('a',1),{code:'LOGO_BUSY'})
+  const others = ['b','c','d'].map(id=>acquire(id,0))
+  assert.throws(()=>acquire('e',1),{code:'LOGO_BUSY'})
+  release(); release(); others.forEach(fn=>fn())
+  acquire('a',2)(); acquire('a',3)()
+  assert.throws(()=>acquire('a',4),{code:'LOGO_RATE_LIMITED'})
+  acquire('a',60000)()
+})
+function route(generate = lib.generateLogo) {
+  return load('../app/api/logo/generate/route.ts', {'@/lib/logo-generation':{...lib,generateLogo:generate}}).POST
+}
+const req = (body, headers = {'content-type':'application/json'}) => new Request('http://localhost/api/logo/generate',{method:'POST',headers,body})
+test('route validates JSON and byte limits before generation', async () => {
+  let calls=0
+  const handler=route(async()=>{calls++;return {}})
+  for (const [body,status,headers] of [['{',400],['null',400],['[]',400],[JSON.stringify({prompt:'x'.repeat(33000)}),413],['{}',415,{}]]) {
+    assert.equal((await handler(req(body,headers))).status,status)
+  }
+  assert.equal(calls,0)
+})
+test('anonymous route succeeds without Authorization and returns stable errors, retry headers, no cache', async () => {
+  let calls=0
+  const handler=route(async()=>{if(++calls===1)throw new lib.LogoError('OPENAI_RATE_LIMITED','繁忙',429,true,12);return {image:{base64:png}}})
+  const first=await handler(req('{"prompt":"logo"}'))
+  assert.equal(first.status,429)
+  assert.equal(first.headers.get('retry-after'),'12')
+  assert.equal((await first.json()).code,'OPENAI_RATE_LIMITED')
+  const second=await handler(req('{"prompt":"logo"}'))
+  assert.equal(second.status,200)
+  assert.equal(second.headers.get('cache-control'),'no-store')
+  assert.equal((await second.json()).image.base64,png)
+})
