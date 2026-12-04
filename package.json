@@ -22,7 +22,9 @@
     "test:workspace": "node --import tsx --test scripts/workspace.test.ts",
     "test:verification-analytics": "node --import tsx --test scripts/verification-analytics.test.ts",
     "test:verification-analytics:browser": "playwright test --config playwright.analytics.config.ts",
-    "analytics:verification:report": "node --import tsx scripts/verification-analytics-report.ts"
+    "analytics:verification:report": "node --import tsx scripts/verification-analytics-report.ts",
+    "worker:logos": "node --env-file-if-exists=.env --import tsx scripts/ai-logo-worker.ts",
+    "test:logo-jobs": "node --test scripts/ai-logo-jobs.test.cjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

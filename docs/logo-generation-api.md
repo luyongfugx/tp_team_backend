@@ -191,3 +191,63 @@ npm run test:logo
 参考：[OpenAI 图片生成文档](https://developers.openai.com/api/docs/guides/image-generation)、[OpenAI 错误码](https://developers.openai.com/api/docs/guides/error-codes)。
 
 图片编辑参数参考：[OpenAI Images Edit API](https://developers.openai.com/api/reference/resources/images/methods/edit)。
+
+## Durable Logo tasks
+
+The synchronous `/api/logo/generate` endpoint is unchanged. New clients use:
+
+- `POST /api/logo/jobs`: the same prompt/background/image fields plus a UUID `request_id`.
+- `GET /api/logo/jobs/{id}`: retrieve state; a `READY` result includes a signed COS URL,
+  SHA-256, byte length, PNG MIME type and 1024×1024 dimensions.
+- `DELETE /api/logo/jobs/{id}`: cancel pending work. Cancelling an unknown ID leaves
+  a bounded tombstone, so a delayed submission cannot start generating afterward.
+
+All three routes require `X-Logo-Owner`, a randomly generated 64-character lowercase
+hex token, durably saved by the installation before submission. Only its hash is
+stored on the server. A different owner gets 404. IDs and normalized input hashes
+provide idempotent submission: repeat the same ID/body after a lost response;
+never automatically create a new ID because a response timed out.
+
+States: `QUEUED`, `RUNNING`, `READY`, `FAILED`, `CANCELLED`, `EXPIRED`. Submitting the
+job returns immediately. A separate worker generates the image even after the app
+exits, writes a private PNG to `timeprint_ai_logo/jobs/{id}.png`, then publishes
+its object key/hash/length. The database does **not** store generated image bytes.
+Temporary GET URLs expire after 15 minutes; query the task again to refresh one.
+The client downloads with a separate request (without the owner header), verifies
+hash/size/dimensions, then atomically saves the result and indexes local history.
+
+Results remain in COS for 7 days. The worker deletes only objects under this job
+prefix and clears expired input/result metadata. Tombstones remain for a total
+of 30 days. Already-downloaded client history is independent of cloud expiry.
+Input prompts/reference images are removed from the server record after completion
+or cancellation. On restart, stale worker leases recover an already-uploaded COS
+object. If no result can be recovered, the task fails with `WORKER_INTERRUPTED`;
+there is no automatic paid retry for an unknown provider outcome.
+
+A database gate serializes admission and claims across replicas: 3 new tasks per
+minute globally, at most 8 queued/running tasks, and one active async generation.
+Legacy synchronous requests retain their existing independent limiter.
+
+### Deployment checklist
+
+1. Apply `20261204090000_ai_logo_jobs` using the normal Prisma migration deployment.
+2. Configure `AI_LOGO_COS_BUCKET` and `AI_LOGO_COS_REGION` for a private bucket.
+   Use `AI_LOGO_COS_SECRET_ID` / `AI_LOGO_COS_SECRET_KEY`, or existing
+   `TENCENT_COS_SECRET_ID` / `TENCENT_COS_SECRET_KEY`. Credentials need read, write
+   and delete access only to `timeprint_ai_logo/jobs/`. Do not alter bucket-wide
+   permissions or unrelated objects. `OPENAI_API_KEY` and existing Logo model
+   settings remain server-side.
+3. Deploy the web routes. The Nixpacks start command runs
+   `scripts/start-with-logo-worker.mjs`, supervising Next.js and a separate Logo
+   worker process with the same database and COS configuration. A crashed worker
+   restarts automatically; database leases prevent automatic paid retries.
+   Alternatively, supervise `npm run worker:logos` independently.
+   Allow active generation to finish during graceful shutdown (up to 300 seconds).
+4. Deploy `tp_ocr`'s `logo-jobs-v1` conversation capability, then distribute the
+   new iOS build. Older clients continue using the synchronous endpoint.
+5. After deployment, verify one real reference-image task, app force-quit
+   and reopen, renewed COS URLs, candidate confirmation, undo and cancellation.
+
+Local checks: `npm run test:logo`, `npm run test:logo-jobs`, Prisma schema validation,
+and TypeScript checking. Tests use fake database/COS/provider dependencies; they
+never connect to the production database, create COS objects or bill image requests.

@@ -585,3 +585,31 @@ model AIReportSharePage {
   share    AIReportShare @relation(fields: [shareId], references: [id], onDelete: Cascade)
   @@unique([shareId, position])
 }
+
+// Anonymous AI Logo jobs: owner secrets are hashed, image results expire after 7 days.
+model AILogoJob {
+  id          String   @id @db.VarChar(80)
+  ownerHash   String   @db.Char(64)
+  inputHash   String   @db.Char(64)
+  inputJSON   String?  @db.LongText
+  objectKey   String   @db.VarChar(200)
+  resultSHA   String?  @db.Char(64)
+  resultBytes Int?
+  status      String   @db.VarChar(24)
+  errorCode   String?  @db.VarChar(80)
+  leaseToken  String?  @db.VarChar(80)
+  leaseUntil  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  expiresAt   DateTime
+  @@index([status, createdAt])
+  @@index([expiresAt])
+}
+
+// Serializes admission/claims across replicas; no process-local rate-limit bypass.
+model AILogoJobGate {
+  id          Int      @id
+  revision    Int      @default(0)
+  windowStart DateTime
+  count       Int      @default(0)
+}

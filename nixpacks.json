@@ -4,6 +4,9 @@
       "nodejs-24_x"
     ]
   },
+  "start": {
+    "cmd": "exec node scripts/start-with-logo-worker.mjs"
+  },
   "phases": {
     "install": {
       "cmds": [

@@ -17,3 +17,5 @@ App 客户端如果自行检查旧 `expiresAt`，也应改为以服务端鉴权�
 `POST /api/logo/generate`：通过描述生成 PNG Logo，也支持可选 `image`（HTTP/HTTPS 图片 URL 或 PNG/JPEG/WebP Base64 Data URL）结合 `prompt` 和 `background` 生成新图；无需登录，具有公共限流。配置及调用方式见 [接口文档](docs/logo-generation-api.md)。
 
 线上接口：`POST https://teamspace.timeprint.net/api/logo/generate`。
+
+异步 Logo 任务：`/api/logo/jobs` 提交/查询/取消，独立 `npm run worker:logos` Worker 生成并存入私有 COS，支持 App 退出后领取；需新增数据库迁移和 COS 配置，详见 [Logo 接口文档](docs/logo-generation-api.md#durable-logo-tasks)。
