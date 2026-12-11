@@ -28,9 +28,10 @@ Key 不能放入客户端、`NEXT_PUBLIC_*`、日志或版本库。模型可通�
 | --- | --- | --- | --- |
 | `prompt` | string | 是 | 生成或修改要求，去除首尾空白后 1–4000 个字符 |
 | `background` | string | 否 | `transparent`（默认，透明背景）或 `opaque`（不透明背景） |
+| `size` | string | 否 | 默认 `1024x1024`（兼容老版本）；显式传 `512x512` 返回小图 |
 | `image` | string / null | 否 | 单张参考图片的 HTTP/HTTPS URL 或 Base64 Data URL；省略或 `null` 表示纯文字生成 |
 
-`image` 是一个字符串，不是对象或数组；不需要另传 `image_url` 字段。每次固定返回 1 张 512×512、low 质量的 PNG，客户端不能指定模型、批量数或质量。上游以 low 质量生成 816×816（满足最小像素限制的正方形尺寸），后端保留透明通道并缩放为 512×512 后返回或上传 COS。
+`image` 是一个字符串，不是对象或数组；不需要另传 `image_url` 字段。每次返回 1 张 low 质量 PNG，默认 1024×1024。只有显式传 `size: "512x512"` 时，上游生成 816×816，后端保留不透明/透明性质缩为 512×512 后返回或上传 COS。同步与异步接口均支持该参数。
 
 ## 调用示例
 
@@ -98,8 +99,8 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
   "image": {
     "base64": "iVBORw0KGgo...",
     "mimeType": "image/png",
-    "width": 512,
-    "height": 512
+    "width": 1024,
+    "height": 1024
   },
   "model": "gpt-image-2.6-flare"
 }
@@ -200,7 +201,7 @@ The synchronous `/api/logo/generate` endpoint is unchanged. New clients use:
 
 - `POST /api/logo/jobs`: the same prompt/background/image fields plus a UUID `request_id`.
 - `GET /api/logo/jobs/{id}`: retrieve state; a `READY` result includes a signed COS URL,
-  SHA-256, byte length, PNG MIME type and 512×512 dimensions for new results. Previously generated
+  SHA-256, byte length, PNG MIME type and 1024×1024 dimensions by default (512×512 with explicit `size="512x512"`). Previously generated
   1024×1024 results retain their original dimensions, read from COS metadata
   (legacy objects without dimension metadata default to 1024×1024).
 - `DELETE /api/logo/jobs/{id}`: cancel pending work. Cancelling an unknown ID leaves

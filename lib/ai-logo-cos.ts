@@ -23,14 +23,14 @@ export async function uploadLogoAsset(key: string, base64: string): Promise<Logo
   const bytes = Buffer.from(base64, "base64")
   if (bytes.length === 0 || bytes.length > MAX_LOGO_RESULT) throw new LogoError("INVALID_RESULT", "Invalid logo result", 502)
   const image = sharp(bytes, { limitInputPixels: 1048576, failOn: "warning" }), info = await image.metadata()
-  if (info.format !== "png" || info.width !== 512 || info.height !== 512 || (info.pages ?? 1) !== 1) throw new LogoError("INVALID_RESULT", "Invalid logo result", 502)
+  if (info.format !== "png" || ![512, 1024].includes(info.width ?? 0) || info.height !== info.width || (info.pages ?? 1) !== 1) throw new LogoError("INVALID_RESULT", "Invalid logo result", 502)
   await image.stats()
   const sha256 = createHash("sha256").update(bytes).digest("hex"), { cos, Bucket, Region } = storage()
   await new Promise<void>((resolve, reject) => cos.putObject({ Bucket, Region, Key: key, Body: bytes,
     ContentLength: bytes.length, ContentType: "image/png", ACL: "private",
-    Headers: { "x-cos-meta-sha256": sha256, "x-cos-meta-width": "512", "x-cos-meta-height": "512" },
+    Headers: { "x-cos-meta-sha256": sha256, "x-cos-meta-width": String(info.width), "x-cos-meta-height": String(info.height) },
   }, error => error ? reject(error) : resolve()))
-  return { key, sha256, bytes: bytes.length, width: 512, height: 512 }
+  return { key, sha256, bytes: bytes.length, width: info.width, height: info.height }
 }
 export async function recoverLogoAsset(key: string): Promise<LogoAsset | null> {
   checkedKey(key); const { cos, Bucket, Region } = storage()
