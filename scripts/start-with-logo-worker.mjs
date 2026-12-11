@@ -5,8 +5,8 @@ import { pathToFileURL } from 'node:url'
 // Dokploy supervises this parent; the parent restarts a failed worker.
 export function startServices({ commands, restartDelay = 2000, shutdownTimeout = 285000 } = {}) {
   commands ??= {
-    web: [process.execPath, 'node_modules/next/dist/bin/next', 'start'],
-    worker: [process.execPath, '--env-file-if-exists=.env', '--import', 'tsx', 'scripts/ai-logo-worker.ts'],
+    web: [process.execPath, '--import', './scripts/error-file-logger.mjs', 'node_modules/next/dist/bin/next', 'start'],
+    worker: [process.execPath, '--env-file-if-exists=.env', '--import', './scripts/error-file-logger.mjs', '--import', 'tsx', 'scripts/ai-logo-worker.ts'],
   }
   const children = new Map()
   let stopping = false, restart, deadline, exitCode = 0

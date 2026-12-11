@@ -12,9 +12,9 @@ function load(path, deps = {}) {
 }
 const lib = load('../lib/logo-generation.ts')
 const env = { OPENAI_API_KEY: 'test-secret' }
-const input = lib.parseLogoInput({ prompt: '  咖啡店 logo  ' })
+const input = lib.parseLogoInput({ prompt: '  咖啡店 logo  ', size:'512x512' })
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
-const success = () => Response.json({ data: [{ b64_json: png }] })
+const success = async () => Response.json({ data: [{ b64_json: (await require('sharp')({create:{width:816,height:816,channels:4,background:{r:0,g:100,b:200,alpha:0.5}}}).png().toBuffer()).toString('base64') }] })
 test('validates prompt, background and malformed inputs', () => {
   for (const body of [null, [], {}, {prompt: ''}, {prompt: 2}, {prompt:'x'.repeat(4001)}, {prompt:'x',background:'invalid'}]) assert.throws(() => lib.parseLogoInput(body), {code:'INVALID_INPUT'})
   assert.equal(input.prompt, '咖啡店 logo')
@@ -27,14 +27,18 @@ test('sends fixed cost parameters and hashed user, returns PNG', async () => {
     assert.equal(url, 'https://api.openai.com/v1/images/generations')
     const body = JSON.parse(init.body)
     assert.equal(body.n, 1)
-    assert.equal(body.quality, 'medium')
+    assert.equal(body.quality, 'low')
+    assert.equal(body.size, '816x816')
     assert.equal(body.output_format, 'png')
     assert.match(body.safety_identifier, /^[a-f0-9]{64}$/)
     assert.equal(init.headers.Authorization, 'Bearer test-secret')
     return success()
   }})
   assert.equal(calls, 1)
-  assert.equal(result.image.base64, png)
+  const outputMetadata = await require('sharp')(Buffer.from(result.image.base64,'base64')).metadata()
+  assert.equal(outputMetadata.width,512);assert.equal(outputMetadata.height,512);assert.equal(outputMetadata.hasAlpha,true)
+  assert.equal(result.image.width, 512)
+  assert.equal(result.image.height, 512)
 })
 test('maps quota errors separately from rate limits and hides upstream secrets', async () => {
   for (const [status, error, code, retryable] of [
@@ -118,17 +122,20 @@ test('PNG, JPEG and WebP reference images use edits with preserved prompt and ba
   for(const format of ['png','jpeg','webp']) {
     const bytes=await sharp({create:{width:16,height:16,channels:3,background:'#00aa55'}}).toFormat(format).toBuffer()
     const image=`data:image/${format};base64,${bytes.toString('base64')}`
-    const result=await lib.generateLogo(lib.parseLogoInput({prompt:'change to blue',background:'opaque',image}),'public-logo',{env,fetch:async(url,init)=>{
+    const result=await lib.generateLogo(lib.parseLogoInput({prompt:'change to blue',background:'opaque',image,size:'512x512'}),'public-logo',{env,fetch:async(url,init)=>{
       assert.equal(url,'https://api.openai.com/v1/images/edits')
       const body=JSON.parse(init.body)
       assert.deepEqual(body.images,[{image_url:image}])
       assert.match(body.prompt,/change to blue/)
       assert.match(body.prompt,/supplied image/)
       assert.equal(body.background,'opaque')
+      assert.equal(body.quality,'low')
+      assert.equal(body.size,'816x816')
       assert.equal(body.n,1)
       return success()
     }})
-    assert.equal(result.image.base64,png)
+    const outputMetadata=await sharp(Buffer.from(result.image.base64,'base64')).metadata()
+    assert.equal(outputMetadata.width,512);assert.equal(outputMetadata.height,512)
   }
 })
 
@@ -162,12 +169,14 @@ test('edit requests preserve billing error mapping without retries', async () =>
 test('HTTP and HTTPS image URLs are passed unchanged only to OpenAI edits', async () => {
   for (const image of ['http://images.example.com/logo.png','https://cdn.example.com/image?signature=a%2Bb%2Fc&expires=2000000000']) {
     let calls=0
-    await lib.generateLogo(lib.parseLogoInput({prompt:'make it blue',background:'opaque',image}),'u',{env,fetch:async(url,init)=>{
+    await lib.generateLogo(lib.parseLogoInput({prompt:'make it blue',background:'opaque',image,size:'512x512'}),'u',{env,fetch:async(url,init)=>{
       calls++
       assert.equal(url,'https://api.openai.com/v1/images/edits')
       const body=JSON.parse(init.body)
       assert.equal(body.images[0].image_url,image)
       assert.equal(body.background,'opaque')
+      assert.equal(body.quality,'low')
+      assert.equal(body.size,'816x816')
       return success()
     }})
     assert.equal(calls,1)
@@ -186,3 +195,34 @@ test('anonymous HTTP route accepts an optional remote image URL', async () => {
   const response=await route(async input=>{assert.equal(input.image,image);return {image:{base64:png}}})(req(JSON.stringify({prompt:'logo',image})))
   assert.equal(response.status,200)
 })
+
+test('resizing preserves opaque, transparent and semitransparent pixels', async () => {
+  const sharp = require('sharp')
+  for (const alpha of [1, 0, 0.5]) {
+    const source = await sharp({create:{width:816,height:816,channels:4,background:{r:50,g:100,b:200,alpha}}}).png().toBuffer()
+    const original = await sharp(source).stats()
+    const result = await lib.generateLogo(lib.parseLogoInput({prompt:'logo',background:alpha===1?'opaque':'transparent',size:'512x512'}),'u',{
+      env,fetch:async()=>Response.json({data:[{b64_json:source.toString('base64')}]})
+    })
+    const output = sharp(Buffer.from(result.image.base64,'base64'))
+    const metadata = await output.metadata(), stats = await output.stats()
+    assert.equal(metadata.width,512);assert.equal(metadata.height,512)
+    assert.equal(stats.isOpaque,original.isOpaque)
+    assert.equal(stats.channels[3].min,original.channels[3].min)
+    assert.equal(stats.channels[3].max,original.channels[3].max)
+  }
+})
+
+ test('legacy requests default to 1024px and invalid sizes fail before generation', async () => {
+  for(const size of [undefined,'1024x1024']) {
+    const input=lib.parseLogoInput({prompt:'logo',size})
+    assert.equal(JSON.stringify(input),JSON.stringify(lib.parseLogoInput({prompt:'logo'})))
+    const result=await lib.generateLogo(input,'legacy',{env,fetch:async(_,init)=>{
+      assert.equal(JSON.parse(init.body).size,'1024x1024');return success()
+    }})
+    assert.equal(result.image.width,1024);assert.equal(result.image.height,1024)
+    const metadata=await require('sharp')(Buffer.from(result.image.base64,'base64')).metadata()
+    assert.equal(metadata.width,1024);assert.equal(metadata.height,1024)
+  }
+  for(const size of ['256x256',512,{},''])assert.throws(()=>lib.parseLogoInput({prompt:'logo',size}),{code:'INVALID_INPUT'})
+ })

@@ -1,5 +1,9 @@
 # tp_team_backend
 
+Apple 上线回调：`POST /api/webhooks/apple/stampedit` 与 `POST /api/webhooks/apple/timefix`，
+将对应 Apollo 版本阈值更新为上线版本的补丁号加一。鉴权、配置和部署状态见
+[Apple 上线回调文档](docs/apple-release-webhooks.md)。
+
 登录会话不再按时间过期，`TOKEN_TTL_MS` 不再生效。为兼容现有数据库和客户端，
 新会话的 `expiresAt` 返回 `9999-12-31T23:59:59.999Z`；现存旧会话在鉴权时更新为该值，
 即使原到期时间已过也可继续使用，无需数据库迁移。

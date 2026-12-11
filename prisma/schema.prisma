@@ -314,7 +314,7 @@ model Photo {
   antiFakeCode        String?
   ossFileName         String
   localPhotoName      String?
-  location            String?
+  location            String?         @db.VarChar(4096)
   lat                 Decimal?        @db.Decimal(10, 7)
   lng                 Decimal?        @db.Decimal(10, 7)
   watermarkID         String?
