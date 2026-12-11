@@ -88,6 +88,6 @@ Apollo 字段依据：[官方 2.3→2.4 PortalDB 升级脚本](https://github.co
 ## 部署目标（用户指定）
 
 仅部署到 `43.156.199.205:3000` 的 Dokploy `teamspace` 服务（application ID `BwUSQj8rPQ-E-ktGuBl7p`）。
-部署分支为 `codex/apple-release-webhooks`。`43.153.203.106` 是 Apollo 数据库所在服务器，不是本次后端部署目标。
+部署分支按用户要求使用 `main`。`43.153.203.106` 是 Apollo 数据库所在服务器，不是本次后端部署目标。
 `teamspace.timeprint.net` 与 `teamspace1.timeprint.net` 的公共 DNS A 记录均已核实为 `43.156.199.205`。
 两个 Apple Webhook 继续使用 `https://teamspace.timeprint.net/api/webhooks/apple/{stampedit|timefix}`。
