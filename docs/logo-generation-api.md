@@ -18,7 +18,7 @@ OPENAI_LOGO_MODEL=gpt-image-2.6-flare
 OPENAI_LOGO_TIMEOUT_MS=180000
 ```
 
-Key 不能放入客户端、`NEXT_PUBLIC_*`、日志或版本库。模型可通过环境变量调整，但必须支持当前 PNG、透明背景和 medium quality 参数。超时允许 1000–240000 毫秒，非法配置回退到 180000。部署平台、反向代理及客户端需允许至少 300 秒的请求时长；路由 `maxDuration=300` 不能覆盖代理自身的超时设置。
+Key 不能放入客户端、`NEXT_PUBLIC_*`、日志或版本库。模型可通过环境变量调整，但必须支持当前 PNG、透明背景和 low quality 参数。超时允许 1000–240000 毫秒，非法配置回退到 180000。部署平台、反向代理及客户端需允许至少 300 秒的请求时长；路由 `maxDuration=300` 不能覆盖代理自身的超时设置。
 
 ## 请求参数
 
@@ -30,7 +30,7 @@ Key 不能放入客户端、`NEXT_PUBLIC_*`、日志或版本库。模型可通�
 | `background` | string | 否 | `transparent`（默认，透明背景）或 `opaque`（不透明背景） |
 | `image` | string / null | 否 | 单张参考图片的 HTTP/HTTPS URL 或 Base64 Data URL；省略或 `null` 表示纯文字生成 |
 
-`image` 是一个字符串，不是对象或数组；不需要另传 `image_url` 字段。每次固定返回 1 张 1024×1024、medium 质量的 PNG，客户端不能指定模型、批量数或质量。
+`image` 是一个字符串，不是对象或数组；不需要另传 `image_url` 字段。每次固定返回 1 张 512×512、low 质量的 PNG，客户端不能指定模型、批量数或质量。上游以 low 质量生成 816×816（满足最小像素限制的正方形尺寸），后端保留透明通道并缩放为 512×512 后返回或上传 COS。
 
 ## 调用示例
 
@@ -98,8 +98,8 @@ curl --max-time 300 https://teamspace.timeprint.net/api/logo/generate \
   "image": {
     "base64": "iVBORw0KGgo...",
     "mimeType": "image/png",
-    "width": 1024,
-    "height": 1024
+    "width": 512,
+    "height": 512
   },
   "model": "gpt-image-2.6-flare"
 }
@@ -188,6 +188,8 @@ npm run test:logo
 
 2026-11-30 本地 HTTP 实测：纯文字、Base64 参考图和 HTTP/HTTPS URL 传参流程均已覆盖测试；其中 COS HTTPS 图片直链实测返回 HTTP 200，约 12.6 秒生成 1024×1024 PNG。本地调用 OpenAI 使用美国代理。耗时为单次记录，不代表服务时延保证；HTTP 明文 URL 的传参通过模拟测试，真实远程下载验证使用的是 HTTPS。
 
+2026-12-11 本地修改后实测（未部署）：`gpt-image-2.6-flare` 直接请求 512×512 返回 HTTP 400，提示低于最小像素限制。改为 `quality=low`、上游 816×816，再由后端缩为 512×512；本地 HTTP 路由真实调用返回 200，耗时约 6.6 秒，透明 PNG 为 108,014 字节。同步与异步路径共享生成逻辑，COS 新结果保存尺寸元数据，历史无尺寸元数据的结果仍按 1024×1024 返回。
+
 参考：[OpenAI 图片生成文档](https://developers.openai.com/api/docs/guides/image-generation)、[OpenAI 错误码](https://developers.openai.com/api/docs/guides/error-codes)。
 
 图片编辑参数参考：[OpenAI Images Edit API](https://developers.openai.com/api/reference/resources/images/methods/edit)。
@@ -198,7 +200,9 @@ The synchronous `/api/logo/generate` endpoint is unchanged. New clients use:
 
 - `POST /api/logo/jobs`: the same prompt/background/image fields plus a UUID `request_id`.
 - `GET /api/logo/jobs/{id}`: retrieve state; a `READY` result includes a signed COS URL,
-  SHA-256, byte length, PNG MIME type and 1024×1024 dimensions.
+  SHA-256, byte length, PNG MIME type and 512×512 dimensions for new results. Previously generated
+  1024×1024 results retain their original dimensions, read from COS metadata
+  (legacy objects without dimension metadata default to 1024×1024).
 - `DELETE /api/logo/jobs/{id}`: cancel pending work. Cancelling an unknown ID leaves
   a bounded tombstone, so a delayed submission cannot start generating afterward.
 

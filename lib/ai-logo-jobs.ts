@@ -37,10 +37,10 @@ export async function readJobInput(req: Request) {
     throw new LogoError("INVALID_INPUT", "Invalid task input", 400)
   } finally { reader.releaseLock() }
 }
-function publicJob(job: { id: string; status: string; errorCode: string | null; expiresAt: Date; objectKey: string; resultSHA: string | null; resultBytes: number | null }) {
+async function publicJob(job: { id: string; status: string; errorCode: string | null; expiresAt: Date; objectKey: string; resultSHA: string | null; resultBytes: number | null }) {
   if (job.expiresAt.getTime() <= Date.now()) return { id: job.id, status: "EXPIRED", expires_at: job.expiresAt.toISOString() }
   return { id: job.id, status: job.status, error_code: job.errorCode, expires_at: job.expiresAt.toISOString(),
-    ...(job.status === "READY" && job.resultSHA && job.resultBytes ? { result: signedLogoAsset({ key: job.objectKey, sha256: job.resultSHA, bytes: job.resultBytes }) } : {}) }
+    ...(job.status === "READY" && job.resultSHA && job.resultBytes ? { result: await signedLogoAsset({ key: job.objectKey, sha256: job.resultSHA, bytes: job.resultBytes }) } : {}) }
 }
 export async function createJob(owner: string, id: string, inputJSON: string) {
   assertLogoStorageConfigured()

@@ -44,7 +44,7 @@ function fixture() {
     uploadLogoAsset: async key => { const a={key,sha256:'b'.repeat(64),bytes:2048};assets.set(key,a);return a },
     recoverLogoAsset: async key => assets.get(key) ?? null,
     deleteLogoAsset: async key => {assets.delete(key)},
-    signedLogoAsset: a => ({url:'https://test.cos.ap-test.myqcloud.com/'+a.key+'?signed=temporary',sha256:a.sha256,byte_length:a.bytes}),
+    signedLogoAsset: async a => ({url:'https://test.cos.ap-test.myqcloud.com/'+a.key+'?signed=temporary',sha256:a.sha256,byte_length:a.bytes}),
   }
   const api = load('../lib/ai-logo-jobs.ts', {'./prisma':{prisma},'./logo-generation':lib,'./ai-logo-cos':storage})
   return {api,rows,assets,prisma,storage, resetRate:()=>{gate.windowStart=new Date(0)}}
@@ -127,17 +127,25 @@ test('COS uploads are private, signed for 15 minutes and reject foreign cleanup 
   class FakeCOS {
     putObject(params, cb) { calls.push(params);store.set(params.Key,params);cb(null,{}) }
     getObjectUrl(params) { assert.equal(params.Expires,900);assert.equal(params.Sign,true);return 'https://private.cos.test.myqcloud.com/'+params.Key }
-    headObject(params,cb) { const p=store.get(params.Key); if(!p)return cb({statusCode:404});cb(null,{headers:{'x-cos-meta-sha256':p.Headers['x-cos-meta-sha256'],'content-length':String(p.Body.length)}}) }
+    headObject(params,cb) { const p=store.get(params.Key); if(!p)return cb({statusCode:404});cb(null,{headers:{...p.Headers,'content-length':String(p.Body.length)}}) }
     deleteObject(params,cb) { store.delete(params.Key);cb(null,{}) }
   }
   const cos=load('../lib/ai-logo-cos.ts',{'cos-nodejs-sdk-v5':FakeCOS,'./logo-generation':lib},
     {AI_LOGO_COS_BUCKET:'private',AI_LOGO_COS_REGION:'ap-test',AI_LOGO_COS_SECRET_ID:'test',AI_LOGO_COS_SECRET_KEY:'test'})
-  const image=await require('sharp')({create:{width:1024,height:1024,channels:4,background:{r:255,g:220,b:0,alpha:0.5}}}).png().toBuffer()
+  const image=await require('sharp')({create:{width:512,height:512,channels:4,background:{r:255,g:220,b:0,alpha:0.5}}}).png().toBuffer()
   const key='timeprint_ai_logo/jobs/'+id(1)+'.png'
   const asset=await cos.uploadLogoAsset(key,image.toString('base64'))
   assert.equal(calls[0].ACL,'private');assert.equal(calls[0].ContentType,'image/png');assert.equal(asset.bytes,image.length)
   assert.equal((await cos.recoverLogoAsset(key)).sha256,asset.sha256)
-  assert(cos.signedLogoAsset(asset).url.startsWith('https://'))
+  const signed = await cos.signedLogoAsset(asset)
+  assert(signed.url.startsWith('https://'));assert.equal(signed.width,512);assert.equal(signed.height,512)
+  const legacyImage=await require('sharp')({create:{width:1024,height:1024,channels:4,background:{r:255,g:220,b:0,alpha:0.5}}}).png().toBuffer()
+  await assert.rejects(cos.uploadLogoAsset(key,legacyImage.toString('base64')),{code:'INVALID_RESULT'})
+  assert.equal(calls.length,1)
+  const legacySHA=require('node:crypto').createHash('sha256').update(legacyImage).digest('hex')
+  store.set(key,{...calls[0],Body:legacyImage,Headers:{'x-cos-meta-sha256':legacySHA}})
+  const legacy = await cos.signedLogoAsset({key,sha256:legacySHA,bytes:legacyImage.length})
+  assert.equal(legacy.width,1024);assert.equal(legacy.height,1024)
   await assert.rejects(cos.deleteLogoAsset('unrelated/other.png'))
   assert.equal(store.size,1);await cos.deleteLogoAsset(key);assert.equal(store.size,0)
   await assert.rejects(cos.uploadLogoAsset(key,Buffer.from('not a png').toString('base64')))

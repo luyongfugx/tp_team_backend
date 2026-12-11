@@ -14,7 +14,7 @@ const lib = load('../lib/logo-generation.ts')
 const env = { OPENAI_API_KEY: 'test-secret' }
 const input = lib.parseLogoInput({ prompt: '  咖啡店 logo  ' })
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
-const success = () => Response.json({ data: [{ b64_json: png }] })
+const success = async () => Response.json({ data: [{ b64_json: (await require('sharp')({create:{width:816,height:816,channels:4,background:{r:0,g:100,b:200,alpha:0.5}}}).png().toBuffer()).toString('base64') }] })
 test('validates prompt, background and malformed inputs', () => {
   for (const body of [null, [], {}, {prompt: ''}, {prompt: 2}, {prompt:'x'.repeat(4001)}, {prompt:'x',background:'invalid'}]) assert.throws(() => lib.parseLogoInput(body), {code:'INVALID_INPUT'})
   assert.equal(input.prompt, '咖啡店 logo')
@@ -27,14 +27,18 @@ test('sends fixed cost parameters and hashed user, returns PNG', async () => {
     assert.equal(url, 'https://api.openai.com/v1/images/generations')
     const body = JSON.parse(init.body)
     assert.equal(body.n, 1)
-    assert.equal(body.quality, 'medium')
+    assert.equal(body.quality, 'low')
+    assert.equal(body.size, '816x816')
     assert.equal(body.output_format, 'png')
     assert.match(body.safety_identifier, /^[a-f0-9]{64}$/)
     assert.equal(init.headers.Authorization, 'Bearer test-secret')
     return success()
   }})
   assert.equal(calls, 1)
-  assert.equal(result.image.base64, png)
+  const outputMetadata = await require('sharp')(Buffer.from(result.image.base64,'base64')).metadata()
+  assert.equal(outputMetadata.width,512);assert.equal(outputMetadata.height,512);assert.equal(outputMetadata.hasAlpha,true)
+  assert.equal(result.image.width, 512)
+  assert.equal(result.image.height, 512)
 })
 test('maps quota errors separately from rate limits and hides upstream secrets', async () => {
   for (const [status, error, code, retryable] of [
@@ -125,10 +129,13 @@ test('PNG, JPEG and WebP reference images use edits with preserved prompt and ba
       assert.match(body.prompt,/change to blue/)
       assert.match(body.prompt,/supplied image/)
       assert.equal(body.background,'opaque')
+      assert.equal(body.quality,'low')
+      assert.equal(body.size,'816x816')
       assert.equal(body.n,1)
       return success()
     }})
-    assert.equal(result.image.base64,png)
+    const outputMetadata=await sharp(Buffer.from(result.image.base64,'base64')).metadata()
+    assert.equal(outputMetadata.width,512);assert.equal(outputMetadata.height,512)
   }
 })
 
@@ -168,6 +175,8 @@ test('HTTP and HTTPS image URLs are passed unchanged only to OpenAI edits', asyn
       const body=JSON.parse(init.body)
       assert.equal(body.images[0].image_url,image)
       assert.equal(body.background,'opaque')
+      assert.equal(body.quality,'low')
+      assert.equal(body.size,'816x816')
       return success()
     }})
     assert.equal(calls,1)
@@ -185,4 +194,21 @@ test('anonymous HTTP route accepts an optional remote image URL', async () => {
   const image='https://example.com/logo.png'
   const response=await route(async input=>{assert.equal(input.image,image);return {image:{base64:png}}})(req(JSON.stringify({prompt:'logo',image})))
   assert.equal(response.status,200)
+})
+
+test('resizing preserves opaque, transparent and semitransparent pixels', async () => {
+  const sharp = require('sharp')
+  for (const alpha of [1, 0, 0.5]) {
+    const source = await sharp({create:{width:816,height:816,channels:4,background:{r:50,g:100,b:200,alpha}}}).png().toBuffer()
+    const original = await sharp(source).stats()
+    const result = await lib.generateLogo(lib.parseLogoInput({prompt:'logo',background:alpha===1?'opaque':'transparent'}),'u',{
+      env,fetch:async()=>Response.json({data:[{b64_json:source.toString('base64')}]})
+    })
+    const output = sharp(Buffer.from(result.image.base64,'base64'))
+    const metadata = await output.metadata(), stats = await output.stats()
+    assert.equal(metadata.width,512);assert.equal(metadata.height,512)
+    assert.equal(stats.isOpaque,original.isOpaque)
+    assert.equal(stats.channels[3].min,original.channels[3].min)
+    assert.equal(stats.channels[3].max,original.channels[3].max)
+  }
 })

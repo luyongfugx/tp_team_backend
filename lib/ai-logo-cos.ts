@@ -4,7 +4,7 @@ import sharp from "sharp"
 import { LogoError } from "./logo-generation"
 
 export const MAX_LOGO_RESULT = 6 * 1024 * 1024
-export type LogoAsset = { key: string; sha256: string; bytes: number }
+export type LogoAsset = { key: string; sha256: string; bytes: number; width?: number; height?: number }
 function storage() {
   // Explicit task bucket configuration: never change bucket-wide permissions.
   const Bucket = process.env.AI_LOGO_COS_BUCKET?.trim(), Region = process.env.AI_LOGO_COS_REGION?.trim()
@@ -23,14 +23,14 @@ export async function uploadLogoAsset(key: string, base64: string): Promise<Logo
   const bytes = Buffer.from(base64, "base64")
   if (bytes.length === 0 || bytes.length > MAX_LOGO_RESULT) throw new LogoError("INVALID_RESULT", "Invalid logo result", 502)
   const image = sharp(bytes, { limitInputPixels: 1048576, failOn: "warning" }), info = await image.metadata()
-  if (info.format !== "png" || info.width !== 1024 || info.height !== 1024 || (info.pages ?? 1) !== 1) throw new LogoError("INVALID_RESULT", "Invalid logo result", 502)
+  if (info.format !== "png" || info.width !== 512 || info.height !== 512 || (info.pages ?? 1) !== 1) throw new LogoError("INVALID_RESULT", "Invalid logo result", 502)
   await image.stats()
   const sha256 = createHash("sha256").update(bytes).digest("hex"), { cos, Bucket, Region } = storage()
   await new Promise<void>((resolve, reject) => cos.putObject({ Bucket, Region, Key: key, Body: bytes,
     ContentLength: bytes.length, ContentType: "image/png", ACL: "private",
-    Headers: { "x-cos-meta-sha256": sha256 },
+    Headers: { "x-cos-meta-sha256": sha256, "x-cos-meta-width": "512", "x-cos-meta-height": "512" },
   }, error => error ? reject(error) : resolve()))
-  return { key, sha256, bytes: bytes.length }
+  return { key, sha256, bytes: bytes.length, width: 512, height: 512 }
 }
 export async function recoverLogoAsset(key: string): Promise<LogoAsset | null> {
   checkedKey(key); const { cos, Bucket, Region } = storage()
@@ -39,13 +39,18 @@ export async function recoverLogoAsset(key: string): Promise<LogoAsset | null> {
     const headers = data.headers as Record<string, string>
     const sha256 = headers["x-cos-meta-sha256"], bytes = Number(headers["content-length"])
     if (!/^[a-f0-9]{64}$/.test(sha256 ?? "") || !Number.isInteger(bytes) || bytes < 1 || bytes > MAX_LOGO_RESULT) { reject(new Error("Invalid stored logo")); return }
-    resolve({ key, sha256, bytes })
+    // Objects uploaded before the 512px change have no dimension metadata.
+    const width = Number(headers["x-cos-meta-width"] ?? 1024), height = Number(headers["x-cos-meta-height"] ?? 1024)
+    if (![512, 1024].includes(width) || height !== width) { reject(new Error("Invalid stored logo dimensions")); return }
+    resolve({ key, sha256, bytes, width, height })
   }))
 }
-export function signedLogoAsset(asset: LogoAsset) {
+export async function signedLogoAsset(asset: LogoAsset) {
+  const stored = await recoverLogoAsset(asset.key)
+  if (!stored || stored.sha256 !== asset.sha256 || stored.bytes !== asset.bytes) throw new Error("Invalid stored logo")
   checkedKey(asset.key); const { cos, Bucket, Region } = storage()
   return { url: cos.getObjectUrl({ Bucket, Region, Key: asset.key, Sign: true, Method: "GET", Expires: 900, Protocol: "https:" }),
-    sha256: asset.sha256, byte_length: asset.bytes, mime_type: "image/png", width: 1024, height: 1024,
+    sha256: asset.sha256, byte_length: asset.bytes, mime_type: "image/png", width: stored.width, height: stored.height,
     expires_at: new Date(Date.now() + 900000).toISOString() }
 }
 export async function deleteLogoAsset(key: string) {

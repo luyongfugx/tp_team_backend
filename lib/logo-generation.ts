@@ -116,7 +116,7 @@ export async function generateLogo(input: ReturnType<typeof parseLogoInput>, use
       signal,
       cache: "no-store",
       body: JSON.stringify({
-        model, n: 1, size: "1024x1024", quality: "medium", output_format: "png",
+        model, n: 1, size: "816x816", quality: "low", output_format: "png",
         background: input.background,
         ...(input.image ? { images: [{ image_url: input.image }] } : {}),
         safety_identifier: createHash("sha256").update(`logo:${userID}`).digest("hex"),
@@ -136,7 +136,17 @@ export async function generateLogo(input: ReturnType<typeof parseLogoInput>, use
         !Buffer.from(base64.slice(0, 12), "base64").subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
       throw new LogoError("OPENAI_INVALID_RESPONSE", "图片生成服务未返回有效 PNG 图片", 502)
     }
-    return { image: { base64, mimeType: "image/png", width: 1024, height: 1024 }, model }
+    // GPT Image requires at least 655,360 pixels; 816 is the smallest
+    // square edge divisible by 16. Return a compact 512px PNG to clients.
+    let output: Buffer
+    try {
+      output = await sharp(Buffer.from(base64, "base64"), { limitInputPixels: 1_048_576, failOn: "warning" })
+        .resize(512, 512, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .png().toBuffer()
+    } catch {
+      throw new LogoError("OPENAI_INVALID_RESPONSE", "图片生成服务未返回有效 PNG 图片", 502)
+    }
+    return { image: { base64: output.toString("base64"), mimeType: "image/png", width: 512, height: 512 }, model }
   } catch (error) {
     if (error instanceof LogoError) throw error
     if (timeoutSignal.aborted) throw new LogoError("OPENAI_TIMEOUT", "图片生成超时，结果未知，请勿自动重复提交", 504)
