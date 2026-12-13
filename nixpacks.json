@@ -12,6 +12,11 @@
       "cmds": [
         "NODE_OPTIONS=--max-old-space-size=1536 npm ci --no-audit --no-fund --maxsockets=4"
       ]
+    },
+    "build": {
+      "cmds": [
+        "NODE_OPTIONS=--max-old-space-size=2048 npm run build"
+      ]
     }
   }
 }
