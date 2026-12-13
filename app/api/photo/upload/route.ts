@@ -1,3 +1,4 @@
+import { photoIntervalFields } from "@/lib/photoInterval"
 import { NextResponse } from "next/server"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -140,7 +141,7 @@ export async function POST(req: Request) {
     const groupID = typeof body.groupID === "string" ? body.groupID : ""
     const projectID = body.projectID == null ? undefined : Number(body.projectID)
     const timestamp = Number(body.takePhotoTimestamp)
-    if (!groupID || !Number.isFinite(timestamp)) return bad()
+    if (!groupID || !Number.isSafeInteger(timestamp) || timestamp < 0) return bad()
     if (typeof body.ossFileName !== "string" || !body.ossFileName) return bad()
     if (typeof body.takePhotoFormatTime !== "string" || typeof body.takePhotoTimezoneID !== "string") return bad()
     if (!(await requireTeamMember(groupID, user.id))) return bad("无团队访问权限", 403)
@@ -215,7 +216,7 @@ export async function POST(req: Request) {
       return ok({ photoID: existingPhoto.photoID, feedID, duplicated: true })
     }
 
-    const photo = await prisma.photo.create({
+    const createPhoto = prisma.photo.create({
       data: {
         groupID,
         projectID: project?.projectID,
@@ -257,7 +258,7 @@ export async function POST(req: Request) {
           photoCount: { increment: 1 },
           latestPhotoTimestamp: BigInt(timestamp),
           latestPhotoSmallURL: largeURL,
-          latestPhotoTimeInterval: Math.max(Date.now() - timestamp, 0),
+          ...photoIntervalFields(timestamp),
         },
       }),
       ...(project
@@ -281,7 +282,8 @@ export async function POST(req: Request) {
           ]
         : []),
     ]
-    await prisma.$transaction(updates)
+    // A retry must not find a committed photo with missing member/project updates.
+    const [photo] = await prisma.$transaction([createPhoto, ...updates])
     const feedID = await attachPhotoToRecentFeed({
       groupID,
       projectID: project?.projectID,

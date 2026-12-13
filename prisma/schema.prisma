@@ -161,6 +161,7 @@ model TeamMember {
   userSettings            Json?
   photoCount              Int             @default(0)
   latestPhotoTimeInterval Int?
+  latestPhotoIntervalOverflowMs BigInt?
   latestPhotoTimestamp    BigInt?
   latestPhotoSmallURL     String?
   joinedAt                DateTime        @default(now())
