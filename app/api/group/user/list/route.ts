@@ -1,3 +1,4 @@
+import { memberPhotoInterval } from "@/lib/photoInterval"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { bad, jsonSafe, ok, readBody, roleToID, roleToName, requireTeamMember, requireUser } from "@/app/api/_utils/api"
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
         role: roleToName(member.role),
         roleID: roleToID(member.role),
         photoCount: member.photoCount,
-        latestPhotoTimeInterval: member.latestPhotoTimeInterval,
+        latestPhotoTimeInterval: memberPhotoInterval(member),
         latestPhotoTimestamp: member.latestPhotoTimestamp,
         latestPhotoSmallURL: member.latestPhotoSmallURL,
       }))),

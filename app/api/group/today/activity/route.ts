@@ -1,3 +1,4 @@
+import { memberPhotoInterval } from "@/lib/photoInterval"
 import { NextResponse } from "next/server"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -15,7 +16,7 @@ function mapMember(member: Prisma.TeamMemberGetPayload<{ include: { user: true }
     role: roleToName(member.role),
     roleID: roleToID(member.role),
     photoCount: member.photoCount,
-    latestPhotoTimeInterval: member.latestPhotoTimeInterval,
+    latestPhotoTimeInterval: memberPhotoInterval(member),
     latestPhotoTimestamp: member.latestPhotoTimestamp,
     latestPhotoSmallURL: member.latestPhotoSmallURL,
   }
