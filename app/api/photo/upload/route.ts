@@ -1,8 +1,10 @@
+import { createHash, randomUUID } from "node:crypto"
+import { retryPhotoTransaction } from "@/lib/photoUploadRetry"
 import { photoIntervalFields } from "@/lib/photoInterval"
 import { NextResponse } from "next/server"
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { bad, jsonSafe, ok, readBody, requireTeamMember, requireUser } from "@/app/api/_utils/api"
+import { bad, jsonSafe, ok, readBody, requireUser } from "@/app/api/_utils/api"
 import { feedAggregationWindowMs } from "@/app/api/_utils/feed"
 
 type FeedPhotoDelegate = {
@@ -134,6 +136,11 @@ async function findExistingPhotoFeedID(groupID: string, photoID: string) {
 }
 
 export async function POST(req: Request) {
+  const started = Date.now()
+  const requestID = randomUUID()
+  let stage = "authenticate"
+  let retryCount = 0
+  let context = {}
   try {
     const user = await requireUser(req)
     if (!user) return bad("未授权或登录已过期", 401)
@@ -144,14 +151,8 @@ export async function POST(req: Request) {
     if (!groupID || !Number.isSafeInteger(timestamp) || timestamp < 0) return bad()
     if (typeof body.ossFileName !== "string" || !body.ossFileName) return bad()
     if (typeof body.takePhotoFormatTime !== "string" || typeof body.takePhotoTimezoneID !== "string") return bad()
-    if (!(await requireTeamMember(groupID, user.id))) return bad("无团队访问权限", 403)
-
+    const ossFileName = body.ossFileName
     const hasProject = projectID != null && Number.isFinite(projectID) && projectID > 0
-    const project = hasProject
-      ? await prisma.project.findFirst({ where: { groupID, projectID, deletedAt: null } })
-      : null
-    if (hasProject && !project) return bad("项目不存在")
-
     const mediaInfo = maybeJson(body.mediaInfo)
     const mediaObject = jsonObject(mediaInfo) ?? undefined
     const mediaID = mediaIDFromInfo(mediaInfo)
@@ -164,137 +165,145 @@ export async function POST(req: Request) {
         ? mediaObject.videoUrl
         : fallbackURL
     const duration = mediaObject?.duration == null ? undefined : Number(mediaObject.duration)
-    const existingPhotoByOss = await prisma.photo.findFirst({
-      where: {
-        groupID,
-        userID: user.id,
-        projectID: project?.projectID ?? null,
-        ossFileName: body.ossFileName,
-        deletedAt: null,
-      },
-      select: { photoID: true, timestamp: true, antiFakeCode: true },
-      orderBy: { createdAt: "desc" },
-    })
-    const existingPhotoByMediaID = existingPhotoByOss || !mediaID
-      ? null
-      : (await prisma.photo.findMany({
+    const hash = (id: string) => createHash("sha256").update(id).digest("hex").slice(0, 16)
+    context = { member: hash(user.id), group: hash(groupID), projectID, media: hash(mediaID ?? ossFileName) }
+    const writeStarted = Date.now()
+    const result = await retryPhotoTransaction((retry) => {
+      retryCount = retry
+      stage = "begin"
+      return prisma.$transaction(async (tx) => {
+        // Lock parents before Photo's FK checks can take shared locks on Project.
+        // The member lock also serializes duplicate checks across app instances.
+        stage = "member_lock"
+        const members = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM TeamMember WHERE groupID = ${groupID} AND userID = ${user.id} FOR UPDATE`
+        if (!members.length) return { error: bad("无团队访问权限", 403) }
+        stage = "project_lock"
+        const project = hasProject ? (await tx.$queryRaw<{ projectID: number; projectName: string }[]>`
+          SELECT projectID, projectName FROM Project
+          WHERE projectID = ${projectID} AND groupID = ${groupID} AND deletedAt IS NULL FOR UPDATE`)[0] : null
+        if (hasProject && !project) return { error: bad("项目不存在") }
+
+        stage = "deduplicate"
+        const existingPhotoByOss = await tx.photo.findFirst({
           where: {
             groupID,
             userID: user.id,
             projectID: project?.projectID ?? null,
+            ossFileName,
             deletedAt: null,
           },
-          select: { photoID: true, timestamp: true, antiFakeCode: true, mediaInfo: true },
+          select: { photoID: true, timestamp: true, antiFakeCode: true },
           orderBy: { createdAt: "desc" },
-          take: 200,
-        })).find((item) => mediaIDFromInfo(item.mediaInfo) === mediaID) ?? null
-    const existingPhoto = existingPhotoByOss ?? existingPhotoByMediaID
-    if (existingPhoto) {
-      if (photoCode && !existingPhoto.antiFakeCode) {
-        await prisma.$transaction([
-          prisma.photo.update({
-            where: { photoID: existingPhoto.photoID },
-            data: {
-              antiFakeCode: photoCode,
-              searchText: [body.location, photoCode, body.localPhotoName, project?.projectName, user.userName].filter(Boolean).join(" "),
-            },
-          }),
-          prisma.photoCode.updateMany({
-            where: { code: photoCode, userID: user.id, usedAt: null },
-            data: { usedAt: new Date() },
-          }),
-        ])
-      }
-      const existingFeedID = await findExistingPhotoFeedID(groupID, existingPhoto.photoID)
-      const feedID = existingFeedID ?? await attachPhotoToRecentFeed({
-        groupID,
-        projectID: project?.projectID,
-        userID: user.id,
-        photoID: existingPhoto.photoID,
-        photoTimestamp: Number(existingPhoto.timestamp),
-      })
-      return ok({ photoID: existingPhoto.photoID, feedID, duplicated: true })
-    }
+        })
+        const existingPhotoByMediaID = existingPhotoByOss || !mediaID
+          ? null
+          : (await tx.photo.findMany({
+              where: {
+                groupID,
+                userID: user.id,
+                projectID: project?.projectID ?? null,
+                deletedAt: null,
+              },
+              select: { photoID: true, timestamp: true, antiFakeCode: true, mediaInfo: true },
+              orderBy: { createdAt: "desc" },
+              take: 200,
+            })).find((item) => mediaIDFromInfo(item.mediaInfo) === mediaID) ?? null
+        const existingPhoto = existingPhotoByOss ?? existingPhotoByMediaID
+        if (existingPhoto) {
+          if (photoCode && !existingPhoto.antiFakeCode) {
+            await tx.photo.update({
+              where: { photoID: existingPhoto.photoID },
+              data: {
+                antiFakeCode: photoCode,
+                searchText: [body.location, photoCode, body.localPhotoName, project?.projectName, user.userName].filter(Boolean).join(" "),
+              },
+            })
+            await tx.photoCode.updateMany({
+              where: { code: photoCode, userID: user.id, usedAt: null },
+              data: { usedAt: new Date() },
+            })
+          }
+          return { photo: existingPhoto, duplicated: true }
+        }
 
-    const createPhoto = prisma.photo.create({
-      data: {
-        groupID,
-        projectID: project?.projectID,
-        userID: user.id,
-        mediaType: body.mediaType == null ? 0 : Number(body.mediaType),
-        timestamp: BigInt(timestamp),
-        takePhotoFormatTime: body.takePhotoFormatTime,
-        takePhotoTimezoneID: body.takePhotoTimezoneID,
-        duration: Number.isFinite(duration) ? duration : undefined,
-        largeURL,
-        smallURL: largeURL,
-        userName: user.userName,
-        userShortName: user.shortName,
-        userAvatar: user.avatar,
-        projectName: project?.projectName,
-        antiFakeCode: photoCode ?? "",
-        ossFileName: body.ossFileName,
-        localPhotoName: typeof body.localPhotoName === "string" ? body.localPhotoName : undefined,
-        location: typeof body.location === "string" ? body.location : undefined,
-        lat: body.lat == null ? undefined : String(body.lat),
-        lng: body.lng == null ? undefined : String(body.lng),
-        watermarkID: typeof body.watermarkID === "string" ? body.watermarkID : undefined,
-        watermarkBaseID: typeof body.watermarkBaseID === "string" ? body.watermarkBaseID : undefined,
-        saveToDevice: body.saveToDevice == null ? undefined : Number(body.saveToDevice),
-        timeInfo: maybeJson(body.timeInfo),
-        addressInfo: maybeJson(body.addressInfo),
-        watermarkInfo: maybeJson(body.watermarkInfo),
-        systemInfo: maybeJson(body.systemInfo),
-        mediaInfo,
-        attendanceInfo: maybeJson(body.attendanceInfo),
-        searchText: [body.location, photoCode, body.localPhotoName, project?.projectName, user.userName].filter(Boolean).join(" "),
-      } as never,
-    })
+        stage = "create_photo"
+        const photo = await tx.photo.create({
+          data: {
+            groupID,
+            projectID: project?.projectID,
+            userID: user.id,
+            mediaType: body.mediaType == null ? 0 : Number(body.mediaType),
+            timestamp: BigInt(timestamp),
+            takePhotoFormatTime: body.takePhotoFormatTime,
+            takePhotoTimezoneID: body.takePhotoTimezoneID,
+            duration: Number.isFinite(duration) ? duration : undefined,
+            largeURL,
+            smallURL: largeURL,
+            userName: user.userName,
+            userShortName: user.shortName,
+            userAvatar: user.avatar,
+            projectName: project?.projectName,
+            antiFakeCode: photoCode ?? "",
+            ossFileName,
+            localPhotoName: typeof body.localPhotoName === "string" ? body.localPhotoName : undefined,
+            location: typeof body.location === "string" ? body.location : undefined,
+            lat: body.lat == null ? undefined : String(body.lat),
+            lng: body.lng == null ? undefined : String(body.lng),
+            watermarkID: typeof body.watermarkID === "string" ? body.watermarkID : undefined,
+            watermarkBaseID: typeof body.watermarkBaseID === "string" ? body.watermarkBaseID : undefined,
+            saveToDevice: body.saveToDevice == null ? undefined : Number(body.saveToDevice),
+            timeInfo: maybeJson(body.timeInfo),
+            addressInfo: maybeJson(body.addressInfo),
+            watermarkInfo: maybeJson(body.watermarkInfo),
+            systemInfo: maybeJson(body.systemInfo),
+            mediaInfo,
+            attendanceInfo: maybeJson(body.attendanceInfo),
+            searchText: [body.location, photoCode, body.localPhotoName, project?.projectName, user.userName].filter(Boolean).join(" "),
+          } as never,
+        })
 
-    const updates = [
-      prisma.teamMember.update({
-        where: { groupID_userID: { groupID, userID: user.id } },
-        data: {
+        stage = "counters"
+        const stats = {
           photoCount: { increment: 1 },
           latestPhotoTimestamp: BigInt(timestamp),
           latestPhotoSmallURL: largeURL,
-          ...photoIntervalFields(timestamp),
-        },
-      }),
-      ...(project
-        ? [
-            prisma.project.update({
-              where: { projectID: project.projectID },
-              data: {
-                photoCount: { increment: 1 },
-                latestPhotoTimestamp: BigInt(timestamp),
-                latestPhotoSmallURL: largeURL,
-              },
-            }),
-          ]
-        : []),
-      ...(photoCode
-        ? [
-            prisma.photoCode.updateMany({
-              where: { code: photoCode, userID: user.id, usedAt: null },
-              data: { usedAt: new Date() },
-            }),
-          ]
-        : []),
-    ]
-    // A retry must not find a committed photo with missing member/project updates.
-    const [photo] = await prisma.$transaction([createPhoto, ...updates])
-    const feedID = await attachPhotoToRecentFeed({
+        }
+        await tx.teamMember.update({
+          where: { id: members[0].id },
+          data: { ...stats, ...photoIntervalFields(timestamp) },
+        })
+        if (project) {
+          await tx.project.update({ where: { projectID: project.projectID }, data: stats })
+        }
+        if (photoCode) {
+          await tx.photoCode.updateMany({
+            where: { code: photoCode, userID: user.id, usedAt: null },
+            data: { usedAt: new Date() },
+          })
+        }
+        stage = "commit"
+        return { photo, duplicated: false }
+      })
+    })
+    if (result.error) return result.error
+    const { photo, duplicated } = result
+    const writeMs = Date.now() - writeStarted
+    if (retryCount || writeMs >= 2000) {
+      console.warn("[app/photo/upload] transaction completed", { requestID, ...context, retryCount, writeMs, duplicated })
+    }
+    stage = "feed"
+    const existingFeedID = duplicated ? await findExistingPhotoFeedID(groupID, photo.photoID) : null
+    const feedID = existingFeedID ?? await attachPhotoToRecentFeed({
       groupID,
-      projectID: project?.projectID,
+      projectID: hasProject ? projectID : undefined,
       userID: user.id,
       photoID: photo.photoID,
-      photoTimestamp: timestamp,
+      photoTimestamp: Number(photo.timestamp),
     })
-
-    return ok({ photoID: photo.photoID, feedID })
+    return ok({ photoID: photo.photoID, feedID, ...(duplicated ? { duplicated: true } : {}) })
   } catch (err) {
-    console.log("[app/photo/upload] error:", err)
+    console.log("[app/photo/upload] error:", { requestID, ...context, stage, retryCount, elapsedMs: Date.now() - started }, err)
     return NextResponse.json({ error: "服务器错误，请稍后再试" }, { status: 500 })
   }
 }
