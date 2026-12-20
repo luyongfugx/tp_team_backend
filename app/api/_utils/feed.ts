@@ -415,4 +415,4 @@ export const feedInclude = {
     orderBy: { createdAt: "desc" },
     include: { user: { select: { id: true, email: true, userName: true, shortName: true, avatar: true } } },
   },
-}
+} as const

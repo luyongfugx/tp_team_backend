@@ -7,14 +7,14 @@ import type { RequestTiming } from "./apiPerformance"
 
 type Page = { totalCount: number; page: Array<{feedID:string}> }
 type Options = { groupID:string; projectID:number|null; teamOnly:boolean; pageIndex:number; pageSize:number }
-type Policy = { mode:"shadow"|"canary"; percent:number; namespace:string; large?:number; layers?:Record<string,number> }
+type Policy = { mode:"shadow"|"canary"; percent:number; namespace:string; large?:number; compare?:boolean; layers?:Record<string,number> }
 let stopped = false
 
 export function teamBucket(groupID: string) {
   return createHash("sha256").update(groupID).digest().readUInt32BE(0) % 100
 }
 
-async function policy(): Promise<Policy | null> {
+export async function policy(): Promise<Policy | null> {
   if (stopped || !process.env.ERROR_LOG_FILE) return null
   try {
     const input = await readFile(join(dirname(process.env.ERROR_LOG_FILE), "feed-cache.json"), "utf8")

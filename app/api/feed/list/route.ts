@@ -1,3 +1,4 @@
+import { loadDetails } from "@/lib/feedDetails"
 import { loadFeedPage } from "@/lib/feedPageCache"
 import { timedRoute } from "@/lib/apiPerformance"
 import { Prisma } from "@prisma/client"
@@ -66,10 +67,12 @@ export const POST = timedRoute("/api/feed/list", async (req, perf) => {
       { groupID, projectID, teamOnly, pageIndex, pageSize }, perf, origin,
     )
     perf.stage("feedDetails")
-    const getDetails = () => page.length ? feedPrisma.teamFeed.findMany({
-      where: { ...where, feedID: { in: page.map(row => row.feedID) } },
-      include: feedInclude,
-    }) : []
+    const getDetails = () => {
+      if (!page.length) return []
+      const filter = { ...where, feedID: { in: page.map(row => row.feedID) } }
+      return loadDetails(filter, user.id, perf, async () =>
+        feedPrisma.teamFeed.findMany({ where: filter, include: feedInclude }))
+    }
     let details = await getDetails()
     if (details.length !== page.length && perf.fields.cache === "hit") {
       perf.fields.cache = "staleBypass"

@@ -84,6 +84,33 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   await mode("canary",0)
   assert.equal((await read()).cache,"control")
   await mode("canary",10)
+  const {loadDetails}=require("../lib/feedDetails.ts")
+  const {mapFeed,feedInclude}=require("../app/api/_utils/feed.ts")
+  const {jsonSafe}=require("../app/api/_utils/api.ts")
+  const {photoID}=await prisma.photo.create({data:{groupID,userID,timestamp:1234567891234,
+    takePhotoFormatTime:"",takePhotoTimezoneID:"UTC",ossFileName:"test",mediaInfo:{imageWidth:10},lat:30.15}})
+  const {feedID}=await prisma.$transaction(tx=>createOrderedFeed(tx,{groupID,createdByUserID:userID,feedType:"PHOTO"},[photoID]))
+  const where={groupID,deletedAt:null,feedID:{in:[feedID]}}
+  const layers={photo:10,base:10,user:10,comments:10,likes:10}
+  const config=(compare)=>writeFile(join(dir,"feed-cache.json"),JSON.stringify({namespace,mode:"canary",percent:10,large:10,layers,compare}))
+  const details=async(viewer=userID)=>{
+    const p=new RequestTiming()
+    Object.assign(p.fields,{pageIndex:1,pageSize:100})
+    const origin=()=>prisma.teamFeed.findMany({where,include:feedInclude})
+    const rows=await loadDetails(where,viewer,p,origin)
+    const render=rows=>jsonSafe(rows.map(r=>mapFeed(r,viewer)))
+    assert.deepEqual(render(rows),render(await origin()))
+    assert.notEqual(p.fields.layers?.status,"bypass")
+    return {item:render(rows)[0],stats:p.fields.layers}
+  }
+  await config(true)
+  assert.equal((await details()).stats.status,"match")
+  await config(false)
+  assert.equal((await details()).stats.photo,"1/1")
+  await prisma.photo.update({where:{photoID},data:{smallURL:"new"}})
+  assert.equal((await details()).item.photos[0].smallURL,"new")
+  await prisma.photo.update({where:{photoID},data:{deletedAt:new Date()}})
+  assert.equal((await details()).item.photos.length,0)
   await prisma.teamMember.deleteMany({where:{groupID,userID}})
   assert.equal((await POST(request())).status,403)
   closeFeedRedis()
