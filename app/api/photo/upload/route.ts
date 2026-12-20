@@ -1,3 +1,4 @@
+import { addFeedLinks, createOrderedFeed } from "@/lib/feedOrder"
 import { createHash, randomUUID } from "node:crypto"
 import { retryPhotoTransaction } from "@/lib/photoUploadRetry"
 import { photoIntervalFields } from "@/lib/photoInterval"
@@ -103,26 +104,28 @@ async function attachPhotoToRecentFeed({
     })
     .filter((item): item is { candidate: Record<string, unknown>; distance: number } => Boolean(item))
     .sort((a, b) => a.distance - b.distance)[0]?.candidate ?? null
-  const targetFeed = feed ?? await delegate.teamFeed.create({
-    data: {
-      groupID,
-      projectID: projectID ?? null,
-      photoID,
-      createdByUserID: userID,
-      feedType: "PHOTO",
-    },
-  })
-  await delegate.teamFeedPhoto.createMany({
-    data: [{ feedID: targetFeed.feedID, groupID, photoID }],
-    skipDuplicates: true,
-  })
-  if (feed) {
-    await delegate.teamFeed.update({
-      where: { feedID: targetFeed.feedID },
-      data: { updatedAt: new Date() },
+  return prisma.$transaction(async tx => {
+    // Concurrent retries can all miss the fast path before the first link commits.
+    // Lock the same photo and recheck in this transaction before creating a feed.
+    const locked = await tx.$queryRaw<Array<{ photoID: string }>>`
+      SELECT photoID FROM Photo WHERE photoID = ${photoID} AND groupID = ${groupID}
+      AND deletedAt IS NULL FOR UPDATE`
+    if (!locked.length) throw new Error("Photo unavailable during feed attachment")
+    const existing = await tx.teamFeedPhoto.findFirst({
+      where: { groupID, photoID, feed: { deletedAt: null } },
+      select: { feedID: true },
     })
-  }
-  return String(targetFeed.feedID)
+    if (existing) return existing.feedID
+    if (feed) {
+      const feedID = String(feed.feedID)
+      await addFeedLinks(tx, feedID, [{ feedID, groupID, photoID }])
+      return feedID
+    }
+    const created = await createOrderedFeed(tx, {
+      groupID, projectID: projectID ?? null, photoID, createdByUserID: userID, feedType: "PHOTO",
+    }, [photoID])
+    return created.feedID
+  })
 }
 
 async function findExistingPhotoFeedID(groupID: string, photoID: string) {

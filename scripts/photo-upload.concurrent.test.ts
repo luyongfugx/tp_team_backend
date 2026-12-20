@@ -42,6 +42,10 @@ test("parallel uploads count each photo once", { skip: process.env.RUN_UPLOAD_DB
     assert.equal(ids.size, mode === "duplicate" || mode === "media" ? 1 : 50)
   }
   assert.equal(await prisma.photo.count({ where: { groupID } }), 102)
+  const links = await prisma.teamFeedPhoto.findMany({ where: { groupID }, select: { photoID: true } })
+  assert.equal(links.length, 102)
+  assert.equal(new Set(links.map(link => link.photoID)).size, 102)
+  assert.equal(await prisma.teamFeed.count({ where: { groupID, sortTimeMs: null } }), 0)
   assert.equal((await prisma.project.findUniqueOrThrow({ where: { projectID } })).photoCount, 101)
   for (const member of await prisma.teamMember.findMany({ where: { groupID } })) {
     assert.equal(member.photoCount, member.userID === users[0].id ? 62 : 10)

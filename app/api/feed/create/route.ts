@@ -1,6 +1,7 @@
+import type { Prisma } from "@prisma/client"
 import { NextResponse } from "next/server"
 import { bad, jsonSafe, ok, readBody, requireTeamMember, requireUser } from "@/app/api/_utils/api"
-import { attachPhotosToFeed, feedInclude, feedPrisma, mapFeed, parseFeedPhotoIDs, parseFeedType, parseProjectID, validatePhotoScopes, validateProjectScope } from "@/app/api/_utils/feed"
+import { createFeedWithPhotos, feedInclude, feedPrisma, mapFeed, parseFeedPhotoIDs, parseFeedType, parseProjectID, validatePhotoScopes, validateProjectScope } from "@/app/api/_utils/feed"
 
 export async function POST(req: Request) {
   try {
@@ -29,20 +30,17 @@ export async function POST(req: Request) {
       if (existingFeed) return ok({ feedInfo: jsonSafe(mapFeed(existingFeed, user.id)), existed: true })
     }
 
-    const feed = await feedPrisma.teamFeed.create({
-      data: {
-        ...(feedID ? { feedID } : {}),
-        groupID,
-        projectID,
-        photoID,
-        createdByUserID: user.id,
-        feedType: parseFeedType(body.feedType || (photoID ? "PHOTO" : "TEXT")),
-        title,
-        content,
-        payload,
-      },
-    })
-    await attachPhotosToFeed(String(feed.feedID), groupID, photoIDs)
+    const feed = await createFeedWithPhotos({
+      ...(feedID ? { feedID } : {}),
+      groupID,
+      projectID,
+      photoID,
+      createdByUserID: user.id,
+      feedType: parseFeedType(body.feedType || (photoID ? "PHOTO" : "TEXT")),
+      title,
+      content,
+      ...(payload ? { payload: payload as Prisma.InputJsonValue } : {}),
+    }, photoIDs)
     const feedWithInclude = await feedPrisma.teamFeed.findFirst({
       where: { groupID, feedID: feed.feedID, deletedAt: null },
       include: feedInclude,

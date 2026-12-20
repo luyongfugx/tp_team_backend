@@ -1,3 +1,5 @@
+import { createOrderedFeed, refreshFeedOrder, removeFeedLinks } from "@/lib/feedOrder"
+import type { Prisma } from "@prisma/client"
 import type { TeamMember, User } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { asStringArray, canManage } from "@/app/api/_utils/api"
@@ -95,17 +97,8 @@ export async function validatePhotoScopes(groupID: string, photoIDs: string[], p
   return count === photoIDs.length
 }
 
-export async function attachPhotosToFeed(feedID: string, groupID: string, photoIDs: string[]) {
-  const uniquePhotoIDs = Array.from(new Set(photoIDs.filter(Boolean)))
-  if (uniquePhotoIDs.length === 0) return
-  await feedPrisma.teamFeedPhoto.createMany({
-    data: uniquePhotoIDs.map((photoID, index) => ({ feedID, groupID, photoID, sortOrder: index })),
-    skipDuplicates: true,
-  })
-  await feedPrisma.teamFeed.update({
-    where: { feedID },
-    data: { updatedAt: new Date() },
-  })
+export function createFeedWithPhotos(data: Prisma.TeamFeedUncheckedCreateInput, photoIDs: string[]) {
+  return prisma.$transaction(tx => createOrderedFeed(tx, data, photoIDs))
 }
 
 async function refreshFeedsAfterPhotoDetach(feedIDs: string[]) {
@@ -138,14 +131,9 @@ async function refreshFeedsAfterPhotoDetach(feedIDs: string[]) {
 export async function detachPhotosFromFeeds(groupID: string, photoIDs: string[]) {
   const uniquePhotoIDs = Array.from(new Set(photoIDs.filter(Boolean)))
   if (uniquePhotoIDs.length === 0) return
-  const feedPhotos = await feedPrisma.teamFeedPhoto.findMany({
-    where: { groupID, photoID: { in: uniquePhotoIDs } },
-    select: { feedID: true },
-  })
-  const feedIDs = feedPhotos.map((item) => String(item.feedID))
-  await feedPrisma.teamFeedPhoto.deleteMany({
-    where: { groupID, photoID: { in: uniquePhotoIDs } },
-  })
+  const feedIDs = await prisma.$transaction(tx =>
+    removeFeedLinks(tx, { groupID, photoID: { in: uniquePhotoIDs } }),
+  )
   await refreshFeedsAfterPhotoDetach(feedIDs)
 }
 
@@ -187,26 +175,21 @@ export async function createPhotoFeedForMovedPhotos({
   for (const group of groups) {
     const first = group[0]
     const last = group[group.length - 1]
-    const feed = await feedPrisma.teamFeed.create({
-      data: {
-        groupID,
-        projectID,
-        photoID: first.photoID,
-        createdByUserID: userID,
-        feedType: "PHOTO",
-        createdAt: new Date(first.timestamp),
-        updatedAt: new Date(last.timestamp),
-      },
-    })
-    await feedPrisma.teamFeedPhoto.createMany({
-      data: group.map((photo, index) => ({
-        feedID: String(feed.feedID),
-        groupID,
-        photoID: photo.photoID,
-        sortOrder: index,
-        createdAt: new Date(photo.timestamp),
-      })),
-      skipDuplicates: true,
+    const feed = await prisma.$transaction(async tx => {
+      const created = await tx.teamFeed.create({
+        data: {
+          groupID, projectID, photoID: first.photoID, createdByUserID: userID,
+          feedType: "PHOTO", createdAt: new Date(first.timestamp), updatedAt: new Date(last.timestamp),
+        },
+      })
+      await tx.teamFeedPhoto.createMany({
+        data: group.map((photo, sortOrder) => ({
+          feedID: created.feedID, groupID, photoID: photo.photoID, sortOrder,
+          createdAt: new Date(photo.timestamp),
+        })),
+      })
+      await refreshFeedOrder(tx, [created.feedID])
+      return created
     })
     feedIDs.push(String(feed.feedID))
   }
@@ -249,20 +232,17 @@ export async function findOrCreateFeedForInteraction(
       ? body.payload
       : undefined
 
-  const feed = await feedPrisma.teamFeed.create({
-    data: {
-      ...(feedID ? { feedID } : {}),
-      groupID,
-      projectID,
-      photoID,
-      createdByUserID: userID,
-      feedType: parseFeedType(body.feedType || (photoID ? "PHOTO" : "TEXT")),
-      title,
-      content,
-      payload,
-    },
-  })
-  await attachPhotosToFeed(String(feed.feedID), groupID, photoIDs)
+  const feed = await createFeedWithPhotos({
+    ...(feedID ? { feedID } : {}),
+    groupID,
+    projectID,
+    photoID,
+    createdByUserID: userID,
+    feedType: parseFeedType(body.feedType || (photoID ? "PHOTO" : "TEXT")),
+    title,
+    content,
+    ...(payload ? { payload: payload as Prisma.InputJsonValue } : {}),
+  }, photoIDs)
   return { feed, created: true }
 }
 

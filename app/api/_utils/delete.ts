@@ -1,3 +1,4 @@
+import { removeFeedLinks } from "@/lib/feedOrder"
 import type { Prisma, User } from "@prisma/client"
 
 type Tx = Prisma.TransactionClient
@@ -39,7 +40,7 @@ export async function deleteUserData(tx: Tx, user: Pick<User, "id" | "email">) {
     await deleteTeamData(tx, team.groupID)
   }
 
-  await (tx as TxWithTeamInviteCode).teamFeedPhoto.deleteMany({ where: { photo: { userID: user.id } } })
+  await removeFeedLinks(tx, { photo: { userID: user.id } })
   await tx.photo.deleteMany({ where: { userID: user.id } })
   await tx.projectMember.deleteMany({ where: { userID: user.id } })
   await tx.teamMember.deleteMany({ where: { userID: user.id } })
