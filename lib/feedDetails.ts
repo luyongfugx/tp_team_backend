@@ -9,15 +9,23 @@ import { isDeepStrictEqual } from "node:util"
 
 type Filter = Prisma.TeamFeedWhereInput & { groupID:string }
 type Details = Row[]
+class AmbiguousPhotoOrder extends Error {}
 async function photos(ctx:Context,ids:string[]) {
   const groupID=ctx.groupID
   if(!ids.length) return new Map<string,Row[]>()
-  const live=await prisma.$queryRaw<Array<{feedID:string;photoID:string;projectID:number|null;updatedAt:Date}>>`
-    SELECT f.feedID,p.photoID,p.projectID,p.updatedAt
+  const live=await prisma.$queryRaw<Array<{feedID:string;sortOrder:number;photoID:string;projectID:number|null;updatedAt:Date}>>`
+    SELECT f.feedID,f.sortOrder,p.photoID,p.projectID,p.updatedAt
     FROM TeamFeedPhoto f JOIN Photo p ON p.photoID=f.photoID
     WHERE f.feedID IN (${Prisma.join(ids)}) AND f.groupID=${groupID}
       AND p.groupID=${groupID} AND p.deletedAt IS NULL
     ORDER BY f.sortOrder ASC`
+  // A join can change the implicit order of equal ranks in legacy feeds.
+  // Preserve the original Prisma query (including its deduplication order).
+  const lastOrder=new Map<string,number>()
+  for(const row of live) {
+    if(lastOrder.get(row.feedID)===row.sortOrder) throw new AmbiguousPhotoOrder()
+    lastOrder.set(row.feedID,row.sortOrder)
+  }
   const version=(x:{updatedAt:Date;projectID:number|null})=>JSON.stringify([x.updatedAt,x.projectID])
   const versions=new Map(live.map(x=>[x.photoID,version(x)]))
   const values=await resources<Row>(ctx,"photo",versions,async missing=>{
@@ -116,8 +124,8 @@ export async function loadDetails(where:Filter,userID:string,perf:RequestTiming,
   let rows:Details
   try {
     rows=await perf.concurrent("hydrate",hydrate(ctx,where))
-  } catch {
-    ;(perf.fields.layers??={}).status="bypass"
+  } catch (err) {
+    ;(perf.fields.layers??={}).status=err instanceof AmbiguousPhotoOrder?"orderBypass":"bypass"
     return origin()
   }
   if(p.mode==="shadow" || p.compare!==false) {

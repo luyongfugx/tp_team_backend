@@ -115,6 +115,13 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   assert.equal((await details()).item.content,"changed")
   await prisma.photo.update({where:{photoID},data:{smallURL:"new"}})
   assert.equal((await details()).item.photos[0].smallURL,"new")
+  const second=await prisma.photo.create({data:{groupID,userID,timestamp:1234567891235,
+    takePhotoFormatTime:"",takePhotoTimezoneID:"UTC",ossFileName:"legacy"}})
+  const link=await prisma.teamFeedPhoto.create({data:{groupID,feedID,photoID:second.photoID,sortOrder:0}})
+  const tied=await details()
+  assert.equal(tied.stats.status,"orderBypass")
+  assert.equal(tied.item.photos.length,2)
+  await prisma.teamFeedPhoto.delete({where:{id:link.id}})
   await prisma.photo.update({where:{photoID},data:{deletedAt:new Date()}})
   assert.equal((await details()).item.photos.length,0)
   const invoke=async(path,args={})=>{
