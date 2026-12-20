@@ -31,7 +31,7 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   const dir=await mkdtemp(join(tmpdir(),"tp-cache-"))
   process.env.ERROR_LOG_FILE=join(dir,"error.log")
   const namespace=randomUUID().replaceAll("-","")
-  const mode=(mode,percent)=>writeFile(join(dir,"feed-cache.json"),JSON.stringify({namespace,mode,percent}))
+  const mode=(mode,percent)=>writeFile(join(dir,"feed-cache.json"),JSON.stringify({namespace,mode,percent,large:percent}))
   const token=randomUUID()
   const {id:userID}=await prisma.user.create({data:{}})
   let groupID=randomUUID()
@@ -62,6 +62,13 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   assert.equal((await read()).cache,"match")
   await mode("canary",10)
   assert.equal((await read()).cache,"hit")
+  o.pageSize=100
+  assert.equal((await read()).cache,"miss")
+  assert.equal((await read()).cache,"hit")
+  o.pageIndex=2
+  assert.equal((await read()).cache,undefined)
+  o.pageIndex=1
+  o.pageSize=20
   const newFeed=()=>prisma.$transaction(tx=>createOrderedFeed(tx,{groupID,createdByUserID:userID},[]))
   const first=await newFeed()
   assert.equal((await page()).list[0].feedID, first.feedID)

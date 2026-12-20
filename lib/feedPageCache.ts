@@ -7,7 +7,7 @@ import type { RequestTiming } from "./apiPerformance"
 
 type Page = { totalCount: number; page: Array<{feedID:string}> }
 type Options = { groupID:string; projectID:number|null; teamOnly:boolean; pageIndex:number; pageSize:number }
-type Policy = { mode:"shadow"|"canary"; percent:number; namespace:string }
+type Policy = { mode:"shadow"|"canary"; percent:number; namespace:string; large?:number; layers?:Record<string,number> }
 let stopped = false
 
 export function teamBucket(groupID: string) {
@@ -52,12 +52,14 @@ function encode(result: Page) {
 
 const running = new Map<string, Promise<Page>>()
 export async function loadFeedPage(o: Options, perf: RequestTiming, origin: () => Promise<Page>): Promise<Page> {
-  if (o.pageIndex !== 1 || o.pageSize !== 20) return origin()
+  if (o.pageIndex !== 1 || ![20,100].includes(o.pageSize)) return origin()
   perf.stage("cachePolicy")
   const p = await policy()
   if (!p) return origin()
   const bucket = teamBucket(o.groupID)
-  const serve = p.mode === "canary" && bucket < p.percent
+  const limit = o.pageSize === 100 ? p.large : p.percent
+  if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 0 || limit > 10) return origin()
+  const serve = p.mode === "canary" && bucket < limit
   Object.assign(perf.fields, { bucket, cohort: serve ? "canary" : p.mode === "shadow" ? "shadow" : "control" })
   if (p.mode === "canary" && !serve) {
     perf.fields.cache = "control"
