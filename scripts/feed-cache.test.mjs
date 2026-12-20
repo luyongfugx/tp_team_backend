@@ -147,6 +147,37 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   assert.equal((await details()).item.latestComments.length,0)
   assert.equal((await details()).item.likedUsers.length,0)
   await prisma.feedInteractionRevision.deleteMany({where:{feedID}})
+  if(process.env.FEED_LAYER_BENCH==="1"){
+    const feeds=Array.from({length:100},()=>({feedID:randomUUID(),groupID,createdByUserID:userID,feedType:"PHOTO",sortTimeMs:9999999999999n}))
+    const photos=Array.from({length:400},(_,i)=>({photoID:randomUUID(),groupID,userID,timestamp:1234567891234+i,
+      takePhotoFormatTime:"",takePhotoTimezoneID:"UTC",ossFileName:randomUUID(),mediaInfo:{imageWidth:10,extra:"x".repeat(512)},lat:30.15}))
+    await prisma.teamFeed.createMany({data:feeds})
+    await prisma.photo.createMany({data:photos})
+    await prisma.teamFeedPhoto.createMany({data:photos.map(({photoID},i)=>({photoID,groupID,feedID:feeds[Math.floor(i/4)].feedID,sortOrder:i%4}))})
+    await prisma.$transaction(tx=>bumpFeedRevision(tx,groupID))
+    const run=async()=>{const start=performance.now();const res=await POST(request({pageSize:100}));assert.equal(res.status,200);return [await res.json(),performance.now()-start]}
+    await mode("off",0)
+    const [expected]=await run()
+    assert.equal(expected.list.length,100)
+    assert.equal(expected.list.flatMap(x=>x.photos).length,400)
+    for(const cached of [false,true]){
+      if(cached) await config(false)
+      await run()
+      for(const n of [1,5]){
+        const times=[]
+        for(let j=0;j<6;j++){
+          const batch=await Promise.all(Array.from({length:n},run))
+          for(const [data,ms] of batch){assert.deepEqual(data,expected);times.push(ms)}
+        }
+        times.sort((a,b)=>a-b)
+        console.log({cached,n,median:Math.round(times[Math.floor(times.length/2)]),p95:Math.round(times[Math.floor(times.length*.95)])})
+      }
+    }
+    await require("../lib/apiPerformance.ts").flushPerformance()
+    const logs=(await require("node:fs/promises").readFile(join(dir,"feed-cache.log"),"utf8")).trim().split("\n").map(x=>JSON.parse(x)).filter(x=>x.pageSize===100)
+    assert.ok(logs.some(x=>x.layers?.photo==="400/400"))
+    console.log("cache stats",logs.length,logs.filter(x=>x.layers?.status==="bypass").length,logs.at(-1)?.layers)
+  }
   await prisma.teamMember.deleteMany({where:{groupID,userID}})
   assert.equal((await POST(request())).status,403)
   closeFeedRedis()

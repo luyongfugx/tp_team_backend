@@ -4,21 +4,22 @@ import { resources, type Context, type Layer, type Row } from "./feedResources"
 import { feedInclude, mapFeed } from "../app/api/_utils/feed"
 import { jsonSafe } from "../app/api/_utils/api"
 import type { RequestTiming } from "./apiPerformance"
-import type { Prisma } from "@prisma/client"
+import { Prisma } from "@prisma/client"
 import { isDeepStrictEqual } from "node:util"
 
 type Filter = Prisma.TeamFeedWhereInput & { groupID:string }
 type Details = Row[]
 async function photos(ctx:Context,ids:string[]) {
   const groupID=ctx.groupID
-  const links=await prisma.teamFeedPhoto.findMany({
-    where:{groupID,feedID:{in:ids}},
-    orderBy:{sortOrder:"asc"},
-    select:{feedID:true,photo:{select:{photoID:true,groupID:true,projectID:true,deletedAt:true,updatedAt:true}}}
-  })
-  const live=links.filter(x=>x.photo.groupID===groupID && !x.photo.deletedAt)
+  if(!ids.length) return new Map<string,Row[]>()
+  const live=await prisma.$queryRaw<Array<{feedID:string;photoID:string;projectID:number|null;updatedAt:Date}>>`
+    SELECT f.feedID,p.photoID,p.projectID,p.updatedAt
+    FROM TeamFeedPhoto f JOIN Photo p ON p.photoID=f.photoID
+    WHERE f.feedID IN (${Prisma.join(ids)}) AND f.groupID=${groupID}
+      AND p.groupID=${groupID} AND p.deletedAt IS NULL
+    ORDER BY f.sortOrder ASC`
   const version=(x:{updatedAt:Date;projectID:number|null})=>JSON.stringify([x.updatedAt,x.projectID])
-  const versions=new Map(live.map(x=>[x.photo.photoID,version(x.photo)]))
+  const versions=new Map(live.map(x=>[x.photoID,version(x)]))
   const values=await resources<Row>(ctx,"photo",versions,async missing=>{
     const rows=await prisma.photo.findMany({where:{groupID,photoID:{in:missing},deletedAt:null},
       select:{...feedInclude.feedPhotos.include.photo.select,updatedAt:true}})
@@ -30,9 +31,9 @@ async function photos(ctx:Context,ids:string[]) {
     }))
   })
   const byFeed=new Map<string,Row[]>()
-  for(const {feedID,photo} of live) {
+  for(const {feedID,photoID} of live) {
     if(!byFeed.has(feedID)) byFeed.set(feedID,[])
-    byFeed.get(feedID)!.push({photo:values.get(photo.photoID)})
+    byFeed.get(feedID)!.push({photo:values.get(photoID)})
   }
   return byFeed
 }

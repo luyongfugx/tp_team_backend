@@ -11,7 +11,7 @@ function makeClient(password: string) {
       reconnectStrategy: retries => Math.min(30000, 500 * 2 ** Math.min(retries, 6)) + Math.random() * 250,
     },
     disableOfflineQueue: true,
-    commandsQueueMaxLength: 64,
+    commandsQueueMaxLength: 4096,
   })
 }
 
@@ -28,7 +28,7 @@ async function connect() {
   await c.connect()
 }
 
-export async function cacheCommand<T>(run: (c: ReturnType<typeof makeClient>) => Promise<T>) {
+export async function cacheCommand<T>(run: (c: ReturnType<typeof makeClient>) => Promise<T>, timeoutMs=10) {
   if (Date.now() < openUntil) return undefined
   if (!client?.isOpen && !connecting) {
     connecting = connect().catch(() => { openUntil = Date.now() + 30000 })
@@ -39,7 +39,7 @@ export async function cacheCommand<T>(run: (c: ReturnType<typeof makeClient>) =>
   try {
     const value = await Promise.race([
       run(client),
-      new Promise<never>((_, reject) => { timeout = setTimeout(() => reject(new Error("cache timeout")), 10) }),
+      new Promise<never>((_, reject) => { timeout = setTimeout(() => reject(new Error("cache timeout")), timeoutMs) }),
     ])
     failures = 0
     return value

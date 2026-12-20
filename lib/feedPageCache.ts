@@ -59,9 +59,10 @@ export async function loadFeedPage(o: Options, perf: RequestTiming, origin: () =
   const bucket = teamBucket(o.groupID)
   const limit = o.pageSize === 100 ? p.large : p.percent
   if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 0 || limit > 10) return origin()
-  const serve = p.mode === "canary" && bucket < limit
-  Object.assign(perf.fields, { bucket, cohort: serve ? "canary" : p.mode === "shadow" ? "shadow" : "control" })
-  if (p.mode === "canary" && !serve) {
+  const shadow = p.mode === "shadow" || (o.pageSize === 100 && p.compare === true && bucket < limit)
+  const serve = !shadow && bucket < limit
+  Object.assign(perf.fields, { bucket, cohort: serve ? "canary" : shadow ? "shadow" : "control" })
+  if (!shadow && !serve) {
     perf.fields.cache = "control"
     return origin()
   }

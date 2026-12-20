@@ -10,15 +10,37 @@ export type Row = Record<string, unknown>
 const hash = (s:string) => createHash("sha256").update(s).digest("base64url")
 const encode = (v:unknown) => JSON.stringify(v, (_, x) => typeof x === "bigint" ? Number(x) : x)
 
-// Keep below the shared Redis client's queue limit. Each slice is auto-pipelined.
-async function pipeline<T>(items:string[], command:(key:string)=>Promise<T>) {
-  const result:T[]=[]
-  for(let i=0;i<items.length;i+=32) {
-    const batch=await Promise.all(items.slice(i,i+32).map(command))
-    if(batch.some(x=>x===undefined)) throw Error("redis bypass")
-    result.push(...batch)
+// One timeout per pipeline, using only the existing GET and SET permissions.
+async function pipeline(keys:string[],writes?:Map<string,string>,ttl=60) {
+  const result:(string|null)[]=[]
+  for(let i=0;i<keys.length;i+=128) {
+    const batch=await cacheCommand(async c=>{
+      const pipe=c.multi()
+      for(const key of keys.slice(i,i+128)) {
+        if(writes) pipe.set(key,writes.get(key)!,{EX:ttl,NX:true})
+        else pipe.get(key)
+      }
+      return pipe.execAsPipeline()
+    },30)
+    if(!batch) throw Error("redis bypass")
+    for(const value of batch as unknown[]) {
+      if(value!==null && typeof value!=="string") throw Error("unexpected reply")
+      result.push(value)
+    }
   }
   return result
+}
+
+// Only share simultaneous reads of exactly the same ordered, versioned keys.
+// Never retain values between requests or share per-user response data.
+const reads=new Map<string,Promise<(string|null)[]>>()
+async function read(keys:string[]) {
+  const signature=keys.join("|")
+  const pending=reads.get(signature)
+  if(pending) return pending
+  const promise=pipeline(keys)
+  reads.set(signature,promise)
+  try { return await promise } finally { reads.delete(signature) }
 }
 
 export async function resources<T>(
@@ -33,7 +55,7 @@ export async function resources<T>(
     hash(JSON.stringify([ctx.groupID,id,versions.get(id)])))
   const result=new Map<string,T>()
   const missing:string[]=[]
-  const raw=await ctx.perf.concurrent(layer+"Read",pipeline(keys,key=>cacheCommand(c=>c.get(key))))
+  const raw=await ctx.perf.concurrent(layer+"Read",read(keys))
   raw.forEach((value,i)=>{
     if(value==null) { missing.push(ids[i]); return }
     const sep=value.indexOf(".")
@@ -54,7 +76,7 @@ export async function resources<T>(
     const body=encode(row)
     if(Buffer.byteLength(body)<=32768) writes.set(keys[i],hash(keys[i]+body)+"."+body)
   })
-  await ctx.perf.concurrent(layer+"Write",pipeline([...writes.keys()],key=>
-    cacheCommand(c=>c.set(key,writes.get(key)!,{EX:layer==="user"?600:60,NX:true}))))
+  await ctx.perf.concurrent(layer+"Write",pipeline([...writes.keys()],writes,layer==="user"?600:60))
+    .catch(()=>{ fields[layer]="writeBypass" })
   return result
 }
