@@ -9,23 +9,14 @@ import { isDeepStrictEqual } from "node:util"
 
 type Filter = Prisma.TeamFeedWhereInput & { groupID:string }
 type Details = Row[]
-class AmbiguousPhotoOrder extends Error {}
-async function photos(ctx:Context,ids:string[]) {
+async function photos(ctx:Context,links:{feedID:string;photoID:string;groupID:string}[]) {
   const groupID=ctx.groupID
+  const ids=[...new Set(links.filter(x=>x.groupID===groupID).map(x=>x.photoID))]
   if(!ids.length) return new Map<string,Row[]>()
-  const live=await prisma.$queryRaw<Array<{feedID:string;sortOrder:number;photoID:string;projectID:number|null;updatedAt:Date}>>`
-    SELECT f.feedID,f.sortOrder,p.photoID,p.projectID,p.updatedAt
-    FROM TeamFeedPhoto f JOIN Photo p ON p.photoID=f.photoID
-    WHERE f.feedID IN (${Prisma.join(ids)}) AND f.groupID=${groupID}
-      AND p.groupID=${groupID} AND p.deletedAt IS NULL
-    ORDER BY f.sortOrder ASC`
-  // A join can change the implicit order of equal ranks in legacy feeds.
-  // Preserve the original Prisma query (including its deduplication order).
-  const lastOrder=new Map<string,number>()
-  for(const row of live) {
-    if(lastOrder.get(row.feedID)===row.sortOrder) throw new AmbiguousPhotoOrder()
-    lastOrder.set(row.feedID,row.sortOrder)
-  }
+  if(ids.length>800) throw Error("oversize")
+  const live=await prisma.$queryRaw<Array<{photoID:string;projectID:number|null;updatedAt:Date}>>`
+    SELECT photoID,projectID,updatedAt FROM Photo
+    WHERE photoID IN (${Prisma.join(ids)}) AND groupID=${groupID} AND deletedAt IS NULL`
   const version=(x:{updatedAt:Date;projectID:number|null})=>JSON.stringify([x.updatedAt,x.projectID])
   const versions=new Map(live.map(x=>[x.photoID,version(x)]))
   const values=await resources<Row>(ctx,"photo",versions,async missing=>{
@@ -39,7 +30,8 @@ async function photos(ctx:Context,ids:string[]) {
     }))
   })
   const byFeed=new Map<string,Row[]>()
-  for(const {feedID,photoID} of live) {
+  for(const {feedID,photoID,groupID:owner} of links) {
+    if(owner!==groupID || !values.has(photoID)) continue
     if(!byFeed.has(feedID)) byFeed.set(feedID,[])
     byFeed.get(feedID)!.push({photo:values.get(photoID)})
   }
@@ -79,7 +71,10 @@ async function profiles(ctx:Context,ids:string[]) {
 }
 
 async function hydrate(ctx:Context,where:Filter):Promise<Details> {
-  const heads=await prisma.teamFeed.findMany({where,select:{feedID:true,updatedAt:true,createdByUserID:true,
+  // Use precisely the original Prisma association query. Joining Photo before
+  // sorting can reorder legacy links with identical sortOrder values.
+  const heads=await prisma.teamFeed.findMany({where,select:{
+    feedPhotos:{orderBy:feedInclude.feedPhotos.orderBy},feedID:true,updatedAt:true,createdByUserID:true,
     projectID:true,photoID:true,likeCount:true,commentCount:true}})
   const ids=heads.map(x=>x.feedID)
   if(!ids.length) return []
@@ -89,7 +84,7 @@ async function hydrate(ctx:Context,where:Filter):Promise<Details> {
       select:{feedID:true,groupID:true,feedType:true,title:true,content:true,payload:true,createdAt:true,updatedAt:true}})
     return new Map(rows.filter(x=>x.updatedAt.toISOString()===versions.get(x.feedID)).map(x=>[x.feedID,x]))
   })
-  const links=await photos(ctx,ids)
+  const links=await photos(ctx,heads.flatMap(x=>x.feedPhotos))
   const {comments,likes}=await interactions(ctx,ids)
   const users=await profiles(ctx,[...new Set([...heads.map(x=>x.createdByUserID),
     ...comments.map(x=>x.userID),...likes.map(x=>x.userID)].filter((x):x is string=>x!==null))])
@@ -124,8 +119,8 @@ export async function loadDetails(where:Filter,userID:string,perf:RequestTiming,
   let rows:Details
   try {
     rows=await perf.concurrent("hydrate",hydrate(ctx,where))
-  } catch (err) {
-    ;(perf.fields.layers??={}).status=err instanceof AmbiguousPhotoOrder?"orderBypass":"bypass"
+  } catch {
+    ;(perf.fields.layers??={}).status="bypass"
     return origin()
   }
   if(p.mode==="shadow" || p.compare!==false) {

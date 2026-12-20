@@ -21,7 +21,8 @@ let failures = 0, openUntil = 0
 
 async function connect() {
   const password = process.env.FEED_REDIS_TEST_SOCKET ? "" :
-    (await readFile("/run/secrets/tp-feed-cache-password", "utf8")).trim()
+    (await readFile("/run/secrets/tp-feed-cache-password", "utf8")
+      .catch(() => readFile("/run/tp-feed-private/tp-feed-cache-password", "utf8"))).trim()
   const c = makeClient(password)
   c.on("error", () => { /* monitored via bypass counters */ })
   client = c
