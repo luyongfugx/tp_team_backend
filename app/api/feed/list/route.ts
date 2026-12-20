@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client"
 import { NextResponse } from "next/server"
 import { bad, jsonSafe, ok, readBody, requireTeamMember, requireUser } from "@/app/api/_utils/api"
 import { feedInclude, feedPrisma, mapFeed, pageFeedArgs, parseProjectID, validateProjectScope } from "@/app/api/_utils/feed"
@@ -35,13 +36,18 @@ export async function POST(req: Request) {
     }
     // Only hydrate relations for the requested page. feedID breaks timestamp ties.
     const totalCount = await feedPrisma.teamFeed.count({ where })
-    const page = skip >= totalCount ? [] : await prisma.teamFeed.findMany({
-      select: { feedID: true },
-      where,
-      orderBy: [{ sortTimeMs: "desc" }, { feedID: "desc" }],
-      skip,
-      take,
-    })
+    // MySQL sometimes chooses the project index for an unscoped team and sorts all IDs.
+    const index = projectID == null && !teamOnly
+      ? Prisma.sql`FORCE INDEX (feed_group_page)`
+      : Prisma.sql`FORCE INDEX (feed_project_page)`
+    const scope = projectID != null
+      ? Prisma.sql`AND projectID = ${projectID}`
+      : teamOnly ? Prisma.sql`AND projectID IS NULL` : Prisma.empty
+    const page = skip >= totalCount ? [] : await prisma.$queryRaw<Array<{ feedID: string }>>`
+      SELECT feedID FROM TeamFeed ${index}
+      WHERE groupID = ${groupID} AND deletedAt IS NULL ${scope}
+      ORDER BY sortTimeMs DESC, feedID DESC
+      LIMIT ${take} OFFSET ${skip}`
     const details = page.length ? await feedPrisma.teamFeed.findMany({
       where: { ...where, feedID: { in: page.map(row => row.feedID) } },
       include: feedInclude,
