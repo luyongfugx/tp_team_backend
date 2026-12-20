@@ -1,3 +1,4 @@
+import { bumpFeedRevision } from "@/lib/feedRevision"
 import { createOrderedFeed, refreshFeedOrder, removeFeedLinks } from "@/lib/feedOrder"
 import type { Prisma } from "@prisma/client"
 import type { TeamMember, User } from "@prisma/client"
@@ -109,21 +110,16 @@ async function refreshFeedsAfterPhotoDetach(feedIDs: string[]) {
       orderBy: { sortOrder: "asc" },
       include: { photo: { select: { photoID: true, projectID: true } } },
     })
-    if (remaining.length === 0) {
-      await feedPrisma.teamFeed.update({
+    const first = remaining[0]?.photo as { photoID: string; projectID: number | null } | undefined
+    await prisma.$transaction(async tx => {
+      const row = await tx.teamFeed.update({
         where: { feedID },
-        data: { deletedAt: new Date(), photoID: null, updatedAt: new Date() },
+        data: first
+          ? { photoID: first.photoID, projectID: first.projectID, updatedAt: new Date() }
+          : { deletedAt: new Date(), photoID: null, updatedAt: new Date() },
+        select: { groupID: true },
       })
-      continue
-    }
-    const first = remaining[0].photo as Record<string, unknown>
-    await feedPrisma.teamFeed.update({
-      where: { feedID },
-      data: {
-        photoID: first.photoID,
-        projectID: first.projectID ?? null,
-        updatedAt: new Date(),
-      },
+      await bumpFeedRevision(tx, row.groupID)
     })
   }
 }
@@ -189,6 +185,7 @@ export async function createPhotoFeedForMovedPhotos({
         })),
       })
       await refreshFeedOrder(tx, [created.feedID])
+      await bumpFeedRevision(tx, groupID)
       return created
     })
     feedIDs.push(String(feed.feedID))

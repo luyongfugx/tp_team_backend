@@ -1,0 +1,86 @@
+import { createRequire } from "node:module"
+const require = createRequire(import.meta.url)
+import assert from "node:assert/strict"
+import test from "node:test"
+import { randomUUID } from "node:crypto"
+import { mkdtemp, writeFile, rm } from "node:fs/promises"
+import { join } from "node:path"
+import { tmpdir } from "node:os"
+const { prisma } = require("../lib/prisma.ts")
+const { teamBucket, pageKey, revision, loadFeedPage } = require("../lib/feedPageCache.ts")
+const { cacheCommand, closeFeedRedis } = require("../lib/feedRedis.ts")
+const { createOrderedFeed } = require("../lib/feedOrder.ts")
+const { bumpFeedRevision } = require("../lib/feedRevision.ts")
+const { RequestTiming } = require("../lib/apiPerformance.ts")
+const { POST } = require("../app/api/feed/list/route.ts")
+const { POST: deleteFeed } = require("../app/api/feed/delete/route.ts")
+
+test("scope, page and revision isolate keys", () => {
+  const o = {groupID:"team",pageIndex:1,pageSize:20,projectID:null,teamOnly:false}
+  const key = pageKey(o,"test","1")
+  assert.notEqual(key,pageKey({...o,teamOnly:true},"test","1"))
+  assert.notEqual(key,pageKey({...o,projectID:1},"test","1"))
+  assert.notEqual(key,pageKey(o,"test","2"))
+})
+
+test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback", {skip:!process.env.FEED_REDIS_TEST_SOCKET}, async t => {
+  const url = new URL(process.env.DATABASE_URL)
+  assert.equal(url.hostname,"127.0.0.1")
+  assert.equal(url.pathname,"/upload_test")
+  assert.ok(url.searchParams.has("socket"))
+  const dir=await mkdtemp(join(tmpdir(),"tp-cache-"))
+  process.env.ERROR_LOG_FILE=join(dir,"error.log")
+  const namespace=randomUUID().replaceAll("-","")
+  const mode=(mode,percent)=>writeFile(join(dir,"feed-cache.json"),JSON.stringify({namespace,mode,percent}))
+  const token=randomUUID()
+  const {id:userID}=await prisma.user.create({data:{}})
+  let groupID=randomUUID()
+  while(teamBucket(groupID)>=10) groupID=randomUUID()
+  await prisma.team.create({data:{groupID,ownerID:userID,groupName:"test"}})
+  t.after(async()=>{
+    await prisma.team.delete({where:{groupID}})
+    await prisma.teamFeedRevision.deleteMany({where:{groupID}})
+    await prisma.session.deleteMany({where:{userId:userID}})
+    await prisma.user.delete({where:{id:userID}})
+    await prisma.$disconnect()
+    closeFeedRedis()
+    await rm(dir,{recursive:true,force:true})
+  })
+  await prisma.teamMember.create({data:{groupID,userID}})
+  await prisma.session.create({data:{token,userId:userID,expiresAt:new Date(Date.now()+60000)}})
+  const request=(extra={})=>new Request("http://localhost/api/feed/list",{method:"POST",headers:{authorization:"Bearer "+token},body:JSON.stringify({groupID,...extra})})
+  const page=async()=>{const r=await POST(request());assert.equal(r.status,200);return r.json()}
+  const o={groupID,teamOnly:false,projectID:null,pageIndex:1,pageSize:20}
+  const read=async(origin=async()=>({totalCount:0,page:[]}))=>{
+    const p=new RequestTiming()
+    const result=await loadFeedPage(o,p,origin)
+    return {result,...p.fields}
+  }
+  await mode("shadow",0)
+  for(let i=0;i<50 && !(await cacheCommand(c=>c.ping()));i++) await new Promise(r=>setTimeout(r,20))
+  assert.equal((await read()).cache,"miss")
+  assert.equal((await read()).cache,"match")
+  await mode("canary",10)
+  assert.equal((await read()).cache,"hit")
+  const newFeed=()=>prisma.$transaction(tx=>createOrderedFeed(tx,{groupID,createdByUserID:userID},[]))
+  const first=await newFeed()
+  assert.equal((await page()).list[0].feedID, first.feedID)
+  assert.equal((await page()).totalCount,1)
+  await assert.rejects(prisma.$transaction(async tx=>{await bumpFeedRevision(tx,groupID); throw Error("rollback")}),/rollback/)
+  assert.equal(await revision(groupID),"1")
+  assert.equal((await deleteFeed(request({feedID:first.feedID}))).status,200)
+  assert.equal((await page()).totalCount,0)
+  await prisma.$transaction(tx=>bumpFeedRevision(tx,groupID))
+  const race=await read(async()=>{await newFeed();return {totalCount:0,page:[]}})
+  assert.equal(race.cache,"versionChanged")
+  assert.equal((await page()).totalCount,1)
+  await mode("canary",0)
+  assert.equal((await read()).cache,"control")
+  await mode("canary",10)
+  await prisma.teamMember.deleteMany({where:{groupID,userID}})
+  assert.equal((await POST(request())).status,403)
+  closeFeedRedis()
+  assert.equal((await read()).cache,"unavailable")
+  await mode("off",0)
+  assert.equal((await read()).cache,undefined)
+})

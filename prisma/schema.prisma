@@ -618,3 +618,9 @@ model AILogoJobGate {
   windowStart DateTime
   count       Int      @default(0)
 }
+
+/// Cache generation, separate from user-visible syncNum. No row means generation zero.
+model TeamFeedRevision {
+  groupID  String @id
+  revision BigInt @default(0)
+}

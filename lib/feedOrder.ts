@@ -1,3 +1,4 @@
+import { bumpFeedGroups, bumpFeedRevision } from "./feedRevision"
 import { Prisma } from "@prisma/client"
 
 type Tx = Prisma.TransactionClient
@@ -33,6 +34,7 @@ export async function addFeedLinks(tx: Tx, feedID: string, links: Link[]) {
     await tx.teamFeed.update({ where: { feedID }, data: { updatedAt: new Date() }, select: { feedID: true } })
   }
   await refreshFeedOrder(tx, [feedID])
+  if (links.length) await bumpFeedRevision(tx, links[0].groupID)
 }
 
 export async function createOrderedFeed(tx: Tx, data: Prisma.TeamFeedUncheckedCreateInput, photoIDs: string[]) {
@@ -41,16 +43,18 @@ export async function createOrderedFeed(tx: Tx, data: Prisma.TeamFeedUncheckedCr
     feedID: feed.feedID, groupID: data.groupID, photoID, sortOrder,
   }))
   await addFeedLinks(tx, feed.feedID, links)
+  if (!links.length) await bumpFeedRevision(tx, data.groupID)
   return feed
 }
 
 export async function removeFeedLinks(tx: Tx, where: Prisma.TeamFeedPhotoWhereInput) {
-  const rows = await tx.teamFeedPhoto.findMany({ where, select: { id: true, feedID: true } })
+  const rows = await tx.teamFeedPhoto.findMany({ where, select: { id: true, feedID: true, groupID: true } })
   const ids = [...new Set(rows.map(row => row.feedID))].sort()
   if (ids.length) {
     await lockFeeds(tx, ids)
     await tx.teamFeedPhoto.deleteMany({ where: { id: { in: rows.map(row => row.id) } } })
     await refreshFeedOrder(tx, ids)
+    await bumpFeedGroups(tx, rows.map(row => row.groupID))
   }
   return ids
 }

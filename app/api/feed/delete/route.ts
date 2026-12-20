@@ -1,6 +1,8 @@
+import { bumpFeedRevision } from "@/lib/feedRevision"
+import { prisma } from "@/lib/prisma"
 import { NextResponse } from "next/server"
 import { bad, canManage, ok, readBody, requireTeamMember, requireUser } from "@/app/api/_utils/api"
-import { feedPrisma, findVisibleFeed } from "@/app/api/_utils/feed"
+import { findVisibleFeed } from "@/app/api/_utils/feed"
 
 export async function POST(req: Request) {
   try {
@@ -15,9 +17,9 @@ export async function POST(req: Request) {
     if (!feed) return bad("动态不存在")
     if (!canManage(member) && feed.createdByUserID !== user.id) return bad("无动态删除权限", 403)
 
-    await feedPrisma.teamFeed.update({
-      where: { feedID },
-      data: { deletedAt: new Date() },
+    await prisma.$transaction(async tx => {
+      await tx.teamFeed.update({ where: { feedID }, data: { deletedAt: new Date() } })
+      await bumpFeedRevision(tx, groupID)
     })
     return ok()
   } catch (err) {

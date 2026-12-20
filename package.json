@@ -45,6 +45,7 @@
     "qrcode": "^1.5.4",
     "react": "^19",
     "react-dom": "^19",
+    "redis": "5.12.5",
     "shadcn": "^4.8.0",
     "sharp": "0.34.5",
     "tailwind-merge": "^3.3.1",

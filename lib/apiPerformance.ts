@@ -4,6 +4,7 @@ import { dirname, join } from "node:path"
 import { performance } from "node:perf_hooks"
 
 type Fields = {
+  cache?: string, bucket?: number, cohort?: string,
   groupID?: string, projectID?: number | null, pageSize?: number, pageIndex?: number,
   feedCount?: number, photoCount?: number, commentCount?: number, likeCount?: number,
   projectCount?: number, groupCount?: number, codeCount?: number, retryCount?: number,
@@ -63,6 +64,13 @@ export class RequestTiming {
     this.stage("done")
     const total = this.last - this.start
     const sampleRate = samplingRate(status, total, this.fields.businessCode)
+    if (this.fields.cohort) {
+      enqueue(join(dirname(file), "feed-cache.log"), JSON.stringify({
+        timestamp: new Date().toISOString(), requestID: this.requestID, status,
+        cohort: this.fields.cohort, bucket: this.fields.bucket, cache: this.fields.cache ?? "error",
+        totalMs: Math.round(total), scope: this.fields.scope,
+      }) + "\n")
+    }
     if (sampleRate < 1 && Math.random() >= sampleRate) return
     const timing = Object.fromEntries(Object.entries({...this.timings, total}).map(([k,v]) => [k, Math.round(v * 100) / 100]))
     enqueue(file, JSON.stringify({

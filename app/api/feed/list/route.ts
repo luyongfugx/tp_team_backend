@@ -1,3 +1,4 @@
+import { loadFeedPage } from "@/lib/feedPageCache"
 import { timedRoute } from "@/lib/apiPerformance"
 import { Prisma } from "@prisma/client"
 import { NextResponse } from "next/server"
@@ -43,26 +44,41 @@ export const POST = timedRoute("/api/feed/list", async (req, perf) => {
     }
     // Only hydrate relations for the requested page. feedID breaks timestamp ties.
     Object.assign(perf.fields, { projectID, pageIndex, pageSize, scope: projectID != null ? "project" : teamOnly ? "teamOnly" : "all" })
-    perf.stage("totalCount")
-    const totalCount = await feedPrisma.teamFeed.count({ where })
-    // MySQL sometimes chooses the project index for an unscoped team and sorts all IDs.
-    perf.stage("feedIDs")
-    const index = projectID == null && !teamOnly
-      ? Prisma.sql`FORCE INDEX (feed_group_page)`
-      : Prisma.sql`FORCE INDEX (feed_project_page)`
-    const scope = projectID != null
-      ? Prisma.sql`AND projectID = ${projectID}`
-      : teamOnly ? Prisma.sql`AND projectID IS NULL` : Prisma.empty
-    const page = skip >= totalCount ? [] : await prisma.$queryRaw<Array<{ feedID: string }>>`
-      SELECT feedID FROM TeamFeed ${index}
-      WHERE groupID = ${groupID} AND deletedAt IS NULL ${scope}
-      ORDER BY sortTimeMs DESC, feedID DESC
-      LIMIT ${take} OFFSET ${skip}`
+    const origin = async () => {
+      perf.stage("totalCount")
+      const totalCount = await feedPrisma.teamFeed.count({ where })
+      // MySQL sometimes chooses the project index for an unscoped team and sorts all IDs.
+      perf.stage("feedIDs")
+      const index = projectID == null && !teamOnly
+        ? Prisma.sql`FORCE INDEX (feed_group_page)`
+        : Prisma.sql`FORCE INDEX (feed_project_page)`
+      const scope = projectID != null
+        ? Prisma.sql`AND projectID = ${projectID}`
+        : teamOnly ? Prisma.sql`AND projectID IS NULL` : Prisma.empty
+      const page = skip >= totalCount ? [] : await prisma.$queryRaw<Array<{ feedID: string }>>`
+        SELECT feedID FROM TeamFeed ${index}
+        WHERE groupID = ${groupID} AND deletedAt IS NULL ${scope}
+        ORDER BY sortTimeMs DESC, feedID DESC
+        LIMIT ${take} OFFSET ${skip}`
+      return { totalCount, page }
+    }
+    let { totalCount, page } = await loadFeedPage(
+      { groupID, projectID, teamOnly, pageIndex, pageSize }, perf, origin,
+    )
     perf.stage("feedDetails")
-    const details = page.length ? await feedPrisma.teamFeed.findMany({
+    const getDetails = () => page.length ? feedPrisma.teamFeed.findMany({
       where: { ...where, feedID: { in: page.map(row => row.feedID) } },
       include: feedInclude,
     }) : []
+    let details = await getDetails()
+    if (details.length !== page.length && perf.fields.cache === "hit") {
+      perf.fields.cache = "staleBypass"
+      const fresh = await origin()
+      totalCount = fresh.totalCount
+      page = fresh.page
+      perf.stage("feedDetails")
+      details = await getDetails()
+    }
     perf.stage("dataMapping")
     const byID = new Map(details.map(row => [String(row.feedID), row]))
     const feeds = page.flatMap(({ feedID }) => {

@@ -1,3 +1,4 @@
+import { bumpFeedGroups } from "@/lib/feedRevision"
 import { removeFeedLinks } from "@/lib/feedOrder"
 import type { Prisma, User } from "@prisma/client"
 
@@ -27,6 +28,7 @@ export async function deleteTeamData(tx: Tx, groupID: string) {
   await (tx as TxWithTeamInviteCode).teamInviteCode.deleteMany({ where: { groupID } })
   await tx.teamEmailInvite.deleteMany({ where: { groupID } })
   await tx.teamMember.deleteMany({ where: { groupID } })
+  await tx.teamFeedRevision.deleteMany({ where: { groupID } })
   await tx.team.delete({ where: { groupID } })
 }
 
@@ -51,7 +53,9 @@ export async function deleteUserData(tx: Tx, user: Pick<User, "id" | "email">) {
   })
   await (tx as TxWithTeamInviteCode).teamFeedLike.deleteMany({ where: { userID: user.id } })
   await (tx as TxWithTeamInviteCode).teamFeedComment.deleteMany({ where: { userID: user.id } })
+  const affected = await tx.teamFeed.groupBy({ by: ["groupID"], where: { createdByUserID: user.id } })
   await (tx as TxWithTeamInviteCode).teamFeed.deleteMany({ where: { createdByUserID: user.id } })
+  await bumpFeedGroups(tx, affected.map(row => row.groupID))
   await tx.session.deleteMany({ where: { userId: user.id } })
   if (user.email) await tx.verificationCode.deleteMany({ where: { email: user.email } })
   await tx.user.delete({ where: { id: user.id } })
