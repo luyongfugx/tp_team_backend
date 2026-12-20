@@ -1,5 +1,6 @@
+import { timedRoute, type RequestTiming } from "@/lib/apiPerformance"
 import { addFeedLinks, createOrderedFeed } from "@/lib/feedOrder"
-import { createHash, randomUUID } from "node:crypto"
+import { createHash } from "node:crypto"
 import { retryPhotoTransaction } from "@/lib/photoUploadRetry"
 import { photoIntervalFields } from "@/lib/photoInterval"
 import { NextResponse } from "next/server"
@@ -47,7 +48,7 @@ function normalizedPhotoCode(body: Record<string, unknown>) {
   return /^[A-Z0-9]{12}$/.test(code) ? code : null
 }
 
-async function attachPhotoToRecentFeed({
+async function attachPhotoToRecentFeed(perf: RequestTiming, {
   groupID,
   projectID,
   userID,
@@ -64,6 +65,7 @@ async function attachPhotoToRecentFeed({
   const windowMs = feedAggregationWindowMs()
   const windowStart = BigInt(Math.trunc(photoTimestamp - windowMs))
   const windowEnd = BigInt(Math.trunc(photoTimestamp + windowMs))
+  perf.stage("feedCandidates")
   const candidateFeeds = await delegate.teamFeed.findMany({
     where: {
       groupID,
@@ -88,6 +90,7 @@ async function attachPhotoToRecentFeed({
       },
     },
   })
+  perf.stage("feedMatch")
   const feed = candidateFeeds
     .map((candidate) => {
       const feedPhotos = Array.isArray(candidate.feedPhotos) ? candidate.feedPhotos : []
@@ -104,6 +107,7 @@ async function attachPhotoToRecentFeed({
     })
     .filter((item): item is { candidate: Record<string, unknown>; distance: number } => Boolean(item))
     .sort((a, b) => a.distance - b.distance)[0]?.candidate ?? null
+  perf.stage("feedWrite")
   return prisma.$transaction(async tx => {
     // Concurrent retries can all miss the fast path before the first link commits.
     // Lock the same photo and recheck in this transaction before creating a feed.
@@ -138,15 +142,17 @@ async function findExistingPhotoFeedID(groupID: string, photoID: string) {
   return feedPhoto ? String(feedPhoto.feedID) : null
 }
 
-export async function POST(req: Request) {
+export const POST = timedRoute("/api/photo/upload", async (req, perf) => {
   const started = Date.now()
-  const requestID = randomUUID()
+  const requestID = perf.requestID
   let stage = "authenticate"
   let retryCount = 0
   let context = {}
   try {
+    perf.stage("auth")
     const user = await requireUser(req)
     if (!user) return bad("未授权或登录已过期", 401)
+    perf.stage("body")
     const body = await readBody(req)
     const groupID = typeof body.groupID === "string" ? body.groupID : ""
     const projectID = body.projectID == null ? undefined : Number(body.projectID)
@@ -171,23 +177,31 @@ export async function POST(req: Request) {
     const hash = (id: string) => createHash("sha256").update(id).digest("hex").slice(0, 16)
     context = { member: hash(user.id), group: hash(groupID), projectID, media: hash(mediaID ?? ossFileName) }
     const writeStarted = Date.now()
+    perf.stage("prepare")
     const result = await retryPhotoTransaction((retry) => {
       retryCount = retry
+      perf.fields.retryCount = retry
       stage = "begin"
+      perf.stage(stage)
       return prisma.$transaction(async (tx) => {
         // Lock parents before Photo's FK checks can take shared locks on Project.
         // The member lock also serializes duplicate checks across app instances.
         stage = "member_lock"
+        perf.stage(stage)
         const members = await tx.$queryRaw<{ id: string }[]>`
           SELECT id FROM TeamMember WHERE groupID = ${groupID} AND userID = ${user.id} FOR UPDATE`
         if (!members.length) return { error: bad("无团队访问权限", 403) }
+        perf.fields.groupID = groupID
+        perf.fields.projectID = projectID
         stage = "project_lock"
+        perf.stage(stage)
         const project = hasProject ? (await tx.$queryRaw<{ projectID: number; projectName: string }[]>`
           SELECT projectID, projectName FROM Project
           WHERE projectID = ${projectID} AND groupID = ${groupID} AND deletedAt IS NULL FOR UPDATE`)[0] : null
         if (hasProject && !project) return { error: bad("项目不存在") }
 
         stage = "deduplicate"
+        perf.stage(stage)
         const existingPhotoByOss = await tx.photo.findFirst({
           where: {
             groupID,
@@ -231,6 +245,7 @@ export async function POST(req: Request) {
         }
 
         stage = "create_photo"
+        perf.stage(stage)
         const photo = await tx.photo.create({
           data: {
             groupID,
@@ -267,6 +282,7 @@ export async function POST(req: Request) {
         })
 
         stage = "counters"
+        perf.stage(stage)
         const stats = {
           photoCount: { increment: 1 },
           latestPhotoTimestamp: BigInt(timestamp),
@@ -286,27 +302,31 @@ export async function POST(req: Request) {
           })
         }
         stage = "commit"
+        perf.stage(stage)
         return { photo, duplicated: false }
       })
     })
     if (result.error) return result.error
     const { photo, duplicated } = result
+    perf.fields.duplicated = duplicated
     const writeMs = Date.now() - writeStarted
     if (retryCount || writeMs >= 2000) {
       console.warn("[app/photo/upload] transaction completed", { requestID, ...context, retryCount, writeMs, duplicated })
     }
     stage = "feed"
+    perf.stage(stage)
     const existingFeedID = duplicated ? await findExistingPhotoFeedID(groupID, photo.photoID) : null
-    const feedID = existingFeedID ?? await attachPhotoToRecentFeed({
+    const feedID = existingFeedID ?? await attachPhotoToRecentFeed(perf, {
       groupID,
       projectID: hasProject ? projectID : undefined,
       userID: user.id,
       photoID: photo.photoID,
       photoTimestamp: Number(photo.timestamp),
     })
+    perf.stage("jsonSerialize")
     return ok({ photoID: photo.photoID, feedID, ...(duplicated ? { duplicated: true } : {}) })
   } catch (err) {
     console.log("[app/photo/upload] error:", { requestID, ...context, stage, retryCount, elapsedMs: Date.now() - started }, err)
     return NextResponse.json({ error: "服务器错误，请稍后再试" }, { status: 500 })
   }
-}
+})

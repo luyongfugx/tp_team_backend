@@ -1,20 +1,25 @@
+import { timedRoute } from "@/lib/apiPerformance"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { bad, jsonSafe, ok, readBody, roleToID, roleToName, requireUser } from "@/app/api/_utils/api"
 
-export async function POST(req: Request) {
+export const POST = timedRoute("/api/group/list", async (req, perf) => {
   try {
+    perf.stage("auth")
     const user = await requireUser(req)
     if (!user) return bad("未授权或登录已过期", 401)
+    perf.stage("body")
     const body = await readBody(req)
 
     if (typeof body.groupID === "string" && Array.isArray(body.settings)) {
+      perf.stage("updateSettings")
       await prisma.teamMember.updateMany({
         where: { groupID: body.groupID, userID: user.id },
         data: { userSettings: body.settings },
       })
     }
 
+    perf.stage("memberships")
     const memberships = await prisma.teamMember.findMany({
       where: { userID: user.id, team: { deletedAt: null } },
       include: {
@@ -28,6 +33,8 @@ export async function POST(req: Request) {
       orderBy: { joinedAt: "asc" },
     })
 
+    perf.fields.groupCount = memberships.length
+    perf.stage("dataMapping")
     const groups = memberships.map((member) => ({
       groupID: member.groupID,
       groupName: member.team.groupName,
@@ -57,9 +64,10 @@ export async function POST(req: Request) {
       isNew: member.team.isNew,
     }))
 
+    perf.stage("jsonSerialize")
     return ok({ groups: jsonSafe(groups) })
   } catch (err) {
     console.log("[app/group/list] error:", err)
     return NextResponse.json({ error: "服务器错误，请稍后再试" }, { status: 500 })
   }
-}
+})

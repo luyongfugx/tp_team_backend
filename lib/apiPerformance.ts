@@ -1,0 +1,87 @@
+import { randomUUID } from "node:crypto"
+import { appendFile } from "node:fs/promises"
+import { dirname, join } from "node:path"
+import { performance } from "node:perf_hooks"
+
+type Fields = {
+  groupID?: string, projectID?: number | null, pageSize?: number, pageIndex?: number,
+  feedCount?: number, photoCount?: number, commentCount?: number, likeCount?: number,
+  projectCount?: number, groupCount?: number, codeCount?: number, retryCount?: number,
+  duplicated?: boolean, businessCode?: number, scope?: string,
+}
+let queued = 0, warned = 0
+let writes = Promise.resolve()
+function warn() {
+  if (Date.now() - warned > 60000) {
+    warned = Date.now()
+    console.warn("[performance] log unavailable or full queue, dropping measurements")
+  }
+}
+export function flushPerformance() { return writes }
+function enqueue(file: string, line: string) {
+  const bytes = Buffer.byteLength(line)
+  if (queued + bytes > 1048576) return warn()
+  queued += bytes
+  writes = writes.then(async () => {
+    try { await appendFile(file, line, { mode: 0o600 }) }
+    catch { warn() }
+    finally { queued -= bytes }
+  })
+}
+
+export function samplingRate(status: number, total: number, businessCode = 0) {
+  return status >= 400 || businessCode >= 400 || total >= 500 ? 1 : 0.05
+}
+
+export class RequestTiming {
+  readonly requestID = randomUUID()
+  readonly fields: Fields = {}
+  private start = performance.now()
+  private last = this.start
+  private current = "setup"
+  private timings: Record<string, number> = {}
+  private parallel: Record<string, number> = {}
+
+  stage(name: string) {
+    const now = performance.now()
+    this.timings[this.current] = (this.timings[this.current] ?? 0) + (now - this.last)
+    this.current = name
+    this.last = now
+  }
+
+  async concurrent<T>(name: string, task: PromiseLike<T>): Promise<T> {
+    const from = performance.now()
+    try { return await task }
+    finally { this.parallel[name] = Math.round((performance.now() - from) * 100) / 100 }
+  }
+
+  finish(api: string, status: number) {
+    const file = process.env.PERFORMANCE_LOG_FILE ??
+      (process.env.ERROR_LOG_FILE ? join(dirname(process.env.ERROR_LOG_FILE), "performance.log") : "")
+    if (!file || process.env.PERFORMANCE_LOG_ENABLED === "0") return
+    const lastStage = this.current
+    this.stage("done")
+    const total = this.last - this.start
+    const sampleRate = samplingRate(status, total, this.fields.businessCode)
+    if (sampleRate < 1 && Math.random() >= sampleRate) return
+    const timing = Object.fromEntries(Object.entries({...this.timings, total}).map(([k,v]) => [k, Math.round(v * 100) / 100]))
+    enqueue(file, JSON.stringify({
+      timestamp: new Date().toISOString(), api, requestID: this.requestID, status,
+      ...this.fields, lastStage, timing, parallel: this.parallel, sampleRate,
+    }) + "\n")
+  }
+}
+
+export function timedRoute(api: string, handler: (req: Request, perf: RequestTiming) => Promise<Response>) {
+  return async (req: Request) => {
+    const perf = new RequestTiming()
+    let status = 500
+    try {
+      const response = await handler(req, perf)
+      status = response.status
+      return response
+    } finally {
+      try { perf.finish(api, status) } catch { warn() }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { timedRoute } from "@/lib/apiPerformance"
 import { randomUUID } from "crypto"
 import { generatePhotoCode } from "@/lib/photoCodeGeneration"
 import { NextResponse } from "next/server"
@@ -50,11 +51,13 @@ function requestedDeviceID(body: Record<string, unknown>, req: Request) {
   return typeof value === "string" && value.trim() ? value.trim().slice(0, 191) : undefined
 }
 
-export async function POST(req: Request) {
+export const POST = timedRoute("/api/photoCode/gen", async (req, perf) => {
   try {
+    perf.stage("auth")
     const user = await requireUser(req)
     if (!user) return bad("未授权或登录已过期", 401)
 
+    perf.stage("body")
     const body = await readBody(req)
     const url = new URL(req.url)
     const { maximum, defaultCount } = configuredBatchSizes()
@@ -69,9 +72,11 @@ export async function POST(req: Request) {
     // small batches until the requested number has actually been inserted.
     let insertedCount = 0
     while (insertedCount < count) {
+      perf.stage("generate")
       const remaining = count - insertedCount
       const candidates = new Set<string>()
       while (candidates.size < remaining) candidates.add(generatePhotoCode())
+      perf.stage("insertCodes")
       const inserted = await photoCodePrisma.photoCode.createMany({
         data: [...candidates].map((code) => ({
           code,
@@ -85,13 +90,17 @@ export async function POST(req: Request) {
       insertedCount += inserted.count
     }
 
+    perf.stage("readCodes")
     const records = await photoCodePrisma.photoCode.findMany({
       where: { batchID },
       select: { code: true },
       orderBy: { createdAt: "asc" },
       take: count,
     })
+    perf.stage("dataMapping")
     const antiFakeCodes = records.map((record) => record.code)
+    perf.fields.codeCount = antiFakeCodes.length
+    perf.stage("jsonSerialize")
     return ok({
       antiFakeCodes,
       count: antiFakeCodes.length,
@@ -102,4 +111,4 @@ export async function POST(req: Request) {
     console.log("[app/photoCode/gen] error:", err)
     return NextResponse.json({ error: "服务器错误，请稍后再试" }, { status: 500 })
   }
-}
+})

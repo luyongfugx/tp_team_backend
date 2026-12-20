@@ -1,3 +1,4 @@
+import { timedRoute } from "@/lib/apiPerformance"
 import { NextResponse } from "next/server"
 import type { Prisma, TeamRole } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -159,10 +160,12 @@ async function pendingInviteForUser(user: { id: string; email: string | null }, 
   }
 }
 
-export async function POST(req: Request) {
+export const POST = timedRoute("/api/group/home", async (req, perf) => {
   try {
+    perf.stage("body")
     const body = await readBody(req)
     const locale = localeFromRequest(req, body)
+    perf.stage("auth")
     const user = await requireUser(req)
     if (!user) return homeResponse(401, null, "未授权或登录已过期", 401)
 
@@ -174,6 +177,8 @@ export async function POST(req: Request) {
     const todayTimestamp = body.timestamp ?? body.takePhotoTimestamp
     const { pageIndex, pageSize, skip, take } = pageParams(body)
 
+    Object.assign(perf.fields, { pageIndex, pageSize })
+    perf.stage("memberships")
     const memberships = await prisma.teamMember.findMany({
       where: { userID: user.id, team: { deletedAt: null } },
       include: {
@@ -189,7 +194,9 @@ export async function POST(req: Request) {
     })
 
     if (memberships.length === 0) {
+      perf.stage("pendingInvite")
       const pendingInvite = await pendingInviteForUser(user, locale)
+      perf.stage("jsonSerialize")
       return homeResponse(0, {
         setupStep: pendingInvite ? "joinTeam" : "createTeam",
         selectedGroupID: null,
@@ -209,6 +216,8 @@ export async function POST(req: Request) {
       })
     }
 
+    perf.fields.groupCount = memberships.length
+    perf.stage("selection")
     const requestedGroupID = typeof body.groupID === "string" && body.groupID ? body.groupID : null
     const membershipGroupIDs = new Set(memberships.map((member) => member.groupID))
     let selectedMembership =
@@ -242,6 +251,8 @@ export async function POST(req: Request) {
       selectedProjectID = projects[0]?.projectID ?? null
     }
     if (selectedProjectID != null && !projectIDs.has(selectedProjectID)) {
+      perf.fields.businessCode = 400
+      perf.stage("jsonSerialize")
       return homeResponse(400, null, "项目不存在")
     }
 
@@ -258,14 +269,18 @@ export async function POST(req: Request) {
       ...(selectedProjectID == null ? {} : { projectID: selectedProjectID }),
     }
 
+    Object.assign(perf.fields, { groupID: selectedGroupID, projectID: selectedProjectID, projectCount: projects.length })
+    perf.stage("photoQueries")
     const [totalCount, photos, todayPhotoCount, todayActiveMembers, latestPhoto] = await Promise.all([
-      prisma.photo.count({ where: photoWhere }),
-      prisma.photo.findMany({ where: photoWhere, select: photoSelect, orderBy: { timestamp: "desc" }, skip, take }),
-      prisma.photo.count({ where: todayPhotoWhere }),
-      prisma.photo.groupBy({ by: ["userID"], where: todayPhotoWhere, _count: { photoID: true } }),
-      prisma.photo.findFirst({ where: photoWhere, select: { photoID: true }, orderBy: { timestamp: "desc" } }),
+      perf.concurrent("totalCount", prisma.photo.count({ where: photoWhere })),
+      perf.concurrent("photos", prisma.photo.findMany({ where: photoWhere, select: photoSelect, orderBy: { timestamp: "desc" }, skip, take })),
+      perf.concurrent("todayCount", prisma.photo.count({ where: todayPhotoWhere })),
+      perf.concurrent("activeMembers", prisma.photo.groupBy({ by: ["userID"], where: todayPhotoWhere, _count: { photoID: true } })),
+      perf.concurrent("latestPhoto", prisma.photo.findFirst({ where: photoWhere, select: { photoID: true }, orderBy: { timestamp: "desc" } })),
     ])
 
+    perf.fields.photoCount = photos.length
+    perf.stage("groupMapping")
     const groupPayloads = memberships.map((member) => {
       const memberProjects = member.team.projects.map(mapProject)
       return {
@@ -293,13 +308,17 @@ export async function POST(req: Request) {
       ? null
       : projects.find((project) => project.projectID === selectedProjectID) ?? null
 
+    perf.stage("saveSelection")
     await prisma.user.update({
       where: { id: user.id },
       data: { selectedGroupID, selectedProjectID } as never,
     }).catch(() => {})
 
+    perf.stage("photoMapping")
     const todayActiveMemberCount = todayActiveMembers.length
     const memberCount = selectedTeam._count.members
+    const photoList = photos.map(mapPhoto)
+    perf.stage("jsonSerialize")
     return homeResponse(0, jsonSafe({
       setupStep,
       selectedGroupID,
@@ -319,7 +338,7 @@ export async function POST(req: Request) {
         pageIndex,
         pageSize,
         hasMore: skip + photos.length < totalCount,
-        list: photos.map(mapPhoto),
+        list: photoList,
       },
       homeStats: {
         memberCount,
@@ -335,4 +354,4 @@ export async function POST(req: Request) {
     console.log("[app/group/home] error:", err)
     return homeResponse(500, null, t(localeFromRequest(req), "common.serverError"), 500)
   }
-}
+})
