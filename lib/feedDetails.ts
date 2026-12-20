@@ -37,11 +37,52 @@ async function photos(ctx:Context,ids:string[]) {
   return byFeed
 }
 
+type Interaction={userID:string|null} & Row
+async function interactions(ctx:Context,ids:string[]) {
+  const where={groupID:ctx.groupID,feedID:{in:ids}}
+  const comments=await prisma.teamFeedComment.findMany({where:{...where,deletedAt:null},orderBy:{createdAt:"desc"}})
+  const likes=await prisma.teamFeedLike.findMany({where,orderBy:{createdAt:"desc"},select:{feedID:true,userID:true}})
+  return {comments,likes}
+}
+
+async function profiles(ctx:Context,ids:string[]) {
+  const where={id:{in:ids}}
+  const stamps=ctx.enabled.has("user") ? await prisma.user.findMany({where,select:{id:true,updatedAt:true}}) : ids.map(id=>({id,updatedAt:null}))
+  const versions=new Map(stamps.map(r=>[r.id,r.updatedAt?.toISOString()??""]))
+  return resources<Row>(ctx,"user",versions,async missing=>{
+    const rows=await prisma.user.findMany({where:{id:{in:missing}},select:{...feedInclude.createdBy.select,updatedAt:true}})
+    return new Map(rows.filter(r=>!versions.get(r.id)||versions.get(r.id)===r.updatedAt.toISOString()).map(r=>[r.id,r]))
+  })
+}
+
 async function hydrate(ctx:Context,where:Filter):Promise<Details> {
-  const rows=await prisma.teamFeed.findMany({where,include:{
-    createdBy:feedInclude.createdBy,comments:feedInclude.comments,likes:feedInclude.likes}})
-  const links=await photos(ctx,rows.map(x=>x.feedID))
-  return rows.map(row=>({...row,feedPhotos:links.get(row.feedID)??[]}))
+  const heads=await prisma.teamFeed.findMany({where,select:{feedID:true,updatedAt:true,createdByUserID:true,
+    projectID:true,photoID:true,likeCount:true,commentCount:true}})
+  const ids=heads.map(x=>x.feedID)
+  if(!ids.length) return []
+  const versions=new Map(heads.map(x=>[x.feedID,x.updatedAt.toISOString()]))
+  const base=await resources<Row>(ctx,"base",versions,async missing=>{
+    const rows=await prisma.teamFeed.findMany({where:{AND:[where,{feedID:{in:missing}}]},
+      select:{feedID:true,groupID:true,feedType:true,title:true,content:true,payload:true,createdAt:true,updatedAt:true}})
+    return new Map(rows.filter(x=>x.updatedAt.toISOString()===versions.get(x.feedID)).map(x=>[x.feedID,x]))
+  })
+  const links=await photos(ctx,ids)
+  const {comments,likes}=await interactions(ctx,ids)
+  const users=await profiles(ctx,[...new Set([...heads.map(x=>x.createdByUserID),
+    ...comments.map(x=>x.userID),...likes.map(x=>x.userID)].filter((x):x is string=>x!==null))])
+  const profile=(id:string|null)=>id?users.get(id)??null:null
+  function attach(rows:Interaction[]) {
+    const grouped=new Map<string,Row[]>()
+    for(const row of rows) {
+      const id=String(row.feedID)
+      if(!grouped.has(id)) grouped.set(id,[])
+      grouped.get(id)!.push({...row,user:profile(row.userID)})
+    }
+    return grouped
+  }
+  const replies=attach(comments), reactions=attach(likes)
+  return heads.map(x=>({...base.get(x.feedID),...x,createdBy:profile(x.createdByUserID),
+    feedPhotos:links.get(x.feedID)??[],comments:replies.get(x.feedID)??[],likes:reactions.get(x.feedID)??[]}))
 }
 
 let blocked=false
@@ -51,7 +92,7 @@ export async function loadDetails(where:Filter,userID:string,perf:RequestTiming,
   if(!p?.layers) return origin()
   const bucket=teamBucket(where.groupID)
   const enabled=new Set<Layer>()
-  for(const layer of ["photo"] as Layer[]) {
+  for(const layer of ["photo","base","user"] as Layer[]) {
     const n=p.layers[layer]
     if(Number.isInteger(n) && n<=10 && bucket<n) enabled.add(layer)
   }
