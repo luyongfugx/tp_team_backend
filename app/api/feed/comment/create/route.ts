@@ -1,3 +1,4 @@
+import { bumpInteraction } from "@/lib/feedRevision"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { bad, jsonSafe, ok, readBody, requireTeamMember, requireUser } from "@/app/api/_utils/api"
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
         where: { feedID: actualFeedID },
         data: { commentCount: { increment: 1 } },
       })
+      await bumpInteraction(tx, actualFeedID, "comments")
       return created
     })
 

@@ -1,4 +1,4 @@
-import { bumpFeedGroups } from "@/lib/feedRevision"
+import { bumpFeedGroups, invalidateUserInteractions } from "@/lib/feedRevision"
 import { removeFeedLinks } from "@/lib/feedOrder"
 import type { Prisma, User } from "@prisma/client"
 
@@ -51,6 +51,7 @@ export async function deleteUserData(tx: Tx, user: Pick<User, "id" | "email">) {
       OR: user.email ? [{ inviterID: user.id }, { email: user.email }] : [{ inviterID: user.id }],
     } as never,
   })
+  await invalidateUserInteractions(tx, user.id)
   await (tx as TxWithTeamInviteCode).teamFeedLike.deleteMany({ where: { userID: user.id } })
   await (tx as TxWithTeamInviteCode).teamFeedComment.deleteMany({ where: { userID: user.id } })
   const affected = await tx.teamFeed.groupBy({ by: ["groupID"], where: { createdByUserID: user.id } })

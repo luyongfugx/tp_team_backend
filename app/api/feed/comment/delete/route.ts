@@ -1,3 +1,4 @@
+import { bumpInteraction } from "@/lib/feedRevision"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { bad, ok, readBody, requireTeamMember, requireUser } from "@/app/api/_utils/api"
@@ -33,6 +34,7 @@ export async function POST(req: Request) {
           data: { commentCount: { decrement } },
         })
       }
+      await bumpInteraction(tx, String(feed.feedID), "comments")
     })
 
     return ok()

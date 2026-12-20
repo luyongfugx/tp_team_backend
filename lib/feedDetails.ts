@@ -39,10 +39,24 @@ async function photos(ctx:Context,ids:string[]) {
 
 type Interaction={userID:string|null} & Row
 async function interactions(ctx:Context,ids:string[]) {
-  const where={groupID:ctx.groupID,feedID:{in:ids}}
-  const comments=await prisma.teamFeedComment.findMany({where:{...where,deletedAt:null},orderBy:{createdAt:"desc"}})
-  const likes=await prisma.teamFeedLike.findMany({where,orderBy:{createdAt:"desc"},select:{feedID:true,userID:true}})
-  return {comments,likes}
+  const stamps=ctx.enabled.has("comments")||ctx.enabled.has("likes")
+    ? await prisma.feedInteractionRevision.findMany({where:{feedID:{in:ids}}}) : []
+  const byID=new Map(stamps.map(x=>[x.feedID,x]))
+  async function read(layer:"comments"|"likes") {
+    const versions=new Map(ids.map(id=>[id,String(byID.get(id)?.[layer]??0)]))
+    const grouped=await resources<Interaction[]>(ctx,layer,versions,async missing=>{
+      const where={groupID:ctx.groupID,feedID:{in:missing}}
+      const rows=layer==="comments"
+        ? await prisma.teamFeedComment.findMany({where:{...where,deletedAt:null},orderBy:{createdAt:"desc"},
+          select:{commentID:true,userID:true,groupID:true,feedID:true,createdAt:true,content:true}})
+        : await prisma.teamFeedLike.findMany({where,orderBy:{createdAt:"desc"},select:{feedID:true,userID:true}})
+      const groups=new Map<string,Interaction[]>(missing.map(id=>[id,[]]))
+      for(const row of rows) groups.get(row.feedID)!.push(row)
+      return groups
+    })
+    return ids.flatMap(id=>grouped.get(id)??[])
+  }
+  return {comments:await read("comments"),likes:await read("likes")}
 }
 
 async function profiles(ctx:Context,ids:string[]) {
@@ -92,7 +106,7 @@ export async function loadDetails(where:Filter,userID:string,perf:RequestTiming,
   if(!p?.layers) return origin()
   const bucket=teamBucket(where.groupID)
   const enabled=new Set<Layer>()
-  for(const layer of ["photo","base","user"] as Layer[]) {
+  for(const layer of ["photo","base","user","comments","likes"] as Layer[]) {
     const n=p.layers[layer]
     if(Number.isInteger(n) && n<=10 && bucket<n) enabled.add(layer)
   }

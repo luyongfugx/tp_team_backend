@@ -624,3 +624,9 @@ model TeamFeedRevision {
   groupID  String @id
   revision BigInt @default(0)
 }
+
+model FeedInteractionRevision {
+  feedID   String @id
+  comments BigInt @default(0)
+  likes    BigInt @default(0)
+}
