@@ -1,7 +1,6 @@
 import { open, readFile } from "node:fs/promises"
-import { refreshFeedOrder } from "../lib/feedOrder"
 import { nextBatch, loadSample, readCpuTotals } from "../lib/feedBackfillLoad"
-import { PrismaClient } from "@prisma/client"
+import { Prisma, PrismaClient } from "@prisma/client"
 import { setTimeout as delay } from "node:timers/promises"
 
 const db = new PrismaClient()
@@ -42,6 +41,40 @@ async function pressure(before: Awaited<ReturnType<typeof cpu>>) {
   return { ...sample, locks, alert, pause: sample.pause || locks !== 0 || alert }
 }
 
+// Never lock photo rows while holding a feed lock. Live writers set sortTimeMs
+// in their link transaction, so a concurrent non-null value must always win.
+async function fillMissing(ids: string[]) {
+  const values = await db.$queryRaw<Array<{feedID: string; orderMs: bigint}>>`
+    SELECT f.feedID, COALESCE(
+      CASE WHEN f.feedType = 'PHOTO' THEN (
+        SELECT MIN(p.timestamp) FROM TeamFeedPhoto AS fp
+        JOIN Photo AS p ON p.photoID = fp.photoID
+        WHERE fp.feedID = f.feedID AND p.deletedAt IS NULL AND p.timestamp > 0
+      ) END,
+      TIMESTAMPDIFF(MICROSECOND, '1970-01-01', f.createdAt) DIV 1000
+    ) AS orderMs
+    FROM TeamFeed AS f WHERE f.feedID IN (${Prisma.join(ids)}) AND f.sortTimeMs IS NULL`
+  if (!values.length) return 0
+  const cases = Prisma.join(values.map(v => Prisma.sql`WHEN ${v.feedID} THEN ${v.orderMs}`), " ")
+  for (let retry = 0; ; retry++) {
+    try {
+      return await db.$transaction(async tx => {
+        await tx.$executeRaw`SET SESSION innodb_lock_wait_timeout = 1`
+        return tx.$executeRaw`
+          UPDATE TeamFeed FORCE INDEX (PRIMARY)
+          SET sortTimeMs = CASE feedID ${cases} ELSE sortTimeMs END
+          WHERE feedID IN (${Prisma.join(values.map(v => v.feedID))}) AND sortTimeMs IS NULL`
+      }, { timeout: 5000, isolationLevel: "ReadCommitted" })
+    } catch (error) {
+      const code = error instanceof Prisma.PrismaClientKnownRequestError
+        ? String(error.meta?.code ?? error.code) : ""
+      if (!["1213", "1205", "P2034"].includes(code) || retry >= 2) throw error
+      console.warn("Rolled back backfill chunk", code)
+      await delay(2000 * (retry + 1))
+    }
+  }
+}
+
 async function main() {
   const pending = await db.teamFeed.count({ where: { sortTimeMs: null } })
   console.log({ pending })
@@ -79,10 +112,7 @@ async function main() {
     for (let start = 0; start < rows.length; start += 100) {
       const ids = rows.slice(start, start + 100).map(row => row.feedID)
       const started = Date.now()
-      updated += await db.$transaction(async tx => {
-        await tx.$executeRaw`SET SESSION innodb_lock_wait_timeout = 2`
-        return refreshFeedOrder(tx, ids, true)
-      }, { timeout: 5000 })
+      updated += await fillMissing(ids)
       cursor = ids[ids.length - 1]
       if (Date.now() - started > 250) {
         slow = true
