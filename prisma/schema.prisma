@@ -337,6 +337,8 @@ model Photo {
   feeds               TeamFeed[]
   feedItems           TeamFeedPhoto[]
 
+  @@index([groupID, userID, projectID, ossFileName, deletedAt, createdAt], map: "photo_upload_oss")
+  @@index([groupID, userID, projectID, deletedAt, createdAt], map: "photo_upload_recent")
   @@index([groupID, timestamp])
   @@index([projectID, timestamp])
   @@index([userID, timestamp])
@@ -417,6 +419,7 @@ model TeamFeed {
   comments        TeamFeedComment[]
   likes           TeamFeedLike[]
 
+  @@index([groupID, createdByUserID, projectID, feedType, deletedAt, sortTimeMs], map: "feed_upload_candidate")
   @@index([groupID, deletedAt, sortTimeMs, feedID], map: "feed_group_page")
   @@index([groupID, projectID, deletedAt, sortTimeMs, feedID], map: "feed_project_page")
   @@index([groupID, createdAt])

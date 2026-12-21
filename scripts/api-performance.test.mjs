@@ -18,6 +18,9 @@ test("concurrent request timings are independent and log failures do not break r
   const handler = timedRoute("/api/feed/list", async (req, perf) => {
     perf.fields.groupID = req.headers.get("group")
     perf.stage("auth")
+    perf.stage("deduplicate")
+    await perf.measure("deduplicateOss", Promise.resolve(1))
+    await perf.measure("deduplicateMedia", Promise.resolve(2))
     await perf.concurrent("example", Promise.resolve(1))
     return new Response("original", {status:403})
   })
@@ -32,6 +35,8 @@ test("concurrent request timings are independent and log failures do not break r
     assert.equal(new Set(rows.map(row=>row.groupID)).size, 12)
     assert.equal(new Set(rows.map(row=>row.requestID)).size, 12)
     assert.ok(rows.every(row => row.timing.auth >= 0 && row.parallel.example >= 0))
+    assert.ok(rows.every(({timing}) => timing.deduplicate >= 0 &&
+      timing.deduplicateOss >= 0 && timing.deduplicateMedia >= 0))
     process.env.PERFORMANCE_LOG_FILE = dir
     assert.equal(await (await handler(requests[0])).text(),"original")
     await flushPerformance()

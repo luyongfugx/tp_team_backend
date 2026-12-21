@@ -9,19 +9,6 @@ import { prisma } from "@/lib/prisma"
 import { bad, jsonSafe, ok, readBody, requireUser } from "@/app/api/_utils/api"
 import { feedAggregationWindowMs } from "@/app/api/_utils/feed"
 
-type FeedPhotoDelegate = {
-  teamFeed: {
-    findFirst: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null>
-    findMany: (args: Record<string, unknown>) => Promise<Record<string, unknown>[]>
-    create: (args: Record<string, unknown>) => Promise<Record<string, unknown>>
-    update: (args: Record<string, unknown>) => Promise<Record<string, unknown>>
-  }
-  teamFeedPhoto: {
-    findFirst: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null>
-    createMany: (args: Record<string, unknown>) => Promise<Record<string, unknown>>
-  }
-}
-
 function maybeJson(value: unknown): Prisma.InputJsonValue | undefined {
   if (value == null) return undefined
   if (typeof value !== "string") return value
@@ -61,52 +48,63 @@ async function attachPhotoToRecentFeed(perf: RequestTiming, {
   photoID: string
   photoTimestamp: number
 }) {
-  const delegate = prisma as never as FeedPhotoDelegate
   const windowMs = feedAggregationWindowMs()
   const windowStart = BigInt(Math.trunc(photoTimestamp - windowMs))
   const windowEnd = BigInt(Math.trunc(photoTimestamp + windowMs))
-  perf.stage("feedCandidates")
-  const candidateFeeds = await delegate.teamFeed.findMany({
-    where: {
-      groupID,
-      projectID: projectID ?? null,
-      createdByUserID: userID,
-      feedType: "PHOTO",
-      deletedAt: null,
-      feedPhotos: {
-        some: {
-          photo: {
-            deletedAt: null,
-            timestamp: { gte: windowStart, lte: windowEnd },
-          },
+  // sortTimeMs tracks the earliest positive live timestamp. If zero can
+  // match, an all-zero feed may instead be sorted by its creation date.
+  const narrow = windowStart > BigInt(0) && Number.isSafeInteger(photoTimestamp + windowMs)
+  async function matchCandidate(useSortTime: boolean) {
+    perf.stage("feedCandidates")
+    const candidates = await prisma.teamFeed.findMany({
+      where: {
+        groupID,
+        projectID: projectID ?? null,
+        createdByUserID: userID,
+        feedType: "PHOTO",
+        deletedAt: null,
+        ...(useSortTime ? { OR: [
+          { sortTimeMs: { gte: windowStart, lte: windowEnd } },
+          { sortTimeMs: null },
+        ] } : {}),
+        feedPhotos: {
+          some: { photo: { deletedAt: null, timestamp: { gte: windowStart, lte: windowEnd } } },
         },
       },
-    },
-    select: {
-      feedID: true,
-      feedPhotos: {
-        where: { photo: { deletedAt: null } },
-        select: { photo: { select: { timestamp: true } } },
+      select: {
+        feedID: true,
+        feedPhotos: {
+          where: { photo: { deletedAt: null } },
+          select: { photo: { select: { timestamp: true } } },
+        },
       },
-    },
-  })
-  perf.stage("feedMatch")
-  const feed = candidateFeeds
-    .map((candidate) => {
-      const feedPhotos = Array.isArray(candidate.feedPhotos) ? candidate.feedPhotos : []
-      const timestamps = feedPhotos
-        .map((item) => item && typeof item === "object" ? (item as Record<string, unknown>).photo : null)
-        .map((photo) => photo && typeof photo === "object" ? Number((photo as Record<string, unknown>).timestamp) : Number.NaN)
-        .filter((value) => Number.isFinite(value))
-      if (timestamps.length === 0) return null
-      const earliest = Math.min(...timestamps, photoTimestamp)
-      const latest = Math.max(...timestamps, photoTimestamp)
-      if (latest - earliest > windowMs) return null
-      const distance = Math.min(...timestamps.map((value) => Math.abs(value - photoTimestamp)))
-      return { candidate, distance }
     })
-    .filter((item): item is { candidate: Record<string, unknown>; distance: number } => Boolean(item))
-    .sort((a, b) => a.distance - b.distance)[0]?.candidate ?? null
+    perf.stage("feedMatch")
+    let closest: string | null = null
+    let bestDistance = Infinity
+    let tied = false
+    for (const candidate of candidates) {
+      let earliest = photoTimestamp, latest = photoTimestamp, distance = Infinity
+      for (const { photo } of candidate.feedPhotos) {
+        const time = Number(photo.timestamp)
+        earliest = Math.min(earliest, time)
+        latest = Math.max(latest, time)
+        distance = Math.min(distance, Math.abs(time - photoTimestamp))
+      }
+      if (!Number.isFinite(distance) || latest - earliest > windowMs) continue
+      if (distance < bestDistance) {
+        bestDistance = distance
+        closest = candidate.feedID
+        tied = false
+      } else if (distance === bestDistance) {
+        tied = true
+      }
+    }
+    return { closest, tied }
+  }
+  const match = await matchCandidate(narrow)
+  // A different index can change the first row among equally close feeds.
+  const matchedFeedID = narrow && match.tied ? (await matchCandidate(false)).closest : match.closest
   perf.stage("feedWrite")
   return prisma.$transaction(async tx => {
     // Concurrent retries can all miss the fast path before the first link commits.
@@ -120,8 +118,8 @@ async function attachPhotoToRecentFeed(perf: RequestTiming, {
       select: { feedID: true },
     })
     if (existing) return existing.feedID
-    if (feed) {
-      const feedID = String(feed.feedID)
+    if (matchedFeedID) {
+      const feedID = matchedFeedID
       await addFeedLinks(tx, feedID, [{ feedID, groupID, photoID }])
       return feedID
     }
@@ -133,8 +131,7 @@ async function attachPhotoToRecentFeed(perf: RequestTiming, {
 }
 
 async function findExistingPhotoFeedID(groupID: string, photoID: string) {
-  const delegate = prisma as never as FeedPhotoDelegate
-  const feedPhoto = await delegate.teamFeedPhoto.findFirst({
+  const feedPhoto = await prisma.teamFeedPhoto.findFirst({
     where: { groupID, photoID, feed: { deletedAt: null } },
     orderBy: { createdAt: "desc" },
     select: { feedID: true },
@@ -202,7 +199,7 @@ export const POST = timedRoute("/api/photo/upload", async (req, perf) => {
 
         stage = "deduplicate"
         perf.stage(stage)
-        const existingPhotoByOss = await tx.photo.findFirst({
+        const existingPhotoByOss = await perf.measure("deduplicateOss", tx.photo.findFirst({
           where: {
             groupID,
             userID: user.id,
@@ -212,10 +209,10 @@ export const POST = timedRoute("/api/photo/upload", async (req, perf) => {
           },
           select: { photoID: true, timestamp: true, antiFakeCode: true },
           orderBy: { createdAt: "desc" },
-        })
+        }))
         const existingPhotoByMediaID = existingPhotoByOss || !mediaID
           ? null
-          : (await tx.photo.findMany({
+          : (await perf.measure("deduplicateMedia", tx.photo.findMany({
               where: {
                 groupID,
                 userID: user.id,
@@ -225,7 +222,7 @@ export const POST = timedRoute("/api/photo/upload", async (req, perf) => {
               select: { photoID: true, timestamp: true, antiFakeCode: true, mediaInfo: true },
               orderBy: { createdAt: "desc" },
               take: 200,
-            })).find((item) => mediaIDFromInfo(item.mediaInfo) === mediaID) ?? null
+            }))).find((item) => mediaIDFromInfo(item.mediaInfo) === mediaID) ?? null
         const existingPhoto = existingPhotoByOss ?? existingPhotoByMediaID
         if (existingPhoto) {
           if (photoCode && !existingPhoto.antiFakeCode) {

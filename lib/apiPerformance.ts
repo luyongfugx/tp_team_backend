@@ -50,6 +50,13 @@ export class RequestTiming {
     this.last = now
   }
 
+  // Nested timings are a breakdown of the current stage, not additional latency.
+  async measure<T>(name: string, task: PromiseLike<T>): Promise<T> {
+    const from = performance.now()
+    try { return await task }
+    finally { this.timings[name] = (this.timings[name] ?? 0) + (performance.now() - from) }
+  }
+
   async concurrent<T>(name: string, task: PromiseLike<T>): Promise<T> {
     const from = performance.now()
     try { return await task }
