@@ -1,6 +1,6 @@
 // Configured values are upper bounds in seconds. Invalid fields keep the
 // previous behavior independently of the rest of the live rollout policy.
-const caps = { page: 60, base: 600, photo: 1800, comments: 300, likes: 300, user: 1800 }
+const caps = { page: 180, base: 600, photo: 1800, comments: 300, likes: 300, user: 3600 }
 export type FeedTTL = Partial<typeof caps>
 
 export function feedTTL(layer: keyof FeedTTL, ttl?: FeedTTL): number {

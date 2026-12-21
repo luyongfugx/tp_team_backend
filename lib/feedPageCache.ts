@@ -9,6 +9,7 @@ import type { RequestTiming } from "./apiPerformance"
 type Page = { totalCount: number; page: Array<{feedID:string}> }
 type Options = { groupID:string; projectID:number|null; teamOnly:boolean; pageIndex:number; pageSize:number }
 type Policy = { mode:"shadow"|"canary"; percent:number; namespace:string; large?:number; compare?:boolean; layers?:Record<string,number>; ttl?:FeedTTL }
+export const MAX_FEED_PERCENT = 30
 let stopped = false
 
 export function teamBucket(groupID: string) {
@@ -21,7 +22,7 @@ export async function policy(): Promise<Policy | null> {
     const input = await readFile(join(dirname(process.env.ERROR_LOG_FILE), "feed-cache.json"), "utf8")
     const p = JSON.parse(input)
     if (!["shadow", "canary"].includes(p.mode) || !Number.isInteger(p.percent) ||
-      p.percent < 0 || p.percent > 10 || typeof p.namespace !== "string" ||
+      p.percent < 0 || p.percent > MAX_FEED_PERCENT || typeof p.namespace !== "string" ||
       !/^[a-zA-Z0-9_-]{1,32}$/.test(p.namespace)) return null
     return p
   } catch { return null }
@@ -59,7 +60,7 @@ export async function loadFeedPage(o: Options, perf: RequestTiming, origin: () =
   if (!p) return origin()
   const bucket = teamBucket(o.groupID)
   const limit = o.pageSize === 100 ? p.large : p.percent
-  if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 0 || limit > 10) return origin()
+  if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 0 || limit > MAX_FEED_PERCENT) return origin()
   const shadow = p.mode === "shadow" || (o.pageSize === 100 && p.compare === true && bucket < limit)
   const serve = !shadow && bucket < limit
   Object.assign(perf.fields, { bucket, cohort: serve ? "canary" : shadow ? "shadow" : "control" })

@@ -16,7 +16,7 @@ const { POST } = require("../app/api/feed/list/route.ts")
 const { POST: deleteFeed } = require("../app/api/feed/delete/route.ts")
 
 const {feedTTL}=require("../lib/feedTTL.ts")
-const targetTTL={page:60,base:600,photo:1800,user:1800,likes:300,comments:300}
+const targetTTL={page:180,base:600,photo:1800,user:3600,likes:300,comments:300}
 
 test("TTL defaults, individual validation and bounded jitter", () => {
   for (const [layer, seconds] of Object.entries(targetTTL)) {
@@ -53,7 +53,7 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   const token=randomUUID()
   const {id:userID}=await prisma.user.create({data:{}})
   let groupID=randomUUID()
-  while(teamBucket(groupID)>=10) groupID=randomUUID()
+  while(teamBucket(groupID)!==29) groupID=randomUUID()
   await prisma.team.create({data:{groupID,ownerID:userID,groupName:"test"}})
   t.after(async()=>{
     await prisma.team.delete({where:{groupID}})
@@ -79,6 +79,10 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   assert.equal((await read()).cache,"miss")
   assert.equal((await read()).cache,"match")
   await mode("canary",10)
+  assert.equal((await read()).cache,"control")
+  await mode("canary",31)
+  assert.equal((await read()).cache,undefined)
+  await mode("canary",30)
   assert.equal((await read()).cache,"hit")
   o.pageSize=100
   assert.equal((await read()).cache,"miss")
@@ -101,7 +105,7 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   assert.equal((await page()).totalCount,1)
   await mode("canary",0)
   assert.equal((await read()).cache,"control")
-  await mode("canary",10)
+  await mode("canary",30)
   const {loadDetails}=require("../lib/feedDetails.ts")
   const {mapFeed,feedInclude}=require("../app/api/_utils/feed.ts")
   const {jsonSafe}=require("../app/api/_utils/api.ts")
@@ -109,9 +113,9 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
     takePhotoFormatTime:"",takePhotoTimezoneID:"UTC",ossFileName:"test",mediaInfo:{imageWidth:10},lat:30.15}})
   const {feedID}=await prisma.$transaction(tx=>createOrderedFeed(tx,{groupID,createdByUserID:userID,feedType:"PHOTO"},[photoID]))
   const where={groupID,deletedAt:null,feedID:{in:[feedID]}}
-  const layers={photo:10,base:10,user:10,comments:10,likes:10}
+  const layers={photo:30,base:30,user:30,comments:30,likes:30}
   const config=(compare,ttl=targetTTL,ns=namespace)=>writeFile(join(dir,"feed-cache.json"),
-    JSON.stringify({namespace:ns,mode:"canary",percent:10,large:10,layers,compare,ttl}))
+    JSON.stringify({namespace:ns,mode:"canary",percent:30,large:30,layers,compare,ttl}))
   const details=async(viewer=userID)=>{
     const p=new RequestTiming()
     Object.assign(p.fields,{pageIndex:1,pageSize:100})

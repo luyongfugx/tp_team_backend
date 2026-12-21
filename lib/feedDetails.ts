@@ -1,5 +1,5 @@
 import { prisma } from "./prisma"
-import { policy, teamBucket } from "./feedPageCache"
+import { MAX_FEED_PERCENT, policy, teamBucket } from "./feedPageCache"
 import { resources, type Context, type Layer, type Row } from "./feedResources"
 import { feedInclude, mapFeed } from "../app/api/_utils/feed"
 import { jsonSafe } from "../app/api/_utils/api"
@@ -112,7 +112,7 @@ export async function loadDetails(where:Filter,userID:string,perf:RequestTiming,
   const enabled=new Set<Layer>()
   for(const layer of ["photo","base","user","comments","likes"] as Layer[]) {
     const n=p.layers[layer]
-    if(Number.isInteger(n) && n<=10 && bucket<n) enabled.add(layer)
+    if(Number.isInteger(n) && n<=MAX_FEED_PERCENT && bucket<n) enabled.add(layer)
   }
   if(!enabled.size) return origin()
   const ctx={groupID:where.groupID,namespace:p.namespace,enabled,ttl:p.ttl,perf}
