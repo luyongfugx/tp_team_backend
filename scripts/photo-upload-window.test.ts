@@ -21,6 +21,8 @@ test("upload keeps the original deduplication and aggregation boundaries", {
   t.after(async () => {
     if (oldWindow == null) delete process.env.TEAM_FEED_AGGREGATION_MS
     else process.env.TEAM_FEED_AGGREGATION_MS = oldWindow
+    // Remove feeds first to avoid overlapping cascade paths via Project and Photo.
+    await prisma.teamFeed.deleteMany({ where: { groupID } })
     await prisma.team.delete({ where: { groupID } })
     await prisma.teamFeedRevision.deleteMany({ where: { groupID } })
     await prisma.session.deleteMany({ where: { token } })
@@ -89,9 +91,24 @@ test("upload keeps the original deduplication and aggregation boundaries", {
   assert.notEqual(replacement.photoID, removed.photoID)
   assert.notEqual(replacement.feedID, removed.feedID)
 
+  const specialID = '图📷"\\X'
+  const special = await upload(start, { mediaInfo: { mediaID: "\t" + specialID + "\u00a0" } })
+  const retry = await upload(start, { mediaInfo: JSON.stringify({ mediaID: specialID }) })
+  assert.equal(retry.photoID, special.photoID)
+  assert.equal(retry.duplicated, true)
+  assert.notEqual((await upload(start, { mediaInfo: { mediaID: specialID.toLowerCase() } })).photoID, special.photoID)
+  assert.notEqual((await upload(start, { projectID, mediaInfo: { mediaID: specialID } })).photoID, special.photoID)
+  for (const value of [123, true, null]) {
+    const other = await upload(start, { mediaInfo: { mediaID: value } })
+    const stringID = await upload(start, { mediaInfo: { mediaID: String(value) } })
+    assert.notEqual(other.photoID, stringID.photoID)
+  }
+  await prisma.photo.update({ where: { photoID: special.photoID }, data: { deletedAt: new Date() } })
+  assert.notEqual((await upload(start, { mediaInfo: { mediaID: specialID } })).photoID, special.photoID)
+
   const photos = Array.from({ length: 201 }, (_, i) => ({
     ...common, userID, projectID, photoID: randomUUID(), timestamp: start + i,
-    ossFileName: randomUUID(), mediaInfo: { mediaID: "media-" + i },
+    ossFileName: randomUUID(), mediaInfo: i === 100 ? {} : { mediaID: "media-" + i },
     createdAt: new Date(Date.now() + 10000 + i),
   }))
   await prisma.photo.createMany({ data: photos })

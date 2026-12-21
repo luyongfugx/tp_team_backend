@@ -1,6 +1,7 @@
 import { timedRoute, type RequestTiming } from "@/lib/apiPerformance"
 import { addFeedLinks, createOrderedFeed } from "@/lib/feedOrder"
 import { createHash } from "node:crypto"
+import { findRecentPhotoByMediaID } from "@/lib/photoMediaDedup"
 import { retryPhotoTransaction } from "@/lib/photoUploadRetry"
 import { photoIntervalFields } from "@/lib/photoInterval"
 import { NextResponse } from "next/server"
@@ -212,17 +213,11 @@ export const POST = timedRoute("/api/photo/upload", async (req, perf) => {
         }))
         const existingPhotoByMediaID = existingPhotoByOss || !mediaID
           ? null
-          : (await perf.measure("deduplicateMedia", tx.photo.findMany({
-              where: {
-                groupID,
-                userID: user.id,
-                projectID: project?.projectID ?? null,
-                deletedAt: null,
-              },
-              select: { photoID: true, timestamp: true, antiFakeCode: true, mediaInfo: true },
-              orderBy: { createdAt: "desc" },
-              take: 200,
-            }))).find((item) => mediaIDFromInfo(item.mediaInfo) === mediaID) ?? null
+          : await perf.measure("deduplicateMedia", findRecentPhotoByMediaID(tx, {
+              groupID,
+              userID: user.id,
+              projectID: project?.projectID ?? null,
+            }, mediaID))
         const existingPhoto = existingPhotoByOss ?? existingPhotoByMediaID
         if (existingPhoto) {
           if (photoCode && !existingPhoto.antiFakeCode) {
