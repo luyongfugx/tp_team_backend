@@ -115,7 +115,7 @@ export async function loadDetails(where:Filter,userID:string,perf:RequestTiming,
     if(Number.isInteger(n) && n<=10 && bucket<n) enabled.add(layer)
   }
   if(!enabled.size) return origin()
-  const ctx={groupID:where.groupID,namespace:p.namespace,enabled,perf}
+  const ctx={groupID:where.groupID,namespace:p.namespace,enabled,ttl:p.ttl,perf}
   let rows:Details
   try {
     rows=await perf.concurrent("hydrate",hydrate(ctx,where))

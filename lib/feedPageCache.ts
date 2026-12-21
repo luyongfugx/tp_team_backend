@@ -1,3 +1,4 @@
+import { feedTTL, type FeedTTL } from "./feedTTL"
 import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
@@ -7,7 +8,7 @@ import type { RequestTiming } from "./apiPerformance"
 
 type Page = { totalCount: number; page: Array<{feedID:string}> }
 type Options = { groupID:string; projectID:number|null; teamOnly:boolean; pageIndex:number; pageSize:number }
-type Policy = { mode:"shadow"|"canary"; percent:number; namespace:string; large?:number; compare?:boolean; layers?:Record<string,number> }
+type Policy = { mode:"shadow"|"canary"; percent:number; namespace:string; large?:number; compare?:boolean; layers?:Record<string,number>; ttl?:FeedTTL }
 let stopped = false
 
 export function teamBucket(groupID: string) {
@@ -99,7 +100,7 @@ export async function loadFeedPage(o: Options, perf: RequestTiming, origin: () =
       return result
     }
     perf.stage("redisWrite")
-    const saved = await cacheCommand(c => c.set(key, encode(result), { EX: 15 + Math.floor(Math.random() * 11) }))
+    const saved = await cacheCommand(c => c.set(key, encode(result), { EX: feedTTL("page", p.ttl) }))
     perf.fields.cache = saved ? "miss" : "writeBypass"
     return result
   }

@@ -1,23 +1,24 @@
+import { feedTTL, type FeedTTL } from "./feedTTL"
 import { createHash } from "node:crypto"
 import { cacheCommand } from "./feedRedis"
 import type { RequestTiming } from "./apiPerformance"
 
 export type Layer = "photo" | "base" | "user" | "comments" | "likes"
 export type Context = {
-  groupID:string; namespace:string; enabled:Set<Layer>; perf:RequestTiming
+  groupID:string; namespace:string; enabled:Set<Layer>; ttl?:FeedTTL; perf:RequestTiming
 }
 export type Row = Record<string, unknown>
 const hash = (s:string) => createHash("sha256").update(s).digest("base64url")
 const encode = (v:unknown) => JSON.stringify(v, (_, x) => typeof x === "bigint" ? Number(x) : x)
 
 // One timeout per pipeline, using only the existing GET and SET permissions.
-async function pipeline(keys:string[],writes?:Map<string,string>,ttl=60) {
+async function pipeline(keys:string[],writes?:{ values:Map<string,string>; layer:Layer; ttl?:FeedTTL }) {
   const result:(string|null)[]=[]
   for(let i=0;i<keys.length;i+=128) {
     const batch=await cacheCommand(async c=>{
       const pipe=c.multi()
       for(const key of keys.slice(i,i+128)) {
-        if(writes) pipe.set(key,writes.get(key)!,{EX:ttl,NX:true})
+        if(writes) pipe.set(key,writes.values.get(key)!,{EX:feedTTL(writes.layer, writes.ttl),NX:true})
         else pipe.get(key)
       }
       return pipe.execAsPipeline()
@@ -76,7 +77,7 @@ export async function resources<T>(
     const body=encode(row)
     if(Buffer.byteLength(body)<=32768) writes.set(keys[i],hash(keys[i]+body)+"."+body)
   })
-  await ctx.perf.concurrent(layer+"Write",pipeline([...writes.keys()],writes,layer==="user"?600:60))
+  await ctx.perf.concurrent(layer+"Write",pipeline([...writes.keys()],{values:writes,layer,ttl:ctx.ttl}))
     .catch(()=>{ fields[layer]="writeBypass" })
   return result
 }

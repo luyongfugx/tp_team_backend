@@ -15,6 +15,24 @@ const { RequestTiming } = require("../lib/apiPerformance.ts")
 const { POST } = require("../app/api/feed/list/route.ts")
 const { POST: deleteFeed } = require("../app/api/feed/delete/route.ts")
 
+const {feedTTL}=require("../lib/feedTTL.ts")
+const targetTTL={page:60,base:600,photo:1800,user:1800,likes:300,comments:300}
+
+test("TTL defaults, individual validation and bounded jitter", () => {
+  for (const [layer, seconds] of Object.entries(targetTTL)) {
+    for (const value of [undefined, null, 0, 9, -1, 15.5, "20", seconds+1, true]) {
+      const fallback=feedTTL(layer, {...targetTTL,[layer]:value})
+      if (layer==="page") assert.ok(fallback>=15 && fallback<=25)
+      else assert.equal(fallback,layer==="user"?600:60)
+    }
+    for(let i=0;i<100;i++) {
+      const ttl=feedTTL(layer,targetTTL)
+      assert.ok(ttl>=seconds*0.95 && ttl<=seconds)
+    }
+  }
+  assert.equal(feedTTL("likes",{likes:10,photo:-1}),10)
+})
+
 test("scope, page and revision isolate keys", () => {
   const o = {groupID:"team",pageIndex:1,pageSize:20,projectID:null,teamOnly:false}
   const key = pageKey(o,"test","1")
@@ -92,7 +110,8 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   const {feedID}=await prisma.$transaction(tx=>createOrderedFeed(tx,{groupID,createdByUserID:userID,feedType:"PHOTO"},[photoID]))
   const where={groupID,deletedAt:null,feedID:{in:[feedID]}}
   const layers={photo:10,base:10,user:10,comments:10,likes:10}
-  const config=(compare)=>writeFile(join(dir,"feed-cache.json"),JSON.stringify({namespace,mode:"canary",percent:10,large:10,layers,compare}))
+  const config=(compare,ttl=targetTTL,ns=namespace)=>writeFile(join(dir,"feed-cache.json"),
+    JSON.stringify({namespace:ns,mode:"canary",percent:10,large:10,layers,compare,ttl}))
   const details=async(viewer=userID)=>{
     const p=new RequestTiming()
     Object.assign(p.fields,{pageIndex:1,pageSize:100})
@@ -103,6 +122,29 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
     assert.notEqual(p.fields.layers?.status,"bypass")
     return {item:render(rows)[0],stats:p.fields.layers}
   }
+  // Inspect only the ephemeral Redis socket used by this integration test.
+  const probe=randomUUID().replaceAll("-","")
+  await config(false,targetTTL,probe)
+  assert.equal((await read()).cache,"miss")
+  await details()
+  const key=pageKey(o,probe,await revision(groupID))
+  const inspect=async()=>cacheCommand(async c=>{
+    const keys=[key]
+    for await(const batch of c.scanIterator({MATCH:"tp:feed:"+probe+":v2:*"})) keys.push(...batch)
+    return Object.fromEntries(await Promise.all(keys.map(async k=>[k===key?"page":k.split(":")[4],await c.ttl(k)])))
+  },1000)
+  const actual=await inspect()
+  for(const [layer,seconds] of Object.entries(targetTTL)){
+    assert.ok(actual[layer]>=seconds*0.95-2 && actual[layer]<=seconds,layer+" TTL "+actual[layer])
+  }
+  console.log("Redis TTL seconds",actual)
+  await config(false,{page:10},probe)
+  assert.equal((await read()).cache,"hit")
+  assert.ok((await inspect()).page>10)
+  await cacheCommand(c=>c.pExpire(key,50),1000)
+  await new Promise(r=>setTimeout(r,100))
+  assert.equal((await read()).cache,"miss")
+  assert.ok([9,10].includes((await inspect()).page))
   await config(true)
   assert.equal((await details()).stats.status,"match")
   await config(false)
@@ -155,7 +197,7 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
   assert.equal((await details()).item.latestComments.length,0)
   assert.equal((await details()).item.likedUsers.length,0)
   await prisma.feedInteractionRevision.deleteMany({where:{feedID}})
-  if(process.env.FEED_LAYER_BENCH==="1"){
+  if(process.env.FEED_LAYER_BENCH==="1" || process.env.FEED_TTL_REPLAY==="1"){
     const feeds=Array.from({length:100},()=>({feedID:randomUUID(),groupID,createdByUserID:userID,feedType:"PHOTO",sortTimeMs:9999999999999n}))
     const photos=Array.from({length:400},(_,i)=>({photoID:randomUUID(),groupID,userID,timestamp:1234567891234+i,
       takePhotoFormatTime:"",takePhotoTimezoneID:"UTC",ossFileName:randomUUID(),mediaInfo:{imageWidth:10,extra:"x".repeat(512)},lat:30.15}))
@@ -168,23 +210,61 @@ test("live Redis and MySQL: shadow, canary, rollback, race, revocation, fallback
     const [expected]=await run()
     assert.equal(expected.list.length,100)
     assert.equal(expected.list.flatMap(x=>x.photos).length,400)
-    for(const cached of [false,true]){
-      if(cached) await config(false)
-      await run()
-      for(const n of [1,5]){
-        const times=[]
-        for(let j=0;j<6;j++){
-          const batch=await Promise.all(Array.from({length:n},run))
-          for(const [data,ms] of batch){assert.deepEqual(data,expected);times.push(ms)}
+    if(process.env.FEED_LAYER_BENCH==="1"){
+      for(const cached of [false,true]){
+        if(cached) await config(false)
+        await run()
+        for(const n of [1,5]){
+          const times=[]
+          for(let j=0;j<6;j++){
+            const batch=await Promise.all(Array.from({length:n},run))
+            for(const [data,ms] of batch){assert.deepEqual(data,expected);times.push(ms)}
+          }
+          times.sort((a,b)=>a-b)
+          console.log({cached,n,median:Math.round(times[Math.floor(times.length/2)]),p95:Math.round(times[Math.floor(times.length*.95)])})
         }
-        times.sort((a,b)=>a-b)
-        console.log({cached,n,median:Math.round(times[Math.floor(times.length/2)]),p95:Math.round(times[Math.floor(times.length*.95)])})
+      }
+      await require("../lib/apiPerformance.ts").flushPerformance()
+      const logs=(await require("node:fs/promises").readFile(join(dir,"feed-cache.log"),"utf8")).trim().split("\n").map(x=>JSON.parse(x)).filter(x=>x.pageSize===100)
+      assert.ok(logs.some(x=>x.layers?.photo==="400/400"))
+      console.log("cache stats",logs.length,logs.filter(x=>x.layers?.status==="bypass").length,logs.at(-1)?.layers)
+    }
+    if(process.env.FEED_TTL_REPLAY==="1"){
+      // Advance only the test namespaces by the 198 s gap between two uploads.
+      const cases=[{},targetTTL].map(ttl=>({ttl,ns:randomUUID().replaceAll("-","")}))
+      for (const {ttl,ns} of cases) {
+        await config(false,ttl,ns)
+        assert.deepEqual((await run())[0],expected)
+        const count=await cacheCommand(async c=>{
+          const keys=[]
+          for await(const batch of c.scanIterator({MATCH:"tp:feed:"+ns+":*"})) keys.push(...batch)
+          const lifetimes=await Promise.all(keys.map(k=>c.ttl(k)))
+          assert.ok(lifetimes.every(seconds=>seconds>0))
+          await Promise.all(keys.map((k,i)=>c.expire(k,lifetimes[i]-198)))
+          return keys.filter(k=>k.includes(":v2:photo:")).length
+        },3000)
+        assert.equal(count,400)
+      }
+      const more=photos.slice(0,2).map(photo=>({...photo,photoID:randomUUID(),ossFileName:randomUUID()}))
+      await prisma.$transaction(async tx=>{
+        await tx.photo.createMany({data:more})
+        await tx.teamFeedPhoto.createMany({data:more.map(({photoID},i)=>({photoID,groupID,feedID:feeds[0].feedID,sortOrder:4+i}))})
+        await bumpFeedRevision(tx,groupID)
+      })
+      await mode("off",0)
+      const [fresh]=await run()
+      assert.equal(fresh.list.flatMap(x=>x.photos).length,402)
+      for(const {ttl,ns} of cases){
+        await config(false,ttl,ns)
+        assert.deepEqual((await run())[0],fresh)
+        await require("../lib/apiPerformance.ts").flushPerformance()
+        const lines=(await require("node:fs/promises").readFile(join(dir,"feed-cache.log"),"utf8")).trim().split("\n")
+        const event=JSON.parse(lines.at(-1))
+        console.log("198s replay",ttl.photo??60,event.cache,event.layers?.photo)
+        assert.equal(event.cache,"miss")
+        assert.equal(event.layers?.photo,ttl.photo?"400/402":"0/402")
       }
     }
-    await require("../lib/apiPerformance.ts").flushPerformance()
-    const logs=(await require("node:fs/promises").readFile(join(dir,"feed-cache.log"),"utf8")).trim().split("\n").map(x=>JSON.parse(x)).filter(x=>x.pageSize===100)
-    assert.ok(logs.some(x=>x.layers?.photo==="400/400"))
-    console.log("cache stats",logs.length,logs.filter(x=>x.layers?.status==="bypass").length,logs.at(-1)?.layers)
   }
   await prisma.teamMember.deleteMany({where:{groupID,userID}})
   assert.equal((await POST(request())).status,403)
