@@ -1,3 +1,4 @@
+import { decodePhotoJSON } from "@/lib/verificationCrypto"
 import COS from "cos-nodejs-sdk-v5"
 import { normalizeVerificationErrorCode } from "@/lib/verificationErrorCodes"
 
@@ -57,13 +58,7 @@ export async function readPhotoJSON(objectKey: string) {
       },
     )
   })
-  const buffer = typeof body === "string" ? Buffer.from(body) : Buffer.from(body)
-  if (buffer.length > 5 * 1024 * 1024) throw new Error("COS JSON exceeds 5 MB")
-  const parsed: unknown = JSON.parse(buffer.toString("utf8").replace(/^\uFEFF/, ""))
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error("COS JSON root must be an object")
-  }
-  return parsed as Record<string, unknown>
+  return decodePhotoJSON(typeof body === "string" ? Buffer.from(body) : Buffer.from(body), objectKey)
 }
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -285,7 +280,7 @@ export function verificationFailureAnalysis(task: Record<string, unknown>) {
 export async function safeReadPhotoJSON(objectKey: string | null | undefined) {
   if (!objectKey) return { objectKey: null, document: null, error: "对象键不存在" }
   try {
-    return { objectKey, document: await readPhotoJSON(objectKey), error: null }
+    return { objectKey, ...await readPhotoJSON(objectKey), error: null }
   } catch (error) {
     return {
       objectKey,

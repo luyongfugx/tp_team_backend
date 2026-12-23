@@ -1,7 +1,9 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { AlertTriangle, CheckCircle2, Clock3, Cloud, Cpu, FileJson, Image as ImageIcon, Loader2, Route, ShieldCheck, XCircle, X } from "lucide-react"
+import { LocalBadge, LocalVerification } from "./local-verification"
+import type { localSummary } from "@/lib/photo-verification-local"
+import { ScanSearch, AlertTriangle, CheckCircle2, Clock3, Cloud, Cpu, FileJson, Image as ImageIcon, Loader2, Route, ShieldCheck, XCircle, X } from "lucide-react"
 import { authenticatedFetch } from "@/lib/client-auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -20,12 +22,13 @@ type Task = {
   errorMessage: string | null
   verificationProgress: unknown
   createdAt: string
+  localDetection?: ReturnType<typeof localSummary>
   recognitionTotalMs?: number | null
   completedAt: string | null
   user: { id: string; email: string; userName: string | null; shortName: string | null } | null
 }
 
-type JSONDocument = { objectKey: string | null; document: Record<string, unknown> | null; error: string | null }
+type JSONDocument = { encryption?: { version: number; kid: number | null }; objectKey: string | null; document: Record<string, unknown> | null; error: string | null }
 type Detail = {
   task: Task & { result: Record<string, unknown> | null; imageObjectKey: string; resultObjectKey: string | null }
   image: { objectKey: string; url: string | null; error: string | null }
@@ -57,6 +60,7 @@ type Detail = {
         errorMessage: string | null
         retryCount: number | null
         requestErrors: Array<{ type: string; message: string }>
+        http: { status: number | null; contentType: string | null; requestId: string | null; mode: string | null } | null
       }>
     }>
   }
@@ -96,7 +100,7 @@ function TimingBreakdown({ value, chinese }: { value: unknown; chinese: boolean 
     "ocr.model_load": "加载识别模型", "verify.section": "字段核验", "verify.local_region": "本地优先识别与兜底",
     "verify.vision_region": "视觉模型识别比对", "vision.recognize": "视觉模型请求", "vision.request": "DeepSeek 视觉 HTTP 请求", "text.normalize_time": "DeepSeek 文字时间解析（含重试）",
     "text.normalize_time.attempt": "DeepSeek 文字调用", "text.normalize_time.http": "DeepSeek 文字 HTTP 请求",
-    "verify.content": "照片内容比对", "verify.blind_watermark": "盲水印检查", "callback.progress": "进度回调等待",
+    "verify.local_content": "局部异常检测", "verify.content": "照片内容比对", "verify.blind_watermark": "盲水印检查", "callback.progress": "进度回调等待",
   }
   const ms = (v: unknown) => typeof v === "number" && Number.isFinite(v) ? `${(v / 1000).toFixed(3)} s` : "—"
   return <section className="rounded-xl border p-4">
@@ -124,7 +128,7 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
   const [error, setError] = useState("")
   const [detail, setDetail] = useState<Detail | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
-  const [tab, setTab] = useState<"analysis" | "trace" | "timings" | "image" | "source" | "verify">("trace")
+  const [tab, setTab] = useState<"local" | "analysis" | "trace" | "timings" | "image" | "source" | "verify">("trace")
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -147,10 +151,10 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
 
   useEffect(() => { load() }, [load])
 
-  async function openDetail(taskID: string) {
+  async function openDetail(taskID: string, initialTab: "trace" | "local" = "trace") {
     setDetailLoading(true)
     setError("")
-    setTab("trace")
+    setTab(initialTab)
     try {
       const response = await authenticatedFetch(`/api/admin/photo-verifications/${encodeURIComponent(taskID)}`, token, {
         headers: { "x-locale": locale },
@@ -197,12 +201,13 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
           {loading && !payload ? <div className="p-8 text-center text-muted-foreground"><Loader2 className="mx-auto size-6 animate-spin" /></div> : (
             <div className="overflow-hidden rounded-lg border">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] text-left text-sm">
+                <table className="w-full min-w-[1020px] text-left text-sm">
                   <thead className="border-b bg-muted/50 text-xs text-muted-foreground"><tr>
                     <th className="px-4 py-3">{chinese ? "提交时间" : "Submitted"}</th>
                     <th className="px-4 py-3">{chinese ? "用户" : "User"}</th>
                     <th className="px-4 py-3">PhotoCode</th>
                     <th className="px-4 py-3">{chinese ? "状态" : "Status"}</th>
+                    <th className="px-4 py-3">{chinese ? "局部检测" : "Local detection"}</th>
                     <th className="px-4 py-3" title={chinese ? "服务端识别总耗时（最终结果回调前，不含客户端上传与轮询）" : "Server elapsed time before final callback; excludes client upload and polling"}>{chinese ? "识别总耗时" : "Recognition total"}</th>
                     <th className="px-4 py-3">{chinese ? "错误" : "Error"}</th>
                     <th className="px-4 py-3">{chinese ? "操作" : "Action"}</th>
@@ -216,6 +221,13 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
                         <td className="px-4 py-3"><div className="font-medium">{task.user?.userName || task.user?.shortName || task.user?.email || (chinese ? "游客" : "Guest")}</div><div className="text-xs text-muted-foreground">{task.user?.email || ""}</div></td>
                         <td className="px-4 py-3 font-mono">{task.photoCode || "-"}</td>
                         <td className="px-4 py-3"><span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${passed ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : failed ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300" : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"}`}>{passed ? <CheckCircle2 className="size-3.5" /> : failed ? <XCircle className="size-3.5" /> : <Loader2 className="size-3.5 animate-spin" />}{statusLabel(task, chinese)}</span></td>
+                        <td className="px-4 py-3">{task.localDetection ? (
+                          <button type="button" className="rounded-lg text-left hover:underline focus-visible:ring-2" disabled={detailLoading}
+                            onClick={() => openDetail(task.taskID, "local")}>
+                            <LocalBadge status={task.localDetection.status} chinese={chinese} />
+                            {task.localDetection.observing && <span className="block text-center text-xs text-muted-foreground">{chinese ? "仅观察" : "Observe only"}</span>}
+                          </button>
+                        ) : <span className="text-muted-foreground">—</span>}</td>
                         <td className="whitespace-nowrap px-4 py-3 tabular-nums">{formatRecognitionTime(task.recognitionTotalMs)}</td>
                         <td className="max-w-[280px] truncate px-4 py-3 text-muted-foreground">{[task.errorCode, task.errorMessage].filter(Boolean).join(" · ") || "-"}</td>
                         <td className="px-4 py-3"><Button size="sm" variant="outline" disabled={detailLoading} onClick={() => openDetail(task.taskID)}>{chinese ? "查看详情" : "Details"}</Button></td>
@@ -242,6 +254,7 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
               {([
                 ["analysis", chinese ? "失败分析" : "Analysis", AlertTriangle],
                 ["trace", chinese ? "识别过程" : "Recognition trace", Route],
+                ["local", chinese ? "局部检测" : "Local detection", ScanSearch],
                 ["timings", chinese ? "步骤耗时" : "Step timings", Clock3],
                 ["image", chinese ? "验真图片" : "Image", ImageIcon],
                 ["source", "photocode.json", FileJson],
@@ -254,6 +267,7 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
                 <div className="grid gap-3 md:grid-cols-3"><div className="rounded-lg border p-3"><div className="text-xs text-muted-foreground">PhotoCode</div><div className="mt-1 font-mono">{detail.task.photoCode || "-"}</div></div><div className="rounded-lg border p-3"><div className="text-xs text-muted-foreground">{chinese ? "用户" : "User"}</div><div className="mt-1">{detail.task.user?.email || (chinese ? "游客" : "Guest")}</div></div><div className="rounded-lg border p-3"><div className="text-xs text-muted-foreground">{chinese ? "失败阶段" : "Failed stages"}</div><div className="mt-1">{detail.analysis.failedStages.join(", ") || "-"}</div></div></div>
                 {detail.analysis.mismatches.map((item) => <div key={item.field} className="rounded-lg border border-red-200 p-4 dark:border-red-900"><div className="font-medium text-red-700 dark:text-red-300">{item.field}</div><div className="mt-1 text-sm text-muted-foreground">{item.reason}</div>{item.detail != null && <details className="mt-3"><summary className="cursor-pointer text-sm">{chinese ? "查看诊断数据" : "Diagnostic data"}</summary><pre className="mt-2 max-h-72 overflow-auto rounded bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(item.detail, null, 2)}</pre></details>}</div>)}
               </div>}
+              {tab === "local" && <LocalVerification result={detail.task.result} chinese={chinese} url={detail.image.url} />}
               {tab === "timings" && <TimingBreakdown value={detail.task.result?.timings} chinese={chinese} />}
               {tab === "trace" && <div className="space-y-4">
                 {detail.analysis.recognitionTraces.map((trace) => <div key={trace.field} className="rounded-xl border p-4">
@@ -293,8 +307,18 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
                 </div>)}
               </div>}
               {tab === "image" && (detail.image.url ? <div className="flex min-h-[50vh] items-center justify-center rounded-lg bg-black/95 p-3"><img src={detail.image.url} alt="Verification upload" className="max-h-[68vh] max-w-full object-contain" /></div> : <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-destructive">{detail.image.error || "Image unavailable"}</div>)}
-              {tab === "source" && <><div className="mb-2 font-mono text-xs text-muted-foreground">{detail.sourceJSON.objectKey}</div><JSONViewer value={detail.sourceJSON.document} error={detail.sourceJSON.error} /></>}
-              {tab === "verify" && <><div className="mb-2 font-mono text-xs text-muted-foreground">{detail.verifyJSON.objectKey}</div><JSONViewer value={detail.verifyJSON.document || detail.task.result} error={detail.verifyJSON.document || detail.task.result ? null : detail.verifyJSON.error} /></>}
+              {(tab === "source" || tab === "verify") && (() => {
+                const record = tab === "source" ? detail.sourceJSON : detail.verifyJSON
+                const fallback = tab === "verify" && !record.document ? detail.task.result : null
+                return <>
+                  <div className="mb-2 break-all font-mono text-xs text-muted-foreground">{record.objectKey}</div>
+                  {record.encryption && <div className="mb-3 text-xs">{record.encryption.version === 2
+                    ? <>{chinese ? "已解密" : "Decrypted"} · AES-256-GCM · kid {record.encryption.kid}</>
+                    : chinese ? "历史明文" : "Legacy plaintext"}</div>}
+                  {fallback && <p className="mb-3 text-sm text-amber-600">{record.error} · {chinese ? "以下为任务回调快照" : "Showing the task callback snapshot"}</p>}
+                  <JSONViewer value={record.document || fallback} error={fallback ? null : record.error} />
+                </>
+              })()}
             </div>
           </>}
         </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { badFor, jsonSafe, ok, requireUser } from "@/app/api/_utils/api"
 import { isSuperAdmin } from "@/app/api/_utils/admin"
+import { localSummary } from "@/lib/photo-verification-local"
 import { recognitionTotalMs } from "@/lib/photo-verification-timing"
 import { prisma } from "@/lib/prisma"
 import { localeFromRequest, t } from "@/lib/i18n"
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
 
     return ok(jsonSafe({
       tasks: tasks.map(({ result, ...task }: { result: unknown; [key: string]: unknown }) => ({
-        ...task, recognitionTotalMs: recognitionTotalMs(result),
+        ...task, localDetection: localSummary(result), recognitionTotalMs: recognitionTotalMs(result),
       })),
       outcome,
       pagination: {
