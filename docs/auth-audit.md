@@ -13,3 +13,7 @@ OBSERVED 在每个进程首次见到会话时记录，按北京时间每天重�
 auth-report.json 汇总滚动 24 小时，时间为 UTC，按最近七天会话事件关联。只有失败前观察到撤销证据才归为 SESSION_REVOKED。
 按 tokenHash 关联刷新请求、上传与动态列表，空指纹不能当作同一设备。无历史映射时 userID 为空。
 auth-401.log 和 auth-session.log 每天轮转，保留七份归档。停用时移除专用定时任务并关闭日志配置或回滚应用。不要移除共享日志挂载。
+
+401 事件优先读取 X-Platform、X-App-Version、X-App-Instance-ID 和 X-Request-Source。
+旧版本回退到 User-Agent 和刷新请求体的 appInstanceID。来源只接受约定值，缺失时汇总为 unknown。
+客户端字段仅用于诊断，不能参与鉴权或覆盖会话归属。按 byRequestSource 区分 home_feed、upload_reconcile、auto_retry 和 manual_retry。

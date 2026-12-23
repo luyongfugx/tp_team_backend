@@ -43,7 +43,10 @@ groups = collections.Counter()
 minutes = collections.Counter()
 reasons = collections.Counter()
 routes = collections.Counter()
+sources = collections.Counter()
 for x in rows("401", 1):
+    source = x.get("requestSource") or "unknown"
+    sources[source] += 1
     key = x.get("tokenHash")
     uid = owners.get(key)
     reason = x["reason"]
@@ -55,11 +58,11 @@ for x in rows("401", 1):
     routes[x["api"]] += 1
     minutes[x["timestamp"][:16] + "Z"] += 1
     groups[(key, uid, x.get("appInstanceID") or devices.get(key), x.get("ip"),
-            x.get("platform"), x.get("appVersion"), reason, x["api"])] += 1
+            x.get("platform"), x.get("appVersion"), source, reason, x["api"])] += 1
 
-names = ("tokenHash", "userID", "appInstanceID", "ip", "platform", "appVersion", "reason", "api")
+names = ("tokenHash", "userID", "appInstanceID", "ip", "platform", "appVersion", "requestSource", "reason", "api")
 report = dict(asOf=now.isoformat(), hours=24, total=sum(routes.values()), byReason=reasons,
-              byRoute=routes, byMinuteUTC=minutes, invalidLines=errors,
+              byRoute=routes, byRequestSource=sources, byMinuteUTC=minutes, invalidLines=errors,
               top=[dict(zip(names,k), count=v) for k,v in groups.most_common(100)])
 temp = base / ".auth-report.tmp"
 temp.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")

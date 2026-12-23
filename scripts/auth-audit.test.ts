@@ -35,6 +35,18 @@ test("audit joins auth failures without leaking bearer credentials or changing s
   await authenticate(req())
   await authenticate(req("Basic private"))
   await authenticate(req(undefined,"photoCode/record"))
+  const mobile = req("Bearer "+token)
+  mobile.headers.set("X-Platform", "android")
+  mobile.headers.set("X-App-Version", "4.3.9-beta.1")
+  mobile.headers.set("X-App-Instance-ID", "a123")
+  mobile.headers.set("X-Request-Source", "upload_reconcile")
+  assert.equal(await authenticate(mobile, "body-id"), null)
+  const fallback = req()
+  fallback.headers.set("X-Platform", "untrusted")
+  fallback.headers.set("X-App-Version", "bad version")
+  fallback.headers.set("X-App-Instance-ID", "x".repeat(129))
+  fallback.headers.set("X-Request-Source", "unknown-value")
+  await authenticate(fallback, "legacy-id")
   deletedAccount("u1")
   await flushAudit()
   function rows(name: string) {
@@ -45,8 +57,13 @@ test("audit joins auth failures without leaking bearer credentials or changing s
     return text.trim().split("\n").map(l=>JSON.parse(l))
   }
   const failures=rows("401"), sessions=rows("session")
-  assert.deepEqual(failures.map(x=>x.reason),["USER_DELETED","SESSION_NOT_FOUND","TOKEN_MISSING","TOKEN_MALFORMED"])
+  assert.deepEqual(failures.slice(0,4).map(x=>x.reason),["USER_DELETED","SESSION_NOT_FOUND","TOKEN_MISSING","TOKEN_MALFORMED"])
   assert.deepEqual(sessions.map(x=>x.event),["LOGIN","LOGOUT","ACCOUNT_DELETED"])
+  assert.equal(failures.length, 6)
+  assert.deepEqual(failures.slice(4).map(x=>[x.platform,x.appVersion,x.appInstanceID,x.requestSource]), [
+    ["Android","4.3.9-beta.1","a123","upload_reconcile"],
+    ["iOS","4.36.1","legacy-id",null]
+  ])
   assert.equal(failures[1].requestID,auditRequestID(current))
   assert.equal(failures[1].ip,"192.0.2.4")
   assert.equal(failures[1].appVersion,"4.36.1")

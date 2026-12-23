@@ -64,17 +64,34 @@ export function sessionAudit(event: "LOGIN" | "OBSERVED" | "LOGOUT", session: Se
 export function deletedAccount(userID: string) {
   guard(() => { put("auth-session.log", { event: "ACCOUNT_DELETED", userID }) })
 }
+// Client hints are diagnostic only. Never use these fields to identify the session.
+const sources = new Set(["team_api", "home_feed", "upload_reconcile", "camera_upload",
+  "auto_retry", "manual_retry", "background_worker", "photo_move", "token_refresh"])
+
+function clientHints(req: Request, instance?: unknown) {
+  const ua = (req.headers.get("user-agent") ?? "").slice(0, 512)
+  const os = req.headers.get("x-platform")?.toLowerCase()
+  const platform = os === "android" ? "Android" : os === "ios" ? "iOS"
+    : /android|okhttp/i.test(ua) ? "Android" : /iphone|ipad|ios|CFNetwork/i.test(ua) ? "iOS" : null
+  const version = req.headers.get("x-app-version") ?? ""
+  const appVersion = /^[0-9][0-9A-Za-z.+_-]{0,39}$/.test(version)
+    ? version : ua.match(/^Timeprint[^/]*\/([\d.]{1,24})\b/i)?.[1] ?? null
+  const source = req.headers.get("x-request-source") ?? ""
+  const requestSource = sources.has(source) ? source : null
+  const appInstanceID = [req.headers.get("x-app-instance-id"), instance].find(value =>
+    typeof value === "string" && value !== "android-teamspace" && /^[A-Za-z0-9._:-]{1,128}$/.test(value)
+  ) ?? null
+  return { platform, appVersion, appInstanceID, requestSource }
+}
+
 export function denied(req: Request, reason: Reason, token?: string, instance?: unknown) {
   guard(() => {
     const api = new URL(req.url).pathname.replace(/\/+$/, "")
     // These routes intentionally allow anonymous requests.
     if (["/api/group/user/join", "/api/photoCode/record", "/api/photoCode/verify/task"].includes(api)) return
-    const ua = (req.headers.get("user-agent") ?? "").slice(0, 512)
-    const platform = /android|okhttp/i.test(ua) ? "Android" : /iphone|ipad|ios|CFNetwork/i.test(ua) ? "iOS" : null
-    const version = ua.match(/^Timeprint[^/]*\/([\d.]{1,24})\b/i)?.[1] ?? null
     const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || ""
     put("auth-401.log", { requestID: auditRequestID(req), api: api.slice(0, 160), status: 401, reason,
       tokenHash: token ? fingerprint(token) : null, ip: isIP(ip) ? ip : null,
-      platform, appVersion: version, appInstanceID: typeof instance === "string" ? instance.slice(0,128) : null })
+      ...clientHints(req, instance) })
   })
 }
