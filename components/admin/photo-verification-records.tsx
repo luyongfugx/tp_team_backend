@@ -10,9 +10,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 import { recognitionTotalMs, formatRecognitionTime } from "@/lib/photo-verification-timing"
 
+function sourceLabel(source: "client" | "server", chinese: boolean) {
+  if (source === "client") return chinese ? "客户端验真" : "Client verification"
+  return chinese ? "服务端验真" : "Server verification"
+}
+
 type Outcome = "all" | "success" | "failure"
 
 type Task = {
+  verificationSource: "client" | "server"
   taskID: string
   userID: string | null
   status: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED"
@@ -219,7 +225,9 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
                       return <tr key={task.taskID} className="hover:bg-muted/40">
                         <td className="px-4 py-3 text-muted-foreground">{new Date(task.createdAt).toLocaleString()}</td>
                         <td className="px-4 py-3"><div className="font-medium">{task.user?.userName || task.user?.shortName || task.user?.email || (chinese ? "游客" : "Guest")}</div><div className="text-xs text-muted-foreground">{task.user?.email || ""}</div></td>
-                        <td className="px-4 py-3 font-mono">{task.photoCode || "-"}</td>
+                        <td className="px-4 py-3 font-mono">{task.photoCode || "-"}
+                          <div className="mt-1 font-sans text-xs text-muted-foreground">{sourceLabel(task.verificationSource, chinese)}</div>
+                        </td>
                         <td className="px-4 py-3"><span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${passed ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : failed ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300" : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"}`}>{passed ? <CheckCircle2 className="size-3.5" /> : failed ? <XCircle className="size-3.5" /> : <Loader2 className="size-3.5 animate-spin" />}{statusLabel(task, chinese)}</span></td>
                         <td className="px-4 py-3">{task.localDetection ? (
                           <button type="button" className="rounded-lg text-left hover:underline focus-visible:ring-2" disabled={detailLoading}
@@ -245,7 +253,7 @@ export function PhotoVerificationRecords({ token, locale, refreshKey = 0 }: { to
 
       {(detail || detailLoading) && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 md:p-8" onMouseDown={(event) => { if (event.target === event.currentTarget && !detailLoading) setDetail(null) }}>
         <div className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl">
-          <div className="flex items-start justify-between gap-4 border-b p-4 md:p-5"><div><h2 className="text-lg font-semibold">{chinese ? "验真记录详情" : "Verification detail"}</h2><p className="mt-1 font-mono text-xs text-muted-foreground">{detail?.task.taskID}</p></div><Button size="icon" variant="ghost" onClick={() => setDetail(null)} disabled={detailLoading}><X className="size-5" /></Button></div>
+          <div className="flex items-start justify-between gap-4 border-b p-4 md:p-5"><div><h2 className="text-lg font-semibold">{chinese ? "验真记录详情" : "Verification detail"}</h2><p className="mt-1 font-mono text-xs text-muted-foreground">{detail?.task.taskID} {detail && sourceLabel(detail.task.verificationSource, chinese)}</p></div><Button size="icon" variant="ghost" onClick={() => setDetail(null)} disabled={detailLoading}><X className="size-5" /></Button></div>
           {detailLoading ? <div className="flex min-h-80 items-center justify-center"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div> : detail && <>
             <div className="border-b px-4 py-3 text-sm" title={chinese ? "最终结果回调前的服务端总耗时，不含客户端上传与轮询；并行步骤不累加。" : "Server wall time before final callback, excluding client upload and polling."}>
               {chinese ? "识别总耗时" : "Recognition total"}: <strong className="tabular-nums">{formatRecognitionTime(recognitionTotalMs(detail.task.result))}</strong>

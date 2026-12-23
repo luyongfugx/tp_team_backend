@@ -1,3 +1,4 @@
+import { clientSharePrefix } from "./clientVerificationShare"
 import { prisma } from "@/lib/prisma"
 import { signedVerificationImageURL } from "@/lib/cosSignedUrl"
 import { fetchTrustedPhotoRecord } from "@/lib/photoRecord"
@@ -72,7 +73,7 @@ export async function legacyReportTaskID(value: unknown) {
   const photoCode = normalizePhotoCode(value)
   if (!photoCode) return null
   const task = await prisma.photoVerificationTask.findFirst({
-    where: { photoCode, status: "SUCCEEDED" }, select: { taskID: true }, orderBy: { completedAt: "desc" },
+    where: { photoCode, status: "SUCCEEDED", NOT: { id: { startsWith: clientSharePrefix } } }, select: { taskID: true }, orderBy: { completedAt: "desc" },
   })
   return normalizeTaskID(text(task?.taskID))
 }

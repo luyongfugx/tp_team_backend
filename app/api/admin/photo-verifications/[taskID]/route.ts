@@ -1,3 +1,4 @@
+import { verificationSource } from "@/lib/clientVerificationShare"
 import { NextResponse } from "next/server"
 import { badFor, jsonSafe, ok, requireUser } from "@/app/api/_utils/api"
 import { isSuperAdmin } from "@/app/api/_utils/admin"
@@ -38,7 +39,9 @@ export async function GET(req: Request, context: { params: Promise<{ taskID: str
       : null)
     const [sourceJSON, verifyJSON] = await Promise.all([
       safeReadPhotoJSON(sourceObjectKey),
-      safeReadPhotoJSON(verifyObjectKey),
+      verificationSource(task.id) === "client"
+        ? { objectKey: null, document: resultRecord, error: null }
+        : safeReadPhotoJSON(verifyObjectKey),
     ])
     let imageURL: string | null = null
     let imageError: string | null = null
@@ -49,7 +52,7 @@ export async function GET(req: Request, context: { params: Promise<{ taskID: str
     }
 
     return ok(jsonSafe({
-      task,
+      task: { ...task, verificationSource: verificationSource(task.id) },
       image: { objectKey: task.imageObjectKey, url: imageURL, error: imageError },
       sourceJSON,
       verifyJSON,

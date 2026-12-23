@@ -2,6 +2,7 @@
 
 The following application endpoints do not require login:
 
+- [Client verification sharing](client-verification-share.md) uses `POST /api/photoCode/verify/share` with a signed multipart request.
 - `POST /api/photoCode/verify/upload`: JPEG up to 800 KB; returns a random guest upload URL.
 - `POST /api/photoCode/verify/task`: submit a verification image URL.
 - `POST /api/photoCode/verify/task/status`: retrieve a task by its random UUID `taskID`.

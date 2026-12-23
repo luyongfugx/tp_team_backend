@@ -1,3 +1,4 @@
+import { verificationSource } from "@/lib/clientVerificationShare"
 import { NextResponse } from "next/server"
 import { badFor, jsonSafe, ok, requireUser } from "@/app/api/_utils/api"
 import { isSuperAdmin } from "@/app/api/_utils/admin"
@@ -38,6 +39,7 @@ export async function GET(req: Request) {
         skip: (page - 1) * pageSize,
         take: pageSize,
         select: {
+          id: true,
           taskID: true,
           userID: true,
           status: true,
@@ -56,8 +58,8 @@ export async function GET(req: Request) {
     ])
 
     return ok(jsonSafe({
-      tasks: tasks.map(({ result, ...task }: { result: unknown; [key: string]: unknown }) => ({
-        ...task, localDetection: localSummary(result), recognitionTotalMs: recognitionTotalMs(result),
+      tasks: tasks.map(({ id, result, ...task }: { result: unknown; [key: string]: unknown }) => ({
+        ...task, verificationSource: verificationSource(id), localDetection: localSummary(result), recognitionTotalMs: recognitionTotalMs(result),
       })),
       outcome,
       pagination: {
