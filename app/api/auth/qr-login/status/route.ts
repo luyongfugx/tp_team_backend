@@ -1,4 +1,5 @@
 import { generateToken, SESSION_EXPIRES_AT } from "@/lib/auth"
+import { sessionAudit } from "@/lib/authAudit"
 import { prisma } from "@/lib/prisma"
 import { badFor, ok, readBody, serverError } from "@/app/api/_utils/api"
 import { findWebQrLoginSession, normalizeQrScanToken, qrBrowserSecretHash, webQrLoginDelegate } from "@/lib/web-qr-login"
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
         })
     if (!sessionResult) return ok({ status: "consumed" })
 
+    if (!record.webSessionToken) sessionAudit("LOGIN", sessionResult)
     return ok({
       status: "authenticated",
       token: sessionResult.token,

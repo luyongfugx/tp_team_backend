@@ -1,4 +1,5 @@
 import { randomBytes, randomInt } from "crypto"
+import { denied, sessionAudit } from "./authAudit"
 import { prisma } from "@/lib/prisma"
 
 // 会话不按时间失效；保留日期字段以兼容已有数据库和客户端协议。
@@ -51,17 +52,21 @@ export async function createSession(userId: string, appInstanceID?: string) {
   await prisma.session.create({
     data: { token, userId, appInstanceID, expiresAt },
   })
+  sessionAudit("LOGIN", { token, userId, appInstanceID })
   return { token, expiresAt }
 }
 
 // 校验 token，并将现存旧会话升级为长期会话（包括原到期时间已过的会话）。
-export async function verifyAndRefreshToken(token: string) {
+export async function verifyAndRefreshToken(token: string, req?: Request, instance?: unknown) {
   const session = await prisma.session.findUnique({
     where: { token },
     include: { user: true },
   })
 
-  if (!session || session.user.deletedAt) return null
+  if (!session || session.user.deletedAt) {
+    if (req) denied(req, session ? "USER_DELETED" : "SESSION_NOT_FOUND", token, instance)
+    return null
+  }
 
   const newExpiresAt = new Date(SESSION_EXPIRES_AT)
   if (session.expiresAt.getTime() !== newExpiresAt.getTime()) {
@@ -70,9 +75,13 @@ export async function verifyAndRefreshToken(token: string) {
       where: { id: session.id },
       data: { expiresAt: newExpiresAt },
     })
-    if (updated.count === 0) return null
+    if (updated.count === 0) {
+      if (req) denied(req, "SESSION_REMOVED_DURING_AUTH", token, instance)
+      return null
+    }
   }
 
+  sessionAudit("OBSERVED", session)
   return { user: session.user, expiresAt: newExpiresAt }
 }
 
@@ -86,8 +95,20 @@ export function getTokenFromRequest(req: Request): string | null {
 }
 
 // 统一的鉴权辅助：返回 user 或 null
-export async function authenticate(req: Request) {
+export async function authenticate(req: Request, instance?: unknown) {
   const token = getTokenFromRequest(req)
-  if (!token) return null
-  return verifyAndRefreshToken(token)
+  if (!token) {
+    denied(req, req.headers.has("authorization") ? "TOKEN_MALFORMED" : "TOKEN_MISSING", undefined, instance)
+    return null
+  }
+  return verifyAndRefreshToken(token, req, instance)
+}
+
+export async function revokeSession(token: string) {
+  // A missing audit lookup must never prevent logout.
+  const session = await prisma.session.findUnique({
+    where: { token }, select: { userId: true, appInstanceID: true },
+  }).catch(() => null)
+  const removed = await prisma.session.deleteMany({ where: { token } })
+  if (removed.count && session) sessionAudit("LOGOUT", { token, ...session })
 }

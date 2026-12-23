@@ -1,3 +1,4 @@
+import { denied } from "./lib/authAudit"
 import { NextResponse, type NextRequest } from "next/server"
 
 // 需要鉴权的路由前缀
@@ -26,6 +27,7 @@ export function proxy(req: NextRequest) {
   const hasBearer = auth?.toLowerCase().startsWith("bearer ") && auth.split(" ")[1]
 
   if (!hasBearer) {
+    if (pathname === "/api/me") denied(req, auth == null ? "TOKEN_MISSING" : "TOKEN_MALFORMED")
     return NextResponse.json({ error: "缺少认证 token" }, { status: 401 })
   }
 

@@ -1,3 +1,4 @@
+import { auditRequestID } from "./authAudit"
 import { randomUUID } from "node:crypto"
 import { appendFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
@@ -35,7 +36,7 @@ export function samplingRate(status: number, total: number, businessCode = 0) {
 }
 
 export class RequestTiming {
-  readonly requestID = randomUUID()
+  constructor(readonly requestID: string = randomUUID()) {}
   readonly fields: Fields = {}
   private start = performance.now()
   private last = this.start
@@ -89,7 +90,7 @@ export class RequestTiming {
 
 export function timedRoute(api: string, handler: (req: Request, perf: RequestTiming) => Promise<Response>) {
   return async (req: Request) => {
-    const perf = new RequestTiming()
+    const perf = new RequestTiming(auditRequestID(req))
     let status = 500
     try {
       const response = await handler(req, perf)
