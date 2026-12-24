@@ -8,7 +8,8 @@ type Fields = {
   layers?: Record<string, string>, cache?: string, bucket?: number, cohort?: string,
   groupID?: string, projectID?: number | null, pageSize?: number, pageIndex?: number,
   feedCount?: number, photoCount?: number, commentCount?: number, likeCount?: number,
-  projectCount?: number, groupCount?: number, codeCount?: number, retryCount?: number,
+  projectCount?: number, groupCount?: number, codeCount?: number, codeLength?: number, retryCount?: number,
+  bodyBytes?: number, failureReason?: string,
   duplicated?: boolean, businessCode?: number, scope?: string,
 }
 let queued = 0, warned = 0

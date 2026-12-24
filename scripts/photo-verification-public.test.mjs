@@ -3,6 +3,8 @@ import { test } from "node:test"
 import { readFileSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { randomUUID } from "node:crypto"
+import { timedRoute } from "../lib/apiPerformance.ts"
+import { checkPhotoCodeConnection, PhotoCodeRequestError, readPhotoCodeBody } from "../lib/photoCodeRequest.ts"
 import { validateVerificationImageURL, submitPhotoVerificationTask } from "../lib/photoVerification.ts"
 
 // Execute the route handlers with isolated DB/OCR dependencies; no network or database.
@@ -11,7 +13,7 @@ function handler(path, dependencies = {}) {
     .replace(/^import[\s\S]*?from\s+["'][^"']+["']\s*;?\s*$/gm, "")
     .replace(/export\s+(?=async function|const)/g, "")
   const deps = {
-    randomUUID,
+    randomUUID, timedRoute, checkPhotoCodeConnection, PhotoCodeRequestError, readPhotoCodeBody,
     NextResponse: { json: (body, init) => ({ body, status: init?.status ?? 200 }) },
     ok: body => ({ status: 200, body }),
     bad: (message, status = 400) => ({ status, message }),
