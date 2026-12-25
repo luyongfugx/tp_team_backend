@@ -17,12 +17,20 @@ npx prisma migrate deploy
 
 ## 2. COS 桶
 
-需要创建并建议保持为私有读的两个桶：
+生产环境在 `ap-singapore` 使用两组桶。原有 COS 配置中的 `photo_json`、`verify_images` 和旧桶名保留，旧 App 继续使用原地址。仅以下已知桶对启用迁移，其他自定义桶保持单桶读写。
 
-- `photocode-json-1330977225`：客户端写入 `<12位照片码>.json`；OCR 服务读取源 JSON，并写入 `<12位照片码>_verified.json`。
-- `photocode-verify-images-1330977225`：登录用户写入 `verify/<userID>/<UUID>.jpg`；OCR 服务读取待验真图片。
+| 数据 | 新写入 | 兼容读取 |
+| --- | --- | --- |
+| 拍摄记录和服务端复验结果 | `photocode-json-local-1330977225` | `photocode-json-1330977225` |
+| 待验真图片和分享预览图 | `photocode-verify-images-local-1330977225` | `photocode-verify-images-1330977225` |
 
-后端 CAM 账号授予上述前缀所需的 `PutObject` 权限，并为验真图片桶的 `verify/` 前缀增加 `GetObject`，用于给公开分享页签发 5–60 分钟的只读图片 URL。OCR 使用的 CAM 账号授予验真图片桶读权限，以及照片 JSON 桶读写权限。不要在客户端内置永久 SecretId/SecretKey。
+新版 App 上传加密的 `<照片码>.json`。OCR 新写入的 `<照片码>_verified.json` 与源记录使用相同的加密状态。JSON 先读新桶，仅对象不存在才查旧桶。后台和分享页按任务保存的 `imageUrl` 选择图片桶，再为 `imageObjectKey` 签名。客户端分享结果仍存数据库，不额外跑 OCR。AI Logo 和训练图片保持原路径。
+
+### 上线顺序
+
+1. 核实两组桶地域、授权和生命周期。新版客户端使用现有匿名上传和下载链路，OCR 匿名读取，后台使用原别名对应的凭据读取两组桶并写入新图片桶的 `verify/*`。确认 OCR 能在新 JSON 桶写入结果。不要开放全桶公共写、覆盖或删除权限。若现有权限不能满足，先解决授权再发布。不要替换整份 `TENCENT_COS_BUCKETS_JSON`。
+2. 先部署支持双读的 `tp_ocr`，再部署 `team_backend`。验证旧图复验、历史分享页和管理后台。再用新版双端试拍，检查新源记录、本地跨设备验真、服务端验真、分享预览。确认均通过后再发布 App。
+3. 不迁移或删除旧对象。监控两组桶的 403、404 和验真耗时。新数据产生后回滚必须保留双读能力。此次桶切换无需新增数据库迁移。
 
 后台“验真记录”页面还会由服务端读取验真图片、原始 `<照片码>.json` 和
 `<照片码>_verified.json`。因此 `team_backend` 使用的 CAM 账号需要拥有验真图片桶

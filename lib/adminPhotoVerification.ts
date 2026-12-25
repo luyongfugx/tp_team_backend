@@ -9,8 +9,6 @@ type BucketConfig = {
   secretKeyEnv?: string
 }
 
-type COSBody = Buffer | string | Uint8Array
-
 function configuredBucket(alias: "photo_json" | "verify_images"): BucketConfig {
   const raw = process.env.TENCENT_COS_BUCKETS_JSON?.trim()
   if (raw) {
@@ -48,17 +46,24 @@ function cosClient(config: BucketConfig) {
 export async function readPhotoJSON(objectKey: string) {
   const config = configuredBucket("photo_json")
   const cos = cosClient(config)
-  const body = await new Promise<COSBody>((resolve, reject) => {
-    cos.getObject(
-      { Bucket: config.bucket, Region: config.region, Key: objectKey },
-      (error: any, data: any) => {
-        if (error) reject(error)
-        else if (data.Body == null) reject(new Error("COS object body is empty"))
-        else resolve(data.Body)
-      },
-    )
-  })
-  return decodePhotoJSON(typeof body === "string" ? Buffer.from(body) : Buffer.from(body), objectKey)
+  const pair = ["photocode-json-local-1330977225", "photocode-json-1330977225"]
+  const buckets = pair.includes(config.bucket) ? pair : [config.bucket]
+  for (const bucket of buckets) {
+    try {
+      const body = await new Promise<Buffer>((resolve, reject) => {
+        cos.getObject({ Bucket: bucket, Region: config.region, Key: objectKey }, (error, data) => {
+          if (error) reject(error)
+          else if (data.Body == null) reject(new Error("COS object body is empty"))
+          else resolve(data.Body)
+        })
+      })
+      return decodePhotoJSON(Buffer.from(body), objectKey)
+    } catch (error) {
+      const cosError = error as { statusCode?: number; code?: string }
+      if (cosError?.statusCode !== 404 || cosError.code === "NoSuchBucket" || bucket === buckets[buckets.length - 1]) throw error
+    }
+  }
+  throw new Error("No verification JSON bucket configured")
 }
 
 function record(value: unknown): Record<string, unknown> | null {

@@ -23,8 +23,8 @@ function verificationBucketSecrets() {
   return { secretID, secretKey }
 }
 
-export function signedVerificationImageURL(objectKey: string, expiresSeconds = 900) {
-  const { bucket, region } = verificationImageBucket()
+export function signedVerificationImageURL(objectKey: string, imageUrl: string, expiresSeconds = 900) {
+  const { bucket, region } = verificationImageBucket(imageUrl)
   const { secretID, secretKey } = verificationBucketSecrets()
   const cos = new COS({ SecretId: secretID, SecretKey: secretKey, Protocol: "https:" })
   return cos.getObjectUrl({

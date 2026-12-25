@@ -46,7 +46,7 @@ export async function GET(req: Request, context: { params: Promise<{ taskID: str
     let imageURL: string | null = null
     let imageError: string | null = null
     try {
-      imageURL = signedVerificationImageURL(task.imageObjectKey, 900)
+      imageURL = signedVerificationImageURL(task.imageObjectKey, task.imageUrl, 900)
     } catch (error) {
       imageError = error instanceof Error ? error.message : "生成验真图片地址失败"
     }

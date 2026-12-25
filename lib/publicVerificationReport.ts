@@ -36,12 +36,12 @@ export async function getVerificationReport(value: unknown) {
     }
     const task = await prisma.photoVerificationTask.findUnique({ where: { taskID }, select: {
       taskID: true, status: true, photoCode: true, verified: true, result: true,
-      errorCode: true, completedAt: true, imageObjectKey: true,
+      errorCode: true, completedAt: true, imageObjectKey: true, imageUrl: true,
     } })
     if (!task) return unavailableReport("verification", "not_found")
     const report = verificationReport(task)
     if (task.imageObjectKey) {
-      try { report.imageUrl = signedVerificationImageURL(task.imageObjectKey) }
+      try { report.imageUrl = signedVerificationImageURL(task.imageObjectKey, task.imageUrl) }
       catch { report.imageUnavailable = true }
     }
     return report

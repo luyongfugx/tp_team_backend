@@ -92,7 +92,7 @@ function cleanUserPathID(userID: string) {
   return userID.trim().replaceAll("/", "_")
 }
 
-export function verificationImageBucket(): VerificationImageBucket {
+function configuredImageBucket(): VerificationImageBucket {
   const raw = process.env.TENCENT_COS_BUCKETS_JSON?.trim()
   if (raw) {
     const parsed = JSON.parse(raw) as Record<string, unknown>
@@ -113,20 +113,32 @@ export function verificationImageBucket(): VerificationImageBucket {
   return { bucket, region }
 }
 
+// The deployed alias can still name the old bucket. Keep custom environments isolated.
+export function verificationImageBucket(imageUrl?: string): VerificationImageBucket {
+  const config = configuredImageBucket()
+  const pair = ["photocode-verify-images-local-1330977225", "photocode-verify-images-1330977225"]
+  const buckets = pair.includes(config.bucket) ? pair : [config.bucket]
+  if (imageUrl === undefined) return { ...config, bucket: buckets[0] }
+
+  const url = new URL(imageUrl)
+  const bucket = buckets.find(name => ["myqcloud.com", "tencentcos.cn"].some(
+    suffix => url.hostname === `${name}.cos.${config.region}.${suffix}`,
+  ))
+  if (!bucket || url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash) {
+    throw new Error("Invalid verification image URL")
+  }
+  return { ...config, bucket }
+}
+
 export function validateVerificationImageURL(rawURL: unknown, userID?: string) {
   if (typeof rawURL !== "string" || rawURL.length > 2048) return null
   let url: URL
   try {
     url = new URL(rawURL)
+    verificationImageBucket(rawURL)
   } catch {
     return null
   }
-  const config = verificationImageBucket()
-  const allowedHosts = new Set([
-    `${config.bucket}.cos.${config.region}.myqcloud.com`,
-    `${config.bucket}.cos.${config.region}.tencentcos.cn`,
-  ])
-  if (url.protocol !== "https:" || !allowedHosts.has(url.hostname.toLowerCase()) || url.search || url.hash) return null
   let objectKey = ""
   try {
     objectKey = decodeURIComponent(url.pathname.replace(/^\/+/, ""))
