@@ -21,10 +21,12 @@ parentPort.on('message', ({ id, value, stop }) => {
     return
   }
   try {
-    const result = workerData.readOnly ? db.report(value) : db.ingest(value)
+    const result = !workerData.readOnly ? db.ingest(value)
+      : value.manager ? db.managerReport(value.manager,value.now) : db.report(value)
     parentPort.postMessage({id, result})
-  } catch {
-    parentPort.postMessage({id, failed:true})
+  } catch (error) {
+    const code=value.manager && ['cursor_expired','invalid_query'].includes(error.code) ? error.code : undefined
+    parentPort.postMessage({id, failed:true,code})
   }
 })
 parentPort.postMessage({ready:true})

@@ -2,6 +2,7 @@ import { statfs } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { createServer } from 'node:http'
 import { isIP } from 'node:net'
+import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import { Worker } from 'node:worker_threads'
 import { promisify } from 'node:util'
@@ -9,20 +10,27 @@ import { gunzip } from 'node:zlib'
 import { config, problem, issue, checkWrite, checkRead, Buckets } from './access.mjs'
 import { validateBatch, validateTicket } from './protocol.mjs'
 import { filters, csv } from './reports-http.mjs'
+import { createManagerAuth } from './manager-auth.mjs'
+import { createManager } from './manager.mjs'
+import { monitorPressure } from './pressure.mjs'
 
 const c=config(), unzip=promisify(gunzip)
 const buckets=new Buckets(), global=new Buckets()
-let stopping=false, inflight=0, unhealthyUntil=0
+let stopping=false, inflight=0, unhealthyUntil=0, slowWriteUntil=0
+const pressure=await monitorPressure(c.env!=='dev')
 // Bounded 60-second aggregates only. Never log bodies, headers, URLs, IPs or identifiers.
 const bands=[5,10,25,50,100,200,500,1000,5000,15000]
 function counters() {
   return {accepted:0,duplicate:0,rejected:0,retry:0,conflicts:0,throttled:0,failed:0,
+    manager:{built:0,hits:0,joined:0,stale:0,errors:0,read_ms:0},
     peak_inflight:0,http_ms_buckets:Array(bands.length+1).fill(0)}
 }
 let counts=counters()
 function logWindow() {
-  if (!counts.peak_inflight && !counts.failed && !counts.throttled && diskOK) return
-  console.log(JSON.stringify({event:'quality_window',disk_ok:diskOK,...counts}))
+  const paused=pressure()
+  if (!counts.peak_inflight && !counts.failed && !counts.throttled && diskOK &&
+      !paused.reads && !Object.values(counts.manager).some(Boolean)) return
+  console.log(JSON.stringify({event:'quality_window',disk_ok:diskOK,paused,...counts}))
   counts=counters()
 }
 
@@ -42,23 +50,28 @@ async function openChannel(readOnly, capacity) {
   })
   const [message]=await once(worker,'message')
   if (!message.ready) throw Error('Worker unavailable')
-  worker.on('message',({ id, failed, result })=>{
+  worker.on('message',({ id, failed, result, code })=>{
     const job=waiting.get(id)
     waiting.delete(id)
     clearTimeout(job.timer)
     if (!failed) return job.resolve(result)
+    if (readOnly && code==='cursor_expired') return job.reject(problem(410,code))
+    if (readOnly && code==='invalid_query') return job.reject(problem(400,code))
     if (!readOnly) unhealthyUntil=Date.now()+10000
     console.error(readOnly?'quality_report_failed':'quality_commit_failed')
     job.reject(problem(503,'unavailable',15))
   })
   return {
+    pending() { return waiting.size },
+    busy() { return waiting.size>=capacity || closing },
     request(value) {
       if (waiting.size>=capacity || closing) throw problem(503,'busy',5)
       return new Promise((resolve,reject)=>{
         const id=++sequence
         // Keep the slot occupied until SQLite actually completes. A timed-out
         // caller cannot start a second simultaneous scan of the same volume.
-        const timer=readOnly ? setTimeout(()=>reject(problem(503,'report_timeout',30)),30000) : null
+        const timer=readOnly ? setTimeout(()=>reject(problem(503,value.manager?'unavailable':'report_timeout',30)),
+          value.manager?15000:30000) : null
         waiting.set(id,{resolve,reject,timer})
         worker.postMessage({id,value})
       })
@@ -101,6 +114,15 @@ setInterval(checkDisk,15000).unref()
 setInterval(logWindow,60000).unref()
 const writer=await openChannel(false,c.maxPending)
 const reader=await openChannel(true,1)
+const managerPrefix=c.prefix+'/v1/manager/'
+const pauseReports=()=>pressure().reads || Date.now()<slowWriteUntil ||
+  writer.pending()>=Math.min(4,Math.ceil(c.maxPending/2))
+const manager=createManager({
+  auth:createManagerAuth(),
+  read:(query,now)=>reader.request({manager:query,now}),
+  busy:()=>!diskOK || pauseReports() || reader.busy(),
+  record:(name,amount=1)=>{ counts.manager[name]+=amount }
+})
 function send(res,status,value) {
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'})
   res.end(JSON.stringify(value))
@@ -109,13 +131,23 @@ function send(res,status,value) {
 async function handle(req,res) {
   if (!req.url.startsWith('/') || req.url.startsWith('//')) throw problem(400,'invalid_path')
   const {pathname,searchParams}=new URL(req.url,'http://localhost')
+  if (pathname.startsWith(managerPrefix)) {
+    res.setHeader('Cache-Control','private, no-store')
+    if (stopping || Date.now()<unhealthyUntil || (req.method==='POST' && pauseReports()))
+      throw problem(503,'unavailable',30)
+    const out=await manager(req,pathname.slice(managerPrefix.length),searchParams)
+    for (const [key,value] of Object.entries(out.headers)) res.setHeader(key,value)
+    if (out.status===304) { res.writeHead(304); return res.end() }
+    return send(res,out.status,out.data)
+  }
   if (stopping || Date.now()<unhealthyUntil) throw problem(503,'unavailable',10)
   if (req.method==='GET' && (pathname==='/healthz'||pathname===c.prefix+'/healthz'))
-    return send(res,200,{ok:true,enabled:c.enabled && diskOK})
+    return send(res,200,{ok:true,enabled:c.enabled && diskOK && !pressure().writes})
   const key=req.method+' '+pathname
   const auth=req.headers.authorization
   if (key==='GET '+c.prefix+'/v1/quality/report') {
     checkRead(c,auth)
+    if (pauseReports()) throw problem(503,'busy',30)
     res.setHeader('Cache-Control','private, no-store')
     global.take('reports',5,10)
     const report=await reader.request(filters(searchParams,Date.now()))
@@ -131,6 +163,7 @@ async function handle(req,res) {
   if (!ticket && key!=='POST '+c.prefix+'/v2/batches') throw problem(404,'not_found')
   if (!diskOK) throw problem(503,'storage_reserve',900)
   if (!c.enabled) throw problem(503,'paused',900)
+  if (pressure().writes) throw problem(503,'busy',60)
   if (inflight>=c.maxPending) throw problem(503,'busy',5)
   global.take(ticket?'ticket':'batch',c.rate,c.burst)
   if (c.trustProxy) {
@@ -165,7 +198,10 @@ async function handle(req,res) {
       }
       ready.push(e)
     }
+    const commitStart=performance.now()
     const saved=ready.length ? await writer.request(ready) : []
+    // Count only worker queue and commit time, not a phone's slow uplink.
+    if (ready.length && performance.now()-commitStart>=500) slowWriteUntil=Date.now()+30000
     const byId=new Map()
     for (const row of [...saved,...rejected]) {
       byId.set(row.event_id,row)
@@ -191,6 +227,10 @@ const server=createServer({requestTimeout:15000,headersTimeout:10000,connections
     if (!error.status || error.status>=500) counts.failed++
     if (error.retryAfter) res.setHeader('Retry-After',String(error.retryAfter))
     if (!error.status) console.error('quality_request_failed')
+    if (req.url.startsWith(managerPrefix)) {
+      if (!error.status) res.setHeader('Retry-After','30')
+      return send(res,error.status||503,{code:error.status?error.code:'unavailable',request_id:randomUUID()})
+    }
     send(res,error.status||500,{code:error.status?error.code:'internal_error'})
   })
 })

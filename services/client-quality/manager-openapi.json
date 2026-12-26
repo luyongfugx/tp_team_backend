@@ -1,0 +1,3531 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TP Manager · Timeprint 指标只读查询",
+    "version": "1.0.0",
+    "description": "同域 HTTPS 路由。所有示例均为合成，列表节选。仅支持 Timeprint 全局管理员访问。统计窗口左闭右开，按 Asia/Shanghai 划界，响应时间采用 UTC。禁止未知参数、重复参数、任意时间区间及强制刷新。"
+  },
+  "paths": {
+    "/client-quality/v1/manager/session": {
+      "post": {
+        "operationId": "createQualityGrant",
+        "summary": "以现有 TP 管理员登录态按需换取短期只读凭证",
+        "description": "无请求体。只读权限最长 900 秒，受原登录态限制。不接受采集凭证。",
+        "security": [
+          {
+            "teamSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "仅保存在当前账号内存。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Grant"
+                },
+                "examples": {
+                  "session": {
+                    "value": {
+                      "access_token": "qm1_fffffffffffffffffffffffffffffffffffffffffff",
+                      "token_type": "Bearer",
+                      "expires_at": "2026-12-26T04:17:00Z",
+                      "permissions": [
+                        "overview",
+                        "failures"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "未知、重复或不允许的参数",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录或授权过期",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无此权限",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "达到访问预算",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "读资源正忙或无可用快照",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "examples": {
+                  "busy": {
+                    "value": {
+                      "code": "busy",
+                      "request_id": "mock-request-01"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client-quality/v1/manager/overview": {
+      "get": {
+        "operationId": "getOverview",
+        "summary": "双端概览及上周同时段",
+        "description": "默认今日。每份快照 4 次以内的汇总。昨日只按需获取。",
+        "security": [
+          {
+            "managerGrant": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "enum": [
+                "today",
+                "yesterday"
+              ],
+              "default": "today"
+            },
+            "description": "北京时间自然日。"
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "仅复用当前账号、权限和参数已有的实体标签。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "读取共享快照，freshness=stale 时展示上次成功时间。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-cache"
+                  ]
+                },
+                "description": "仅允许私有缓存重新验证。"
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "对应授权范围内同一份表述。"
+              },
+              "X-Check-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1800
+                },
+                "description": "从响应开始计算的秒数。客户端不得提前轮询。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                },
+                "examples": {
+                  "overview": {
+                    "value": {
+                      "day": "today",
+                      "timezone": "Asia/Shanghai",
+                      "scope": "ready",
+                      "generated_at": "2026-12-26T04:02:00Z",
+                      "freshness": "fresh",
+                      "current": {
+                        "window": {
+                          "from": "2026-12-25T16:00:00Z",
+                          "to": "2026-12-26T04:00:00Z"
+                        },
+                        "android": {
+                          "android_cold_ttid": {
+                            "samples": 8460,
+                            "avg_ms": 715,
+                            "p50_ms": 640,
+                            "p90_ms": 1190
+                          },
+                          "camera_frame": {
+                            "samples": 18650,
+                            "avg_ms": 1150,
+                            "p50_ms": 990,
+                            "p90_ms": 1820
+                          },
+                          "camera": {
+                            "opens": 25000,
+                            "first_timeout": 30,
+                            "stalls": 20,
+                            "affected": 50,
+                            "affected_installs": 42,
+                            "open_failures": 3,
+                            "unpaired_stalls": 1,
+                            "black_rate": 0.002
+                          },
+                          "photo_fail": {
+                            "failures": 26,
+                            "affected_installs": 21
+                          },
+                          "team_fail": {
+                            "failures": 50,
+                            "affected_installs": 31
+                          }
+                        },
+                        "ios": {
+                          "ios_first_draw": {
+                            "samples": 720,
+                            "avg_ms_range": [
+                              470,
+                              550
+                            ],
+                            "p50_ms_range": [
+                              400,
+                              500
+                            ],
+                            "p90_ms_range": [
+                              700,
+                              800
+                            ]
+                          },
+                          "camera_frame": {
+                            "samples": 13300,
+                            "avg_ms": 950,
+                            "p50_ms": 830,
+                            "p90_ms": 1440
+                          },
+                          "camera": {
+                            "opens": 18000,
+                            "first_timeout": 10,
+                            "stalls": 8,
+                            "affected": 18,
+                            "affected_installs": 17,
+                            "open_failures": 1,
+                            "unpaired_stalls": 0,
+                            "black_rate": 0.001
+                          },
+                          "photo_fail": {
+                            "failures": 11,
+                            "affected_installs": 10
+                          },
+                          "team_fail": {
+                            "failures": 19,
+                            "affected_installs": 16
+                          }
+                        }
+                      },
+                      "previous_week": {
+                        "window": {
+                          "from": "2026-12-18T16:00:00Z",
+                          "to": "2026-12-19T04:00:00Z"
+                        },
+                        "android": {
+                          "android_cold_ttid": {
+                            "samples": 7520,
+                            "avg_ms": 690,
+                            "p50_ms": 610,
+                            "p90_ms": 1110
+                          },
+                          "camera_frame": {
+                            "samples": 16900,
+                            "avg_ms": 1090,
+                            "p50_ms": 925,
+                            "p90_ms": 1740
+                          },
+                          "camera": {
+                            "opens": 23000,
+                            "first_timeout": 16,
+                            "stalls": 7,
+                            "affected": 23,
+                            "affected_installs": 19,
+                            "open_failures": 2,
+                            "unpaired_stalls": 0,
+                            "black_rate": 0.001
+                          },
+                          "photo_fail": {
+                            "failures": 22,
+                            "affected_installs": 18
+                          },
+                          "team_fail": {
+                            "failures": 46,
+                            "affected_installs": 36
+                          }
+                        },
+                        "ios": {
+                          "ios_first_draw": {
+                            "samples": 810,
+                            "avg_ms_range": [
+                              460,
+                              540
+                            ],
+                            "p50_ms_range": [
+                              400,
+                              500
+                            ],
+                            "p90_ms_range": [
+                              700,
+                              800
+                            ]
+                          },
+                          "camera_frame": {
+                            "samples": 12700,
+                            "avg_ms": 943,
+                            "p50_ms": 820,
+                            "p90_ms": 1420
+                          },
+                          "camera": {
+                            "opens": 17000,
+                            "first_timeout": 9,
+                            "stalls": 8,
+                            "affected": 17,
+                            "affected_installs": 15,
+                            "open_failures": 1,
+                            "unpaired_stalls": 0,
+                            "black_rate": 0.001
+                          },
+                          "photo_fail": {
+                            "failures": 14,
+                            "affected_installs": 11
+                          },
+                          "team_fail": {
+                            "failures": 16,
+                            "affected_installs": 12
+                          }
+                        }
+                      },
+                      "comparison": "matched",
+                      "business": {
+                        "status": "not_connected"
+                      }
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "day": "today",
+                      "timezone": "Asia/Shanghai",
+                      "scope": "ready",
+                      "generated_at": "2026-12-25T16:01:00Z",
+                      "freshness": "fresh",
+                      "current": {
+                        "window": {
+                          "from": "2026-12-25T16:00:00Z",
+                          "to": "2026-12-25T16:00:00Z"
+                        },
+                        "android": {
+                          "android_cold_ttid": {
+                            "samples": 0,
+                            "avg_ms": null,
+                            "p50_ms": null,
+                            "p90_ms": null
+                          },
+                          "camera_frame": {
+                            "samples": 0,
+                            "avg_ms": null,
+                            "p50_ms": null,
+                            "p90_ms": null
+                          },
+                          "camera": {
+                            "opens": 0,
+                            "first_timeout": 0,
+                            "stalls": 0,
+                            "affected": 0,
+                            "affected_installs": 0,
+                            "open_failures": 0,
+                            "unpaired_stalls": 0,
+                            "black_rate": null
+                          },
+                          "photo_fail": {
+                            "failures": 0,
+                            "affected_installs": 0
+                          },
+                          "team_fail": {
+                            "failures": 0,
+                            "affected_installs": 0
+                          }
+                        },
+                        "ios": {
+                          "ios_first_draw": {
+                            "samples": 0,
+                            "avg_ms_range": null,
+                            "p50_ms_range": null,
+                            "p90_ms_range": null
+                          },
+                          "camera_frame": {
+                            "samples": 0,
+                            "avg_ms": null,
+                            "p50_ms": null,
+                            "p90_ms": null
+                          },
+                          "camera": {
+                            "opens": 0,
+                            "first_timeout": 0,
+                            "stalls": 0,
+                            "affected": 0,
+                            "affected_installs": 0,
+                            "open_failures": 0,
+                            "unpaired_stalls": 0,
+                            "black_rate": null
+                          },
+                          "photo_fail": {
+                            "failures": 0,
+                            "affected_installs": 0
+                          },
+                          "team_fail": {
+                            "failures": 0,
+                            "affected_installs": 0
+                          }
+                        }
+                      },
+                      "previous_week": null,
+                      "comparison": "empty_window",
+                      "business": {
+                        "status": "not_connected"
+                      }
+                    }
+                  },
+                  "stale": {
+                    "value": {
+                      "day": "today",
+                      "timezone": "Asia/Shanghai",
+                      "scope": "ready",
+                      "generated_at": "2026-12-26T04:02:00Z",
+                      "freshness": "stale",
+                      "current": {
+                        "window": {
+                          "from": "2026-12-25T16:00:00Z",
+                          "to": "2026-12-26T04:00:00Z"
+                        },
+                        "android": {
+                          "android_cold_ttid": {
+                            "samples": 8460,
+                            "avg_ms": 715,
+                            "p50_ms": 640,
+                            "p90_ms": 1190
+                          },
+                          "camera_frame": {
+                            "samples": 18650,
+                            "avg_ms": 1150,
+                            "p50_ms": 990,
+                            "p90_ms": 1820
+                          },
+                          "camera": {
+                            "opens": 25000,
+                            "first_timeout": 30,
+                            "stalls": 20,
+                            "affected": 50,
+                            "affected_installs": 42,
+                            "open_failures": 3,
+                            "unpaired_stalls": 1,
+                            "black_rate": 0.002
+                          },
+                          "photo_fail": {
+                            "failures": 26,
+                            "affected_installs": 21
+                          },
+                          "team_fail": {
+                            "failures": 50,
+                            "affected_installs": 31
+                          }
+                        },
+                        "ios": {
+                          "ios_first_draw": {
+                            "samples": 720,
+                            "avg_ms_range": [
+                              470,
+                              550
+                            ],
+                            "p50_ms_range": [
+                              400,
+                              500
+                            ],
+                            "p90_ms_range": [
+                              700,
+                              800
+                            ]
+                          },
+                          "camera_frame": {
+                            "samples": 13300,
+                            "avg_ms": 950,
+                            "p50_ms": 830,
+                            "p90_ms": 1440
+                          },
+                          "camera": {
+                            "opens": 18000,
+                            "first_timeout": 10,
+                            "stalls": 8,
+                            "affected": 18,
+                            "affected_installs": 17,
+                            "open_failures": 1,
+                            "unpaired_stalls": 0,
+                            "black_rate": 0.001
+                          },
+                          "photo_fail": {
+                            "failures": 11,
+                            "affected_installs": 10
+                          },
+                          "team_fail": {
+                            "failures": 19,
+                            "affected_installs": 16
+                          }
+                        }
+                      },
+                      "previous_week": {
+                        "window": {
+                          "from": "2026-12-18T16:00:00Z",
+                          "to": "2026-12-19T04:00:00Z"
+                        },
+                        "android": {
+                          "android_cold_ttid": {
+                            "samples": 7520,
+                            "avg_ms": 690,
+                            "p50_ms": 610,
+                            "p90_ms": 1110
+                          },
+                          "camera_frame": {
+                            "samples": 16900,
+                            "avg_ms": 1090,
+                            "p50_ms": 925,
+                            "p90_ms": 1740
+                          },
+                          "camera": {
+                            "opens": 23000,
+                            "first_timeout": 16,
+                            "stalls": 7,
+                            "affected": 23,
+                            "affected_installs": 19,
+                            "open_failures": 2,
+                            "unpaired_stalls": 0,
+                            "black_rate": 0.001
+                          },
+                          "photo_fail": {
+                            "failures": 22,
+                            "affected_installs": 18
+                          },
+                          "team_fail": {
+                            "failures": 46,
+                            "affected_installs": 36
+                          }
+                        },
+                        "ios": {
+                          "ios_first_draw": {
+                            "samples": 810,
+                            "avg_ms_range": [
+                              460,
+                              540
+                            ],
+                            "p50_ms_range": [
+                              400,
+                              500
+                            ],
+                            "p90_ms_range": [
+                              700,
+                              800
+                            ]
+                          },
+                          "camera_frame": {
+                            "samples": 12700,
+                            "avg_ms": 943,
+                            "p50_ms": 820,
+                            "p90_ms": 1420
+                          },
+                          "camera": {
+                            "opens": 17000,
+                            "first_timeout": 9,
+                            "stalls": 8,
+                            "affected": 17,
+                            "affected_installs": 15,
+                            "open_failures": 1,
+                            "unpaired_stalls": 0,
+                            "black_rate": 0.001
+                          },
+                          "photo_fail": {
+                            "failures": 14,
+                            "affected_installs": 11
+                          },
+                          "team_fail": {
+                            "failures": 16,
+                            "affected_installs": 12
+                          }
+                        }
+                      },
+                      "comparison": "matched",
+                      "business": {
+                        "status": "not_connected"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "仅限新鲜快照命中且客户端已有响应体。没有响应体。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-cache"
+                  ]
+                },
+                "description": "仅允许私有缓存重新验证。"
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "对应授权范围内同一份表述。"
+              },
+              "X-Check-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1800
+                },
+                "description": "从响应开始计算的秒数。客户端不得提前轮询。"
+              }
+            }
+          },
+          "400": {
+            "description": "未知、重复或不允许的参数",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录或授权过期",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无此权限",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "达到访问预算",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "读资源正忙或无可用快照",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "examples": {
+                  "busy": {
+                    "value": {
+                      "code": "busy",
+                      "request_id": "mock-request-01"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client-quality/v1/manager/versions": {
+      "get": {
+        "operationId": "getVersions",
+        "summary": "指定平台当前灰度版本和上一稳定版本",
+        "description": "同一时段内比较，服务端配置 version+build。未配置的版本返回 null。",
+        "security": [
+          {
+            "managerGrant": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "enum": [
+                "today",
+                "yesterday"
+              ],
+              "default": "today"
+            },
+            "description": "北京时间自然日。"
+          },
+          {
+            "in": "query",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "android",
+                "ios"
+              ]
+            },
+            "description": "平台"
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "仅复用当前账号、权限和参数已有的实体标签。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "读取共享快照，freshness=stale 时展示上次成功时间。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-cache"
+                  ]
+                },
+                "description": "仅允许私有缓存重新验证。"
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "对应授权范围内同一份表述。"
+              },
+              "X-Check-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1800
+                },
+                "description": "从响应开始计算的秒数。客户端不得提前轮询。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Versions"
+                },
+                "examples": {
+                  "versions": {
+                    "value": {
+                      "day": "today",
+                      "timezone": "Asia/Shanghai",
+                      "scope": "ready",
+                      "generated_at": "2026-12-26T04:02:00Z",
+                      "freshness": "fresh",
+                      "platform": "android",
+                      "window": {
+                        "from": "2026-12-25T16:00:00Z",
+                        "to": "2026-12-26T04:00:00Z"
+                      },
+                      "current": {
+                        "version": "4.4.0",
+                        "build": "4401",
+                        "metrics": {
+                          "android_cold_ttid": {
+                            "samples": 5300,
+                            "avg_ms": 737,
+                            "p50_ms": 652,
+                            "p90_ms": 1230
+                          },
+                          "camera_frame": {
+                            "samples": 10000,
+                            "avg_ms": 1220,
+                            "p50_ms": 1040,
+                            "p90_ms": 1900
+                          },
+                          "camera": {
+                            "opens": 15000,
+                            "first_timeout": 23,
+                            "stalls": 16,
+                            "affected": 39,
+                            "affected_installs": 34,
+                            "open_failures": 2,
+                            "unpaired_stalls": 1,
+                            "black_rate": 0.0026
+                          },
+                          "photo_fail": {
+                            "failures": 17,
+                            "affected_installs": 13
+                          },
+                          "team_fail": {
+                            "failures": 28,
+                            "affected_installs": 18
+                          }
+                        }
+                      },
+                      "previous": {
+                        "version": "4.3.9",
+                        "build": "4390",
+                        "metrics": {
+                          "android_cold_ttid": {
+                            "samples": 3160,
+                            "avg_ms": 678,
+                            "p50_ms": 622,
+                            "p90_ms": 1120
+                          },
+                          "camera_frame": {
+                            "samples": 8650,
+                            "avg_ms": 1069,
+                            "p50_ms": 941,
+                            "p90_ms": 1730
+                          },
+                          "camera": {
+                            "opens": 10000,
+                            "first_timeout": 7,
+                            "stalls": 4,
+                            "affected": 11,
+                            "affected_installs": 8,
+                            "open_failures": 1,
+                            "unpaired_stalls": 0,
+                            "black_rate": 0.0011
+                          },
+                          "photo_fail": {
+                            "failures": 9,
+                            "affected_installs": 8
+                          },
+                          "team_fail": {
+                            "failures": 22,
+                            "affected_installs": 13
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "仅限新鲜快照命中且客户端已有响应体。没有响应体。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-cache"
+                  ]
+                },
+                "description": "仅允许私有缓存重新验证。"
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "对应授权范围内同一份表述。"
+              },
+              "X-Check-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1800
+                },
+                "description": "从响应开始计算的秒数。客户端不得提前轮询。"
+              }
+            }
+          },
+          "400": {
+            "description": "未知、重复或不允许的参数",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录或授权过期",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无此权限",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "达到访问预算",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "读资源正忙或无可用快照",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "examples": {
+                  "busy": {
+                    "value": {
+                      "code": "busy",
+                      "request_id": "mock-request-01"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client-quality/v1/manager/breakdown": {
+      "get": {
+        "operationId": "getBreakdown",
+        "summary": "黑屏相关机型或失败原因",
+        "description": "全版本。models 按机型、系统、版本、构建和路径分组，取前 20 组。reasons 每个 (type_id,state) 最多 5 组。",
+        "security": [
+          {
+            "managerGrant": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "enum": [
+                "today",
+                "yesterday"
+              ],
+              "default": "today"
+            },
+            "description": "北京时间自然日。"
+          },
+          {
+            "in": "query",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "android",
+                "ios"
+              ]
+            },
+            "description": "平台"
+          },
+          {
+            "in": "query",
+            "name": "view",
+            "required": true,
+            "schema": {
+              "enum": [
+                "models",
+                "reasons"
+              ]
+            },
+            "description": "选择一种报表"
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "仅复用当前账号、权限和参数已有的实体标签。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "读取共享快照，freshness=stale 时展示上次成功时间。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-cache"
+                  ]
+                },
+                "description": "仅允许私有缓存重新验证。"
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "对应授权范围内同一份表述。"
+              },
+              "X-Check-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1800
+                },
+                "description": "从响应开始计算的秒数。客户端不得提前轮询。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Breakdown"
+                },
+                "examples": {
+                  "models": {
+                    "value": {
+                      "day": "today",
+                      "timezone": "Asia/Shanghai",
+                      "scope": "ready",
+                      "generated_at": "2026-12-26T04:02:00Z",
+                      "freshness": "fresh",
+                      "platform": "android",
+                      "window": {
+                        "from": "2026-12-25T16:00:00Z",
+                        "to": "2026-12-26T04:00:00Z"
+                      },
+                      "view": "models",
+                      "more_groups": true,
+                      "rows": [
+                        {
+                          "platform": "android",
+                          "manufacturer": "Example",
+                          "model": "Demo A",
+                          "os_version": "15",
+                          "version": "4.4.0",
+                          "build": "4401",
+                          "path": "android_gl",
+                          "opens": 500,
+                          "first_timeout": 4,
+                          "stalls": 1,
+                          "affected": 5,
+                          "affected_installs": 4,
+                          "open_failures": 0,
+                          "unpaired_stalls": 0,
+                          "black_rate": 0.01,
+                          "last_seen_ms": 1798255380000
+                        }
+                      ]
+                    }
+                  },
+                  "reasons": {
+                    "value": {
+                      "day": "today",
+                      "timezone": "Asia/Shanghai",
+                      "scope": "ready",
+                      "generated_at": "2026-12-26T04:02:00Z",
+                      "freshness": "fresh",
+                      "platform": "android",
+                      "window": {
+                        "from": "2026-12-25T16:00:00Z",
+                        "to": "2026-12-26T04:00:00Z"
+                      },
+                      "view": "reasons",
+                      "more_groups": true,
+                      "rows": [
+                        {
+                          "type_id": 1503,
+                          "state": "failure",
+                          "error_code": "network",
+                          "stage": "cos",
+                          "raw_code": null,
+                          "failures": 20,
+                          "affected_installs": 17,
+                          "last_seen_ms": 1798255380000,
+                          "share": 0.4
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "仅限新鲜快照命中且客户端已有响应体。没有响应体。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-cache"
+                  ]
+                },
+                "description": "仅允许私有缓存重新验证。"
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "对应授权范围内同一份表述。"
+              },
+              "X-Check-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1800
+                },
+                "description": "从响应开始计算的秒数。客户端不得提前轮询。"
+              }
+            }
+          },
+          "400": {
+            "description": "未知、重复或不允许的参数",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录或授权过期",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无此权限",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "达到访问预算",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "读资源正忙或无可用快照",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "examples": {
+                  "busy": {
+                    "value": {
+                      "code": "busy",
+                      "request_id": "mock-request-01"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client-quality/v1/manager/failures": {
+      "get": {
+        "operationId": "getFailures",
+        "summary": "脱敏失败记录",
+        "description": "仅具有 failures 权限的管理员可读。今日或昨日的全部版本。游标绑定首屏时的数据范围，5 分钟过期。仅支持点按翻页。",
+        "security": [
+          {
+            "managerGrant": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "enum": [
+                "today",
+                "yesterday"
+              ],
+              "default": "today"
+            },
+            "description": "北京时间自然日。"
+          },
+          {
+            "in": "query",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "android",
+                "ios"
+              ]
+            },
+            "description": "平台"
+          },
+          {
+            "in": "query",
+            "name": "type_id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1103,
+                1105,
+                1202,
+                1503
+              ]
+            },
+            "description": "1103 相机打开失败或首帧超时，1105 预览卡死，1202 拍照失败，1503 Teams 上传最终失败。"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{32}$"
+            },
+            "description": "下一页游标，首页省略。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "按发生时间倒序，最多 20 条。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailurePage"
+                },
+                "examples": {
+                  "failures": {
+                    "value": {
+                      "day": "today",
+                      "window": {
+                        "from": "2026-12-25T16:00:00Z",
+                        "to": "2026-12-26T04:00:00Z"
+                      },
+                      "as_of": "2026-12-26T04:02:02Z",
+                      "platform": "android",
+                      "type_id": 1503,
+                      "scope": "ready",
+                      "next_cursor": null,
+                      "rows": [
+                        {
+                          "platform": "android",
+                          "manufacturer": "Example",
+                          "model": "Demo A",
+                          "os_version": "15",
+                          "version": "4.4.0",
+                          "build": "4401",
+                          "type_id": 1503,
+                          "occurred_at": "2026-12-26T03:23:00Z",
+                          "error_code": "network",
+                          "stage": "cos",
+                          "raw_code": null,
+                          "duration_ms": null,
+                          "entry": null,
+                          "path": null,
+                          "scope": null,
+                          "diag": {
+                            "steps": [
+                              "queued",
+                              "read_file",
+                              "cos",
+                              "failed"
+                            ],
+                            "network": "offline",
+                            "retries": 3,
+                            "file_present": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "未知、重复或不允许的参数",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录或授权过期",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无此权限",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "游标过期。返回第一页重新获取。",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "达到访问预算",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "读资源正忙或无可用快照",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "private, no-store"
+                  ]
+                },
+                "description": "凭证、明细及错误不入持久缓存。"
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "单位为秒，最早可再次请求的时间间隔。"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "examples": {
+                  "busy": {
+                    "value": {
+                      "code": "busy",
+                      "request_id": "mock-request-01"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "teamSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "TP Manager 已有 Teams 登录凭证，仅用于换取授权。"
+      },
+      "managerGrant": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "有范围和时效的统计只读凭证。"
+      }
+    },
+    "schemas": {
+      "Grant": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_at",
+          "permissions"
+        ],
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "pattern": "^qm1_[A-Za-z0-9_-]{43}$"
+          },
+          "token_type": {
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "overview",
+                "failures"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        }
+      },
+      "Window": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Speed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "samples",
+          "avg_ms",
+          "p50_ms",
+          "p90_ms"
+        ],
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "avg_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "p50_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "p90_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "RangeSpeed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "samples",
+          "avg_ms_range",
+          "p50_ms_range",
+          "p90_ms_range"
+        ],
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "avg_ms_range": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "p50_ms_range": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "p90_ms_range": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Camera": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "opens",
+          "first_timeout",
+          "stalls",
+          "affected",
+          "affected_installs",
+          "open_failures",
+          "unpaired_stalls",
+          "black_rate"
+        ],
+        "properties": {
+          "opens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "first_timeout": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stalls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "affected": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "affected_installs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "open_failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unpaired_stalls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "black_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "Failed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "failures",
+          "affected_installs"
+        ],
+        "properties": {
+          "failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "affected_installs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Android": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "android_cold_ttid",
+          "camera_frame",
+          "camera",
+          "photo_fail",
+          "team_fail"
+        ],
+        "properties": {
+          "android_cold_ttid": {
+            "$ref": "#/components/schemas/Speed"
+          },
+          "camera_frame": {
+            "$ref": "#/components/schemas/Speed"
+          },
+          "camera": {
+            "$ref": "#/components/schemas/Camera"
+          },
+          "photo_fail": {
+            "$ref": "#/components/schemas/Failed"
+          },
+          "team_fail": {
+            "$ref": "#/components/schemas/Failed"
+          }
+        }
+      },
+      "IOS": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ios_first_draw",
+          "camera_frame",
+          "camera",
+          "photo_fail",
+          "team_fail"
+        ],
+        "properties": {
+          "ios_first_draw": {
+            "$ref": "#/components/schemas/RangeSpeed"
+          },
+          "camera_frame": {
+            "$ref": "#/components/schemas/Speed"
+          },
+          "camera": {
+            "$ref": "#/components/schemas/Camera"
+          },
+          "photo_fail": {
+            "$ref": "#/components/schemas/Failed"
+          },
+          "team_fail": {
+            "$ref": "#/components/schemas/Failed"
+          }
+        }
+      },
+      "Slice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "window",
+          "android",
+          "ios"
+        ],
+        "properties": {
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "android": {
+            "$ref": "#/components/schemas/Android"
+          },
+          "ios": {
+            "$ref": "#/components/schemas/IOS"
+          }
+        }
+      },
+      "Overview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "timezone",
+          "scope",
+          "generated_at",
+          "freshness",
+          "current",
+          "previous_week",
+          "comparison",
+          "business"
+        ],
+        "properties": {
+          "day": {
+            "enum": [
+              "today",
+              "yesterday"
+            ]
+          },
+          "timezone": {
+            "enum": [
+              "Asia/Shanghai"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "ready"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale"
+            ]
+          },
+          "current": {
+            "$ref": "#/components/schemas/Slice"
+          },
+          "previous_week": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Slice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparison": {
+            "enum": [
+              "matched",
+              "missing",
+              "truncated",
+              "empty_window"
+            ]
+          },
+          "business": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "not_connected"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Versions": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "day",
+              "timezone",
+              "scope",
+              "generated_at",
+              "freshness",
+              "window",
+              "platform",
+              "current",
+              "previous"
+            ],
+            "properties": {
+              "day": {
+                "enum": [
+                  "today",
+                  "yesterday"
+                ]
+              },
+              "timezone": {
+                "enum": [
+                  "Asia/Shanghai"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "ready"
+                ]
+              },
+              "generated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "freshness": {
+                "enum": [
+                  "fresh",
+                  "stale"
+                ]
+              },
+              "window": {
+                "$ref": "#/components/schemas/Window"
+              },
+              "platform": {
+                "enum": [
+                  "android"
+                ]
+              },
+              "current": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "version",
+                      "build",
+                      "metrics"
+                    ],
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                      },
+                      "build": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                      },
+                      "metrics": {
+                        "$ref": "#/components/schemas/Android"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "previous": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "version",
+                      "build",
+                      "metrics"
+                    ],
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                      },
+                      "build": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                      },
+                      "metrics": {
+                        "$ref": "#/components/schemas/Android"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "day",
+              "timezone",
+              "scope",
+              "generated_at",
+              "freshness",
+              "window",
+              "platform",
+              "current",
+              "previous"
+            ],
+            "properties": {
+              "day": {
+                "enum": [
+                  "today",
+                  "yesterday"
+                ]
+              },
+              "timezone": {
+                "enum": [
+                  "Asia/Shanghai"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "ready"
+                ]
+              },
+              "generated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "freshness": {
+                "enum": [
+                  "fresh",
+                  "stale"
+                ]
+              },
+              "window": {
+                "$ref": "#/components/schemas/Window"
+              },
+              "platform": {
+                "enum": [
+                  "ios"
+                ]
+              },
+              "current": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "version",
+                      "build",
+                      "metrics"
+                    ],
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                      },
+                      "build": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                      },
+                      "metrics": {
+                        "$ref": "#/components/schemas/IOS"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "previous": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "version",
+                      "build",
+                      "metrics"
+                    ],
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                      },
+                      "build": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                      },
+                      "metrics": {
+                        "$ref": "#/components/schemas/IOS"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "Model": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "platform",
+          "manufacturer",
+          "model",
+          "version",
+          "build",
+          "os_version",
+          "path",
+          "opens",
+          "first_timeout",
+          "stalls",
+          "affected",
+          "affected_installs",
+          "open_failures",
+          "unpaired_stalls",
+          "black_rate",
+          "last_seen_ms"
+        ],
+        "properties": {
+          "platform": {
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          },
+          "build": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          },
+          "os_version": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "opens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "first_timeout": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stalls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "affected": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "affected_installs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "open_failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unpaired_stalls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "black_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "last_seen_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Reason": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type_id",
+          "state",
+          "error_code",
+          "stage",
+          "raw_code",
+          "failures",
+          "affected_installs",
+          "last_seen_ms",
+          "share"
+        ],
+        "properties": {
+          "type_id": {
+            "enum": [
+              1103,
+              1105,
+              1202,
+              1503
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "affected_installs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_seen_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "share": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "Breakdown": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "day",
+              "timezone",
+              "scope",
+              "generated_at",
+              "freshness",
+              "platform",
+              "window",
+              "view",
+              "more_groups",
+              "rows"
+            ],
+            "properties": {
+              "day": {
+                "enum": [
+                  "today",
+                  "yesterday"
+                ]
+              },
+              "timezone": {
+                "enum": [
+                  "Asia/Shanghai"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "ready"
+                ]
+              },
+              "generated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "freshness": {
+                "enum": [
+                  "fresh",
+                  "stale"
+                ]
+              },
+              "platform": {
+                "enum": [
+                  "android",
+                  "ios"
+                ]
+              },
+              "window": {
+                "$ref": "#/components/schemas/Window"
+              },
+              "view": {
+                "enum": [
+                  "models"
+                ]
+              },
+              "more_groups": {
+                "type": "boolean"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Model"
+                },
+                "maxItems": 20
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "day",
+              "timezone",
+              "scope",
+              "generated_at",
+              "freshness",
+              "platform",
+              "window",
+              "view",
+              "more_groups",
+              "rows"
+            ],
+            "properties": {
+              "day": {
+                "enum": [
+                  "today",
+                  "yesterday"
+                ]
+              },
+              "timezone": {
+                "enum": [
+                  "Asia/Shanghai"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "ready"
+                ]
+              },
+              "generated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "freshness": {
+                "enum": [
+                  "fresh",
+                  "stale"
+                ]
+              },
+              "platform": {
+                "enum": [
+                  "android",
+                  "ios"
+                ]
+              },
+              "window": {
+                "$ref": "#/components/schemas/Window"
+              },
+              "view": {
+                "enum": [
+                  "reasons"
+                ]
+              },
+              "more_groups": {
+                "type": "boolean"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Reason"
+                },
+                "maxItems": 30
+              }
+            }
+          }
+        ]
+      },
+      "Diag1103": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "network": {
+            "enum": [
+              "offline",
+              "wifi",
+              "cellular",
+              "wired",
+              "other",
+              "unknown"
+            ]
+          },
+          "app_state": {
+            "enum": [
+              "foreground",
+              "background",
+              "inactive",
+              "unknown"
+            ]
+          },
+          "storage": {
+            "enum": [
+              "lt100mb",
+              "100mb_1gb",
+              "1gb_5gb",
+              "ge5gb",
+              "unknown"
+            ]
+          },
+          "low_power": {
+            "type": "boolean"
+          },
+          "thermal": {
+            "enum": [
+              "nominal",
+              "fair",
+              "serious",
+              "critical",
+              "unknown"
+            ]
+          },
+          "error_domain": {
+            "enum": [
+              "camera",
+              "gl",
+              "media",
+              "photos",
+              "file",
+              "os",
+              "network",
+              "http",
+              "cos",
+              "api",
+              "app",
+              "unknown"
+            ]
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "lens": {
+            "enum": [
+              "front",
+              "back",
+              "external",
+              "unknown"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "photo",
+              "video",
+              "unknown"
+            ]
+          },
+          "camera_granted": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "enum": [
+                "open",
+                "permission",
+                "init",
+                "bind",
+                "surface",
+                "session",
+                "input",
+                "present",
+                "first_frame",
+                "interrupted",
+                "resume",
+                "switch",
+                "recover",
+                "timeout",
+                "stall",
+                "failed"
+              ]
+            }
+          },
+          "input_seen": {
+            "type": "boolean"
+          },
+          "present_seen": {
+            "type": "boolean"
+          },
+          "last_input_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "last_present_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "recoveries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "minProperties": 1
+      },
+      "Diag1105": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "network": {
+            "enum": [
+              "offline",
+              "wifi",
+              "cellular",
+              "wired",
+              "other",
+              "unknown"
+            ]
+          },
+          "app_state": {
+            "enum": [
+              "foreground",
+              "background",
+              "inactive",
+              "unknown"
+            ]
+          },
+          "storage": {
+            "enum": [
+              "lt100mb",
+              "100mb_1gb",
+              "1gb_5gb",
+              "ge5gb",
+              "unknown"
+            ]
+          },
+          "low_power": {
+            "type": "boolean"
+          },
+          "thermal": {
+            "enum": [
+              "nominal",
+              "fair",
+              "serious",
+              "critical",
+              "unknown"
+            ]
+          },
+          "error_domain": {
+            "enum": [
+              "camera",
+              "gl",
+              "media",
+              "photos",
+              "file",
+              "os",
+              "network",
+              "http",
+              "cos",
+              "api",
+              "app",
+              "unknown"
+            ]
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "lens": {
+            "enum": [
+              "front",
+              "back",
+              "external",
+              "unknown"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "photo",
+              "video",
+              "unknown"
+            ]
+          },
+          "camera_granted": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "enum": [
+                "open",
+                "permission",
+                "init",
+                "bind",
+                "surface",
+                "session",
+                "input",
+                "present",
+                "first_frame",
+                "interrupted",
+                "resume",
+                "switch",
+                "recover",
+                "timeout",
+                "stall",
+                "failed"
+              ]
+            }
+          },
+          "input_seen": {
+            "type": "boolean"
+          },
+          "present_seen": {
+            "type": "boolean"
+          },
+          "last_input_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "last_present_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "recoveries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "minProperties": 1
+      },
+      "Diag1202": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "network": {
+            "enum": [
+              "offline",
+              "wifi",
+              "cellular",
+              "wired",
+              "other",
+              "unknown"
+            ]
+          },
+          "app_state": {
+            "enum": [
+              "foreground",
+              "background",
+              "inactive",
+              "unknown"
+            ]
+          },
+          "storage": {
+            "enum": [
+              "lt100mb",
+              "100mb_1gb",
+              "1gb_5gb",
+              "ge5gb",
+              "unknown"
+            ]
+          },
+          "low_power": {
+            "type": "boolean"
+          },
+          "thermal": {
+            "enum": [
+              "nominal",
+              "fair",
+              "serious",
+              "critical",
+              "unknown"
+            ]
+          },
+          "error_domain": {
+            "enum": [
+              "camera",
+              "gl",
+              "media",
+              "photos",
+              "file",
+              "os",
+              "network",
+              "http",
+              "cos",
+              "api",
+              "app",
+              "unknown"
+            ]
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "lens": {
+            "enum": [
+              "front",
+              "back",
+              "external",
+              "unknown"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "photo",
+              "video",
+              "unknown"
+            ]
+          },
+          "camera_granted": {
+            "type": "boolean"
+          },
+          "target": {
+            "enum": [
+              "album",
+              "team",
+              "both",
+              "local",
+              "unknown"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "enum": [
+                "shutter",
+                "capture",
+                "captured",
+                "render",
+                "watermark",
+                "encode",
+                "album_permission",
+                "album_write",
+                "queue_write",
+                "local_save",
+                "recover",
+                "failed"
+              ]
+            }
+          }
+        },
+        "minProperties": 1
+      },
+      "Diag1503": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "network": {
+            "enum": [
+              "offline",
+              "wifi",
+              "cellular",
+              "wired",
+              "other",
+              "unknown"
+            ]
+          },
+          "app_state": {
+            "enum": [
+              "foreground",
+              "background",
+              "inactive",
+              "unknown"
+            ]
+          },
+          "storage": {
+            "enum": [
+              "lt100mb",
+              "100mb_1gb",
+              "1gb_5gb",
+              "ge5gb",
+              "unknown"
+            ]
+          },
+          "low_power": {
+            "type": "boolean"
+          },
+          "thermal": {
+            "enum": [
+              "nominal",
+              "fair",
+              "serious",
+              "critical",
+              "unknown"
+            ]
+          },
+          "error_domain": {
+            "enum": [
+              "camera",
+              "gl",
+              "media",
+              "photos",
+              "file",
+              "os",
+              "network",
+              "http",
+              "cos",
+              "api",
+              "app",
+              "unknown"
+            ]
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "http_status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "file_present": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "enum": [
+                "queued",
+                "read_file",
+                "membership",
+                "auth",
+                "sts",
+                "cos",
+                "uploaded",
+                "register",
+                "reconcile",
+                "retry",
+                "failed"
+              ]
+            }
+          }
+        },
+        "minProperties": 1
+      },
+      "Failure": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "occurred_at",
+          "platform",
+          "manufacturer",
+          "model",
+          "os_version",
+          "version",
+          "build",
+          "type_id",
+          "error_code",
+          "stage",
+          "raw_code",
+          "duration_ms",
+          "entry",
+          "path",
+          "scope",
+          "diag"
+        ],
+        "properties": {
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+          },
+          "platform": {
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "os_version": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          },
+          "build": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          },
+          "type_id": {
+            "enum": [
+              1103,
+              1105,
+              1202,
+              1503
+            ]
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raw_code": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ios_gl",
+                  "android_gl",
+                  "android_stream"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ready",
+                  "prompt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "diag": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Diag1103"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Diag1105"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Diag1202"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Diag1503"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type_id": {
+                  "const": 1103
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "diag": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Diag1103"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type_id": {
+                  "const": 1105
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "diag": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Diag1105"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type_id": {
+                  "const": 1202
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "diag": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Diag1202"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type_id": {
+                  "const": 1503
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "diag": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Diag1503"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "FailurePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "window",
+          "platform",
+          "type_id",
+          "scope",
+          "as_of",
+          "rows",
+          "next_cursor"
+        ],
+        "properties": {
+          "day": {
+            "enum": [
+              "today",
+              "yesterday"
+            ]
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "platform": {
+            "enum": [
+              "android",
+              "ios"
+            ]
+          },
+          "type_id": {
+            "enum": [
+              1103,
+              1105,
+              1202,
+              1503
+            ]
+          },
+          "scope": {
+            "enum": [
+              "ready"
+            ]
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Failure"
+            },
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "request_id"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "invalid_query",
+              "unauthorized",
+              "forbidden",
+              "cursor_expired",
+              "rate_limited",
+              "busy",
+              "unavailable"
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    }
+  }
+}
