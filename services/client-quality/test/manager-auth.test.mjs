@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { createManagerAuth } from '../manager-auth.mjs'
 
@@ -175,4 +175,39 @@ test('cap active grants and remove both lookup keys on eviction',async () => {
   for (let i=1; i<=256; i++) await auth.exchange(bearer(i),now+i*1000)
   assert.throws(() => auth.verify('Bearer '+first.access_token,now+257000),denied)
   assert.notEqual((await auth.exchange(bearer(0),now+257000)).access_token,first.access_token)
+})
+
+test('personal read key digest, permissions, revocation and Teams identities stay independent',async()=>{
+  const token='qro1_'+randomBytes(32).toString('hex')
+  const hash=createHash('sha256').update(token,'utf8').digest('hex')
+  const keyEnv={QUALITY_ENV:'dev',QUALITY_MANAGER_KEY_SHA256:hash}
+  let calls=0
+  const upstream=async()=>{calls++; return me()}
+  for(const value of ['',hash+'0',hash.slice(1),'X'+hash.slice(1),token,null]){
+    assert.throws(()=>createManagerAuth({...keyEnv,QUALITY_MANAGER_KEY_SHA256:value},upstream),/Invalid QUALITY_MANAGER_KEY/)
+  }
+  for(const override of [{QUALITY_MANAGER_KEY_DIAGNOSTICS:'true'},
+    {QUALITY_MANAGER_KEY_DIAGNOSTICS:'1',QUALITY_MANAGER_KEY_SHA256:undefined},
+    {QUALITY_READ_TOKEN:token},{QUALITY_TICKET_SECRET:token}])
+    assert.throws(()=>createManagerAuth({...keyEnv,...override},upstream))
+  const keyOnly=createManagerAuth({...keyEnv,QUALITY_MANAGER_DIAGNOSTICS:'1'},upstream)
+  const header='Bearer '+token
+  assert.deepEqual(keyOnly.verify(header).permissions,['overview'])
+  for(const bad of [header.toUpperCase(),header.slice(0,-1),header+'0','Bearer '+hash,
+    'Bearer qro1_'+randomBytes(32).toString('hex'),undefined]) assert.throws(()=>keyOnly.verify(bad),denied)
+  await assert.rejects(keyOnly.exchange(bearer(1)),forbidden)
+  await assert.rejects(keyOnly.exchange(header),forbidden)
+  const both=createManagerAuth({...env,...keyEnv,QUALITY_MANAGER_KEY_DIAGNOSTICS:'1'},upstream)
+  await assert.rejects(both.exchange(header),denied)
+  await assert.rejects(both.exchange('Bearer '+hash),denied)
+  assert.equal(calls,0)
+  const grant=await both.exchange(bearer(1))
+  assert.equal(calls,1)
+  const team=both.verify('Bearer '+grant.access_token)
+  const direct=both.verify(header)
+  assert.notEqual(team.subject,direct.subject)
+  assert.deepEqual(team.permissions,['overview'])
+  assert.deepEqual(direct.permissions,['overview','failures'])
+  const replacement=createManagerAuth({...env,QUALITY_MANAGER_KEY_SHA256:randomBytes(32).toString('hex')},upstream)
+  assert.throws(()=>replacement.verify(header),denied)
 })

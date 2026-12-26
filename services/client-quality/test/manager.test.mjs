@@ -140,3 +140,19 @@ test('host pressure pauses reads before ingestion; missing Linux signals do not 
   assert(assess(null,'',good.replace('3200000','900000'),'').pauseWrites)
   assert(assess(null,'',good,'some avg10=10.55').pauseReads)
 })
+
+test('bundle policy precedes authentication, exchange, cache use and database work',async()=>{
+  const env={QUALITY_MANAGER_BUNDLE_ID:'net.timeprint.console'}
+  assert.throws(()=>rig({QUALITY_MANAGER_BUNDLE_ID:'other'}),/BUNDLE_ID/)
+  let calls=0
+  const unexpected=()=>{calls++;throw Error('unexpected')}
+  const route=createManager({env,auth:{enabled:true,verify:unexpected,exchange:unexpected},read:unexpected,busy:unexpected})
+  for(const name of ['session','overview','versions','breakdown','failures']){
+    for(const values of [[],['other'],[env.QUALITY_MANAGER_BUNDLE_ID,env.QUALITY_MANAGER_BUNDLE_ID]]) {
+      const req={method:name==='session'?'POST':'GET',headers:{'x-tp-bundle-id':values[0]},
+        headersDistinct:{'x-tp-bundle-id':values}}
+      await assert.rejects(route(req,name,new URLSearchParams()),{status:403})
+    }
+  }
+  assert.equal(calls,0)
+})

@@ -1,6 +1,6 @@
 # Timeprint 客户端质量采集
 
-首版只统计启动耗时、相机首帧、黑屏、最终拍照失败和最终团队上传失败。使用 Node.js 24、内置 SQLite 和本机持久卷。运行时没有第三方 npm 依赖，采集不需要 Teams 的数据库、登录、密钥或构建产物。TP Manager 可选查询入口仅在换取短期授权时通过 HTTPS 验证 Teams 身份。
+首版只统计启动耗时、相机首帧、黑屏、最终拍照失败和最终团队上传失败。使用 Node.js 24、内置 SQLite 和本机持久卷。运行时没有第三方 npm 依赖，采集不需要 Teams 的数据库、登录、密钥或构建产物。TP Manager 可用个人只读密钥直接查询，无需登录 Teams。可选的管理员换票流程通过 HTTPS 验证 Teams 身份。生产可加验唯一的 `X-TP-Bundle-ID` 请求头。
 
 [管理端接入、权限与保护策略](manager.md) · [TP Manager 查询契约](manager-openapi.json)
 

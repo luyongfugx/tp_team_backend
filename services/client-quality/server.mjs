@@ -145,6 +145,8 @@ async function handle(req,res) {
     return send(res,200,{ok:true,enabled:c.enabled && diskOK && !pressure().writes})
   const key=req.method+' '+pathname
   const auth=req.headers.authorization
+  // Personal read credentials never authorize raw export or anonymous ticket issuance.
+  if (/^Bearer +qro1_/i.test(auth || '')) throw problem(401,'unauthorized')
   if (key==='GET '+c.prefix+'/v1/quality/report') {
     checkRead(c,auth)
     if (pauseReports()) throw problem(503,'busy',30)

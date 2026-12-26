@@ -61,6 +61,8 @@ function parse(route,params) {
 // combinations. Neither account identifiers nor arbitrary date strings are cache keys.
 export function createManager({auth,read,busy,clock=Date.now,env=process.env,record=()=>{}}) {
   const {refresh,releases}=options(env)
+  const bundle=env.QUALITY_MANAGER_BUNDLE_ID
+  if (bundle!==undefined && bundle!=='net.timeprint.console') throw Error('Invalid QUALITY_MANAGER_BUNDLE_ID')
   const cache=new Map(), cursors=new Map(), pages=new Map()
   const limits=new Buckets()
   let activeDay, running=false, readAfter=0, nextDetail=0
@@ -160,7 +162,7 @@ export function createManager({auth,read,busy,clock=Date.now,env=process.env,rec
     if (!v || current<v.at || current-v.at>=ageLimit || shanghaiDay(current)!==shanghaiDay(v.at))
       throw problem(503,'busy',seconds)
     const stale=current>=v.expires
-    const headers={'Cache-Control':'private, no-cache',Vary:'Authorization',
+    const headers={'Cache-Control':'private, no-cache',Vary:bundle?'Authorization, X-TP-Bundle-ID':'Authorization',
       ETag:stale?'W/"stale-'+v.tag.slice(1):v.tag,'X-Check-After':String(seconds)}
     if (stale) {
       record('stale')
@@ -170,6 +172,9 @@ export function createManager({auth,read,busy,clock=Date.now,env=process.env,rec
     return {status:200,headers,data:v.data}
   }
   return async function handle(req,route,params) {
+    if (bundle && (req.headers['x-tp-bundle-id']!==bundle ||
+        (req.headersDistinct && req.headersDistinct['x-tp-bundle-id']?.length!==1)))
+      throw problem(403,'forbidden')
     const now=clock()
     if (!auth.enabled) throw problem(403,'forbidden')
     if (req.headers['transfer-encoding'] || Number(req.headers['content-length']??0)!==0) throw invalid()

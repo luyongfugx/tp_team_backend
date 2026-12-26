@@ -94,34 +94,37 @@ const json=(name,names=[])=>({'application/json':{schema:ref(name),
 const failure=(description,wait=false)=>({description,headers:{...noStore,...(wait?retry:{})},content:json('Problem')})
 const errors={
   400:failure('未知、重复或不允许的参数'),
-  401:failure('登录或授权过期'),
-  403:failure('无此权限'),
+  401:failure('缺少有效凭证、密钥错误或授权过期'),
+  403:failure('包名缺失、重复、不符或无此权限'),
   429:failure('达到访问预算',true),
   503:{...failure('读资源正忙或无可用快照',true),content:json('Problem',['busy'])}}
 const unchanged={description:'仅限新鲜快照命中且客户端已有响应体。没有响应体。',headers:{...cache,...tag}}
 const query=(name,schema,description,required=true)=>({in:'query',name,required,schema,description})
 const d=query('day',{...day,default:'today'},'北京时间自然日。',false)
 const p=query('platform',platform,'平台')
+const bundle={in:'header',name:'X-TP-Bundle-ID',required:true,schema:choices('net.timeprint.console'),
+  description:'启用包名检查时须且只能提供 1 次，仍需有效的 Bearer 凭证。旧部署可不启用。'}
 const revalidate={in:'header',name:'If-None-Match',required:false,schema:{type:'string'},description:'仅复用当前账号、权限和参数已有的实体标签。'}
 const read=(operationId,summary,description,params,type,examples,cached=true)=>({
-  get:{operationId,summary,description,security:[{managerGrant:[]}],parameters:[...params,...(cached?[revalidate]:[])],
+  get:{operationId,summary,description,security:[{personalReadKey:[]},{managerGrant:[]}],parameters:[bundle,...params,...(cached?[revalidate]:[])],
     responses:{200:{description:cached?'读取共享快照，freshness=stale 时展示上次成功时间。':'按发生时间倒序，最多 20 条。',headers:cached?{...cache,...tag}:noStore,content:json(type,examples)},
     ...(cached?{304:unchanged}:{410:failure('游标过期。返回第一页重新获取。')}),...errors}}})
 const base='/client-quality/v1/manager/'
 const api={openapi:'3.1.0',
-  info:{title:'TP Manager · Timeprint 指标只读查询',version:'1.0.0',
-    description:'同域 HTTPS 路由。所有示例均为合成，列表节选。仅支持 Timeprint 全局管理员访问。统计窗口左闭右开，按 Asia/Shanghai 划界，响应时间采用 UTC。禁止未知参数、重复参数、任意时间区间及强制刷新。'},
+  info:{title:'TP Manager · Timeprint 指标只读查询',version:'1.1.0',
+    description:'同域 HTTPS 路由。所有示例均为合成，列表节选。个人只读密钥直接 GET，无需 Teams 登录。也可使用已授权管理员换取的临时凭证。接口按生产启用包名校验描述。统计窗口左闭右开，按 Asia/Shanghai 划界，响应时间采用 UTC。禁止未知参数、重复参数、任意时间区间及强制刷新。'},
   paths:{
     [base+'session']:{post:{operationId:'createQualityGrant',summary:'以现有 TP 管理员登录态按需换取短期只读凭证',
-      description:'无请求体。只读权限最长 900 秒，受原登录态限制。不接受采集凭证。',security:[{teamSession:[]}],
+      description:'无请求体。只读权限最长 900 秒，受原登录态限制。不接受个人只读密钥或采集凭证。未配置管理员时禁用。',security:[{teamSession:[]}],parameters:[bundle],
       responses:{200:{description:'仅保存在当前账号内存。',headers:noStore,content:json('Grant',['session'])},...errors}}},
     [base+'overview']:read('getOverview','双端概览及上周同时段','默认今日。每份快照 4 次以内的汇总。昨日只按需获取。',[d],'Overview',['overview','empty','stale']),
     [base+'versions']:read('getVersions','指定平台当前灰度版本和上一稳定版本','同一时段内比较，服务端配置 version+build。未配置的版本返回 null。',[d,p],'Versions',['versions']),
     [base+'breakdown']:read('getBreakdown','黑屏相关机型或失败原因','全版本。models 按机型、系统、版本、构建和路径分组，取前 20 组。reasons 每个 (type_id,state) 最多 5 组。',[d,p,query('view',choices('models','reasons'),'选择一种报表')],'Breakdown',['models','reasons']),
-    [base+'failures']:read('getFailures','脱敏失败记录','仅具有 failures 权限的管理员可读。今日或昨日的全部版本。游标绑定首屏时的数据范围，5 分钟过期。仅支持点按翻页。',[d,p,query('type_id',{type:'integer',enum:[1103,1105,1202,1503]},'1103 相机打开失败或首帧超时，1105 预览卡死，1202 拍照失败，1503 Teams 上传最终失败。'),query('cursor',token,'下一页游标，首页省略。',false)],'FailurePage',['failures'],false)
+    [base+'failures']:read('getFailures','脱敏失败记录','仅向开启独立明细权限的个人密钥或管理员提供。今日或昨日的全部版本。游标绑定首屏时的数据范围，5 分钟过期。仅支持点按翻页。',[d,p,query('type_id',{type:'integer',enum:[1103,1105,1202,1503]},'1103 相机打开失败或首帧超时，1105 预览卡死，1202 拍照失败，1503 Teams 上传最终失败。'),query('cursor',token,'下一页游标，首页省略。',false)],'FailurePage',['failures'],false)
   },
   components:{securitySchemes:{
     teamSession:{type:'http',scheme:'bearer',description:'TP Manager 已有 Teams 登录凭证，仅用于换取授权。'},
+    personalReadKey:{type:'http',scheme:'bearer',bearerFormat:'qro1_[0-9a-f]{64}',description:'个人只读密钥，直接用于 4 个 GET 接口，不调用 session。默认关闭失败明细。'},
     managerGrant:{type:'http',scheme:'bearer',description:'有范围和时效的统计只读凭证。'}
   },schemas}}
 process.stdout.write(JSON.stringify(api,null,2)+'\n')

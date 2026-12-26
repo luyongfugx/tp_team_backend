@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { Buckets, problem } from './access.mjs'
 
 const teamsMe = 'https://teamspace.timeprint.net/api/me'
@@ -53,9 +53,19 @@ export function createManagerAuth(env=process.env, fetcher=globalThis.fetch) {
     throw Error('Custom manager fetch is restricted to dev')
   const admins = new Set((env.QUALITY_MANAGER_ADMINS ?? '').split(',')
     .map(value => digest(value.trim().toLowerCase())).filter(hash => superAdmins.has(hash)))
-  const enabled = admins.size > 0
+  const keyHash = env.QUALITY_MANAGER_KEY_SHA256
+  if (keyHash !== undefined && (typeof keyHash !== 'string' || !/^[a-f0-9]{64}$/.test(keyHash)))
+    throw Error('Invalid QUALITY_MANAGER_KEY_SHA256')
+  if (![undefined,'0','1'].includes(env.QUALITY_MANAGER_KEY_DIAGNOSTICS) ||
+      (!keyHash && env.QUALITY_MANAGER_KEY_DIAGNOSTICS==='1'))
+    throw Error('Invalid QUALITY_MANAGER_KEY_DIAGNOSTICS')
+  const personal = keyHash ? Buffer.from(keyHash,'hex') : null
+  const keyPermissions = Object.freeze(env.QUALITY_MANAGER_KEY_DIAGNOSTICS==='1'
+    ? ['overview','failures'] : ['overview'])
+  const enabled = admins.size > 0 || !!personal
   // A service secret may also look like a Teams token. Never pass it upstream.
   const localSecrets = new Set([env.QUALITY_READ_TOKEN,env.QUALITY_TICKET_SECRET].filter(Boolean).map(digest))
+  if (localSecrets.has(keyHash)) throw Error('Manager key must be independent')
   const permissions = Object.freeze(env.QUALITY_MANAGER_DIAGNOSTICS === '1'
     ? ['overview','failures'] : ['overview'])
   const secret = randomBytes(32)
@@ -88,10 +98,11 @@ export function createManagerAuth(env=process.env, fetcher=globalThis.fetch) {
 
   async function exchange(auth, now=Date.now()) {
     if (!enabled) throw unavailable()
+    if (!admins.size) throw problem(403,'forbidden')
     // Match Teams lib/auth.ts generateToken(). Never forward grants or upload tickets.
     if (typeof auth !== 'string' || !/^Bearer [0-9a-f]{64}$/i.test(auth)) throw unauthorized()
     const key = digest(auth.slice(7))
-    if (localSecrets.has(key)) throw unauthorized()
+    if (localSecrets.has(key) || auth.slice(7).toLowerCase()===keyHash) throw unauthorized()
     const session = sessions.get(key)
     if (session?.expires > now) return session.grant
     if (session) drop(session)
@@ -106,7 +117,14 @@ export function createManagerAuth(env=process.env, fetcher=globalThis.fetch) {
   function verify(auth, now=Date.now()) {
     if (!enabled) throw unavailable()
     if (typeof auth !== 'string' || !/^Bearer /i.test(auth)) throw unauthorized()
-    const session = grants.get(auth.slice(7))
+    const token = auth.slice(7)
+    if (/^qro1_[a-f0-9]{64}$/.test(token)) {
+      if (!personal || !timingSafeEqual(createHash('sha256').update(token,'utf8').digest(),personal))
+        throw unauthorized()
+      // Teams subjects are base64url strings. Reserve a separate quota/cursor namespace.
+      return {subject:'key:personal',permissions:keyPermissions}
+    }
+    const session = grants.get(token)
     if (!session) throw unauthorized()
     if (session.expires <= now) {
       drop(session)
