@@ -25,18 +25,16 @@ export const siteMetadata: Metadata = {
 export async function SiteDocument({
   children,
   analytics,
-  verification,
 }: Readonly<{
   children: React.ReactNode
   analytics?: React.ReactNode
-  verification?: boolean
 }>) {
   const request = await headers()
-  const publicLocale = verification ? null : request.get("x-timeprint-page-locale")
+  const publicLocale = request.get("x-timeprint-page-locale")
   const preferred = publicLocale || request.get("accept-language") || "en"
   const locale = publicLocale === null ? "en" : resolveLocale(preferred)
   return (
-    <html lang={locale} dir={verification ? undefined : isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"} className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
+    <html lang={locale} dir={publicLocale === null ? undefined : isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"} className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         {analytics}
