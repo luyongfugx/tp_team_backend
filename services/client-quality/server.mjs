@@ -118,7 +118,7 @@ const managerPrefix=c.prefix+'/v1/manager/'
 const pauseReports=()=>pressure().reads || Date.now()<slowWriteUntil ||
   writer.pending()>=Math.min(4,Math.ceil(c.maxPending/2))
 const manager=createManager({
-  auth:createManagerAuth(),
+  auth:createManagerAuth({...process.env,QUALITY_TICKET_SECRET:c.sign,QUALITY_READ_TOKEN:c.admin}),
   read:(query,now)=>reader.request({manager:query,now}),
   busy:()=>!diskOK || pauseReports() || reader.busy(),
   record:(name,amount=1)=>{ counts.manager[name]+=amount }

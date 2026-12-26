@@ -1,7 +1,56 @@
-import {createHmac, timingSafeEqual} from 'node:crypto'
+import {createHmac, randomBytes, timingSafeEqual} from 'node:crypto'
+import {closeSync, constants as fs, fstatSync, fsyncSync, lstatSync, openSync, readSync, writeFileSync} from 'node:fs'
+import {basename, dirname, join, normalize} from 'node:path'
 
 export function problem(status, code, retryAfter) {
   return Object.assign(new Error(code), {status, code, retryAfter})
+}
+
+// Keep both keys together so a partial write cannot mix two generations.
+// Only bootstrap an empty volume. Never rotate a missing or malformed file.
+function volumeKeys(env, create) {
+  const {QUALITY_DB_PATH:file, QUALITY_ENV:mode} = env
+  if (env.QUALITY_VOLUME_SECRETS !== '1' || !['dev','staging','prod'].includes(mode) ||
+      !file?.startsWith('/') || normalize(file)!==file || file.endsWith('/') ||
+      env.QUALITY_TICKET_SECRET !== undefined || env.QUALITY_READ_TOKEN !== undefined)
+    throw Error('Invalid or mixed quality volume configuration')
+  const dir = dirname(file), path = join(dir,'.client-quality-secrets-v1')
+  const prefix = Buffer.from(JSON.stringify(['timeprint-quality-v1',mode,basename(file)])+'\n')
+  const fail = () => { throw Error('Invalid quality secrets volume') }
+  const folder = lstatSync(dir), db = lstatSync(file,{throwIfNoEntry:false})
+  if (!folder.isDirectory() || (folder.mode & 0o022) || path===file ||
+      (db && (!db.isFile() || db.nlink!==1 || db.dev!==folder.dev))) fail()
+  const check = fd => {
+    const stat = fstatSync(fd)
+    if (!stat.isFile() || stat.nlink!==1 || stat.uid!==process.geteuid() ||
+        stat.dev!==folder.dev || (stat.mode & 0o7777)!==0o600) fail()
+    return stat
+  }
+  if (create && !db && !lstatSync(path,{throwIfNoEntry:false})) {
+    const fd = openSync(path,fs.O_WRONLY|fs.O_CREAT|fs.O_EXCL|fs.O_NOFOLLOW,0o600)
+    try {
+      check(fd)
+      const key = () => randomBytes(32).toString('hex')
+      writeFileSync(fd,Buffer.concat([prefix,Buffer.from(key()+'\n'+key()+'\n')]))
+      fsyncSync(fd)
+    } finally { closeSync(fd) }
+    const parent = openSync(dir,fs.O_DIRECTORY|fs.O_RDONLY|fs.O_NOFOLLOW)
+    try { fsyncSync(parent) } finally { closeSync(parent) }
+  }
+  const fd = openSync(path,fs.O_RDONLY|fs.O_NOFOLLOW|fs.O_NONBLOCK)
+  try {
+    const bytes = Buffer.alloc(prefix.length+130)
+    if (check(fd).size!==bytes.length || readSync(fd,bytes)!==bytes.length ||
+        !bytes.subarray(0,prefix.length).equals(prefix)) fail()
+    const pair = /^([a-f0-9]{64})\n([a-f0-9]{64})\n$/.exec(bytes.toString('latin1',prefix.length))
+    if (!pair || pair[1]===pair[2]) fail()
+    return {sign:pair[1],admin:pair[2]}
+  } finally { closeSync(fd) }
+}
+
+// For trusted in-container use only. This accessor cannot create or rotate keys.
+export function volumeReadToken(env = process.env) {
+  return volumeKeys(env,false).admin
 }
 
 export function config(env = process.env) {
@@ -12,13 +61,15 @@ export function config(env = process.env) {
   }
   const mode = env.QUALITY_ENV
   if (!['dev','staging','prod'].includes(mode)) throw new Error('Set QUALITY_ENV to dev, staging or prod')
-  const sign = env.QUALITY_TICKET_SECRET, admin = env.QUALITY_READ_TOKEN
-  if (![sign, admin].every(v => /^[!-~]{32,256}$/.test(v || '')) || sign === admin)
-    throw new Error('Use two distinct random secrets of at least 32 characters')
   if (env.QUALITY_PREFIX && !/^([/][A-Za-z0-9_-]+)+$/.test(env.QUALITY_PREFIX))
     throw new Error('Invalid QUALITY_PREFIX')
   const file = env.QUALITY_DB_PATH
   if (!file?.startsWith('/')) throw new Error('Provide absolute QUALITY_DB_PATH on a persistent volume')
+  if (![undefined,'0','1'].includes(env.QUALITY_VOLUME_SECRETS)) throw Error('Invalid QUALITY_VOLUME_SECRETS')
+  const {sign,admin} = env.QUALITY_VOLUME_SECRETS==='1' ? volumeKeys(env,true)
+    : {sign:env.QUALITY_TICKET_SECRET,admin:env.QUALITY_READ_TOKEN}
+  if (![sign, admin].every(v => /^[!-~]{32,256}$/.test(v || '')) || sign === admin)
+    throw new Error('Use two distinct random secrets of at least 32 characters')
   return {
     env: mode, file, sign, admin, host:env.HOST || '127.0.0.1',
     port:number('PORT',8080,0,65535),

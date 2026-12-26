@@ -1,4 +1,5 @@
 data/
+.client-quality-secrets-v1
 .env*
 *.db*
 *.sqlite*
