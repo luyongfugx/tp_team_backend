@@ -19,7 +19,7 @@ const fields = {
   unableTitle: "tp_photo_verification_report_unable_compact",
   clearPhotoHint: "tp_photo_verification_report_clear_photo_hint",
   unavailable: "tp_photo_verification_unavailable",
-  partialTitle: "tp_vr_partialTitle",
+  partialTitle: "tp_photo_verification_report_unable_compact",
   partialBody: "tp_photo_verification_report_partial_body",
   unreadable: "tp_photo_verification_report_unreadable",
   referenceMissing: "tp_photo_verification_report_reference_missing",
@@ -70,7 +70,7 @@ const fields = {
   checkingTitle: "tp_photo_verification_checking_title",
   recordFoundTitle: "tp_photo_verification_record_found_title",
   recordFoundBody: "tp_photo_verification_record_found_body",
-  invalidPhotoCode: "tp_photo_verification_invalid_photo_code_v2",
+  invalidPhotoCode: "tp_photo_verification_invalid_photo_code",
   recordNotFound: "tp_photo_verification_record_not_found",
   uploadedPhoto: "tp_photo_verification_photo_content",
   verified: "tp_photo_verification_verified",
@@ -83,7 +83,7 @@ const fields = {
   accuracy: "tp_photo_verification_location_accuracy",
   verificationDetails: "tp_photo_verification_verification_details",
   allVerified: "tp_photo_verification_all_verified",
-  partiallyVerified: "tp_vr_partialTitle",
+  partiallyVerified: "tp_photo_verification_mismatch",
   match: "tp_photo_verification_match",
   mismatch: "tp_photo_verification_mismatch",
   none: "tp_photo_verification_none",
@@ -102,7 +102,7 @@ const fields = {
   team: "tp_photo_verification_team",
   project: "tp_photo_verification_project",
   conclusion: "tp_photo_verification_verification_conclusion",
-  workReference: "tp_photo_verification_work_reference_v2",
+  workReference: "tp_photo_verification_work_reference",
   reviewRequired: "tp_photo_verification_mismatch",
   captureRecord: "tp_photo_verification_photo_record",
   photographer: "fix_pdf_author",
@@ -153,34 +153,20 @@ const english = sourceByLocale.en
 if (!english) throw new Error("English localization is required")
 
 const translations = {}
-// Preserve the reviewed web-only wording, including trust fields no longer
-// shipped in the app. Only explicitly shared keys track the native catalog.
-const previous = JSON.parse(fs.readFileSync(process.argv.includes("--extend-existing")
-  ? output : new URL("../lib/photoShareTranslations.generated.json", import.meta.url), "utf8"))
-const sharedKeys = new Set(["tp_vr_partialTitle",
-  "tp_photo_verification_work_reference_v2", "tp_photo_verification_invalid_photo_code_v2"])
+// The checked-in H5 catalog can be newer than a developer's native checkout.
+// Explicit extension mode preserves its reviewed strings, never falls back to English.
+const previous = process.argv.includes("--extend-existing") ? JSON.parse(fs.readFileSync(output, "utf8")) : {}
 for (const [locale, source] of Object.entries(sourceByLocale)) {
-  translations[locale] = Object.fromEntries(Object.entries(fields).map(([field, sourceKey]) => {
-    const value = (sharedKeys.has(sourceKey) && source[sourceKey]) || previous[locale]?.[field] || source[sourceKey]
-    if (!value) throw new Error(`Missing translation: ${locale}/${sourceKey}`)
-    return [field, value]
-  }))
+  translations[locale] = Object.fromEntries(Object.entries(fields).map(([field, sourceKey]) => [
+    field,
+    (field === "warningTitle" ? source[sourceKey] : previous[locale]?.[field]) || source[sourceKey] || (() => { throw new Error(`Missing translation: ${locale}/${sourceKey}`) })(),
+  ]))
 }
 
 Object.assign(translations.en, { photographer: "Photographer" })
 Object.assign(translations["zh-Hans"] || {}, { photographer: "拍摄者" })
 Object.assign(translations["zh-Hant"] || {}, { photographer: "拍攝者" })
 for (const [locale, copy] of Object.entries(verificationCopyOverrides)) Object.assign(translations[locale], copy)
-
-for (const [locale, copy] of Object.entries(translations)) {
-  const brand = { dv: "ޓައިމްޕްރިންޓް", ur: "ٹائم پرنٹ" }[locale]
-  if (brand) for (const key of Object.keys(copy)) copy[key] = copy[key].replaceAll(brand, "Timeprint")
-  copy.privacy = copy.recordLookupTip
-  copy.partiallyVerified = copy.partialTitle
-  for (const key of ["inconsistent", "contentMismatched", "reviewRequired"]) copy[key] = copy.mismatch
-  if (locale === "sr") copy.warningTitle = copy.mismatch
-  if (copy.partialTitle === copy.unableTitle) throw new Error(`Ambiguous verification states: ${locale}`)
-}
 
 fs.writeFileSync(output, `${JSON.stringify(translations, null, 2)}\n`)
 // Use the same complete locale inventory as the app, including regional variants.

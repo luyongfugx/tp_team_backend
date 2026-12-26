@@ -44,5 +44,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/deleteaccount", "/record/:path*", "/r/:path*", "/verify/:path*", "/verification-example", "/verification-preview", "/web/:path*"],
+  matcher: ["/api/:path*", "/deleteaccount"],
 }

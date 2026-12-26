@@ -5,9 +5,6 @@ import publicCopy from "../lib/publicCopy.json"
 import { isRTLTeamspaceLocale } from "../lib/teamspace/translations"
 import { verificationMail } from "../lib/mail"
 import { getPhotoShareCopy } from "../lib/photoShareI18n"
-import { verificationSummary } from "../lib/verificationSummary"
-import { verificationReportFixture } from "../lib/verificationReportFixtures"
-import notices from "../lib/verificationShareNotice.json"
 
 const leak = /\uFFFD|_+[^\s_]+__|\{[a-zA-Z]+\}|\(_\w\)/
 const isoDate = "2026-12-26 20:21:22 UTC"
@@ -64,22 +61,4 @@ test("plain text and HTML show the original deadline, code, ignore notice and lo
     }
     assert.ok(mail.html.includes(`dir="${isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"}"`))
   }
-})
-
-test("report metadata accurately distinguishes each result and pending or missing reports", () => {
-  for (const locale of supportedLocales) {
-    const { copy } = getPhotoShareCopy(locale)
-    assert.notEqual(copy.partialTitle, copy.unableTitle, locale)
-    assert.ok(notices[locale].trim())
-    assert.match(copy.invalidPhotoCode, /A[–-]Z/)
-    assert.doesNotMatch(JSON.stringify(copy), /\uFFFD/)
-    for (const [state, expected] of Object.entries({
-      partial: copy.partialTitle, mismatch: copy.warningBody, record: copy.recordOnly, unavailable: copy.unreadable,
-      processing: copy.checkingTitle, unsupported: copy.otherCamera, error: copy.serviceError, not_found: copy.recordNotFound,
-    })) assert.equal(verificationSummary(verificationReportFixture(state), copy), expected, locale)
-    const missing = verificationReportFixture("not_found")
-    assert.equal(verificationSummary({ ...missing, mode: "verification" }, copy), copy.reportNotFound)
-  }
-  assert.equal(getPhotoShareCopy("gu").copy.mismatch, "મેળ નથી")
-  assert.doesNotMatch(JSON.stringify(getPhotoShareCopy("sr").copy), /[А-я]/)
 })

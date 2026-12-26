@@ -1,4 +1,3 @@
-import { resolvePhotoShareLocale } from '@/lib/photoShareI18n'
 import { headers } from 'next/headers'
 import { resolveLocale } from '@/lib/i18n'
 import { isRTLTeamspaceLocale } from '@/lib/teamspace/translations'
@@ -33,11 +32,11 @@ export async function SiteDocument({
   verification?: boolean
 }>) {
   const request = await headers()
-  const publicLocale = request.get("x-timeprint-page-locale")
+  const publicLocale = verification ? null : request.get("x-timeprint-page-locale")
   const preferred = publicLocale || request.get("accept-language") || "en"
-  const locale = verification ? resolvePhotoShareLocale(preferred) : publicLocale === null ? "en" : resolveLocale(preferred)
+  const locale = publicLocale === null ? "en" : resolveLocale(preferred)
   return (
-    <html lang={locale} dir={isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"} className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
+    <html lang={locale} dir={verification ? undefined : isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"} className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         {analytics}
