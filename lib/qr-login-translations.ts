@@ -19,7 +19,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "as": {
     "login.qrTitle": "ছাইন ইন কৰিবলৈ স্কেন কৰক",
-    "login.qrDescription": "ফোনত Timeprint-ত ছাইন ইন কৰি এই QR ক’ড স্কেন কৰক।",
+    "login.qrDescription": "ছাইন-ইন টাইমপ্ৰিন্ট এপৰ জৰিয়তে এই QR কোডটো স্কেন কৰক",
     "login.qrConfirmed": "নিশ্চিত কৰা হৈছে, লগ ইন কৰা হৈছে",
     "login.qrExpired": "QR ক 'ডৰ ম্যাদ উকলি গৈছে",
     "login.qrRefresh": "QR ক 'ড সতেজ কৰক",
@@ -27,7 +27,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "af": {
     "login.qrTitle": "Skandeer om aan te meld",
-    "login.qrDescription": "Meld op jou foon by Timeprint aan en skandeer dan dié QR-kode.",
+    "login.qrDescription": "Skandeer hierdie QR-kode met die ingetekende tyddruk-app",
     "login.qrConfirmed": "Bevestig, meld aan",
     "login.qrExpired": "QR-kode verval",
     "login.qrRefresh": "Verfris QR-kode",
@@ -35,7 +35,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "am": {
     "login.qrTitle": "ለመግባት ቅኝት",
-    "login.qrDescription": "በስልክዎ ወደ Timeprint ይግቡና ይህን የQR ኮድ ይቃኙ።",
+    "login.qrDescription": "ይህንን የ QR ኮድ ከተፈረመበት የጊዜ ሰሌዳ መተግበሪያ ጋር ይቃኙ",
     "login.qrConfirmed": "የተረጋገጠ, በመለያ ይግቡ",
     "login.qrExpired": "QR ኮድ አብቅቷል",
     "login.qrRefresh": "የ QR ኮድ ያድሱ",
@@ -59,7 +59,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "be": {
     "login.qrTitle": "сканаванне для ўваходу",
-    "login.qrDescription": "Увайдзіце ў Timeprint на тэлефоне і адскануйце гэты QR-код.",
+    "login.qrDescription": "Скануйце гэты QR-код з дапамогай зарэгістраванай праграмы адбіткаў часу",
     "login.qrConfirmed": "Пацверджана, уваход у сістэму",
     "login.qrExpired": "QR- код скончыўся",
     "login.qrRefresh": "Абнавіць QR-код",
@@ -67,7 +67,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "bg": {
     "login.qrTitle": "Сканирайте, за да влезете",
-    "login.qrDescription": "Влезте в Timeprint на телефона си и сканирайте този QR код.",
+    "login.qrDescription": "Сканирайте този QR код с приложението за времеви отпечатък",
     "login.qrConfirmed": "ПОТВЪРДЕНО, влизане",
     "login.qrExpired": "QR кодът е изтекъл",
     "login.qrRefresh": "ОБНОВЯВАНЕ на QR кода",
@@ -75,7 +75,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "bn": {
     "login.qrTitle": "সাইন ইন করতে স্ক্যান করুন",
-    "login.qrDescription": "ফোনে Timeprint-এ সাইন ইন করে এই QR কোড স্ক্যান করুন।",
+    "login.qrDescription": "সাইন-ইন টাইমপ্রিন্ট অ্যাপের মাধ্যমে এই QR কোডটি স্ক্যান করুন",
     "login.qrConfirmed": "নিশ্চিত করা হয়েছে, লগ ইন করা হচ্ছে",
     "login.qrExpired": "QR কোডের মেয়াদ শেষ হয়েছে",
     "login.qrRefresh": "QR কোড রিফ্রেশ করুন",
@@ -98,8 +98,8 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
     "login.qrButton": "Pag-scan gamit ang App",
   },
   "az": {
-    "login.qrTitle": "Daxil olmaq üçün skan edin",
-    "login.qrDescription": "Telefonda Timeprint hesabınıza daxil olun və bu QR kodu skan edin.",
+    "login.qrTitle": "Daxil olmaq üçün skan EDİN",
+    "login.qrDescription": "Bu QR kodunu imzalanmış Vaxt Tətbiqi ilə skanlayın",
     "login.qrConfirmed": "Təsdiqləndi, giriş etdi",
     "login.qrExpired": "QR kodunun müddəti bitib",
     "login.qrRefresh": "QR kodu TƏZƏLƏYİN",
@@ -130,7 +130,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
     "login.qrButton": "Scan with the App",
   },
   "da": {
-    "login.qrTitle": "Scan for at logge ind",
+    "login.qrTitle": "Scan FOR at logge ind",
     "login.qrDescription": "Scan denne QR-kode med den indloggede Timeprint-app",
     "login.qrConfirmed": "BEKRÆFTET, logger ind",
     "login.qrExpired": "QR-koden er udløbet",
@@ -155,7 +155,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "dv": {
     "login.qrTitle": "ސައިން އިން ކުރުމަށް ސްކޭން ކުރާށެވެ",
-    "login.qrDescription": "ފޯނުން Timeprint އަށް ވަދެ މި QR ކޯޑު ސްކޭން ކުރާށެވެ.",
+    "login.qrDescription": "މި ކިއުއާރު ކޯޑް ސައިން އިން ޓައިމްޕްރިންޓް އެޕް އިން ސްކޭން ކުރާށެވެ",
     "login.qrConfirmed": "ކޮންފަރމް ކުރެވިއްޖެ، ލޮގިން ވެއްޖެ",
     "login.qrExpired": "QR ކޯޑް މުއްދަތު ހަމަވެއްޖެ",
     "login.qrRefresh": "ކިއުއާރު ކޯޑް ރިފްރެޝް ކުރާށެވެ",
@@ -171,7 +171,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "el": {
     "login.qrTitle": "Σάρωση για σύνδεση",
-    "login.qrDescription": "Συνδεθείτε στο Timeprint από το κινητό σας και σαρώστε αυτόν τον κωδικό QR.",
+    "login.qrDescription": "Σαρώστε αυτόν τον κωδικό QR με την εφαρμογή χρονικού αποτυπώματος σύνδεσης",
     "login.qrConfirmed": "Επιβεβαιώθηκε, σύνδεση",
     "login.qrExpired": "Ο κωδικός QR έληξε",
     "login.qrRefresh": "Ανανέωση κωδικού QR",
@@ -251,7 +251,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ga": {
     "login.qrTitle": "Scan le síniú isteach",
-    "login.qrDescription": "Sínigh isteach in Timeprint ar d’fhón agus scan an cód QR seo.",
+    "login.qrDescription": "Scan an cód QR seo leis an Aip Amchló sínithe isteach",
     "login.qrConfirmed": "Deimhnithe, ag logáil isteach",
     "login.qrExpired": "TÁ an cód QR imithe in éag",
     "login.qrRefresh": "Athnuaigh an cód QR",
@@ -259,7 +259,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "gu": {
     "login.qrTitle": "સાઇન ઇન કરવા માટે સ્કેન કરો",
-    "login.qrDescription": "ફોનમાં Timeprintમાં સાઇન ઇન કરીને આ QR કોડ સ્કૅન કરો.",
+    "login.qrDescription": "સાઇન-ઇન ટાઇમપ્રિન્ટ એપ્લિકેશન સાથે આ QR કોડ સ્કેન કરો",
     "login.qrConfirmed": "પુષ્ટિ, લૉગિન",
     "login.qrExpired": "QR કોડની મુદત પૂરી થઈ",
     "login.qrRefresh": "QR કોડ રીફ્રેશ કરો",
@@ -283,7 +283,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "hi": {
     "login.qrTitle": "साइन इन करने के लिए स्कैन करें",
-    "login.qrDescription": "फ़ोन पर Timeprint में साइन इन करके यह QR कोड स्कैन करें।",
+    "login.qrDescription": "साइन - इन टाइमप्रिंट ऐप के साथ इस QR कोड को स्कैन करें",
     "login.qrConfirmed": "पुष्टि की गई, लॉग इन किया जा रहा है",
     "login.qrExpired": "QR कोड की समय - सीमा खत्म हो गई",
     "login.qrRefresh": "QR कोड रीफ़्रेश करें",
@@ -291,7 +291,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "he": {
     "login.qrTitle": "סרוק כדי להיכנס",
-    "login.qrDescription": "יש להיכנס ל־Timeprint בטלפון ולסרוק את קוד ה־QR הזה.",
+    "login.qrDescription": "סרוק קוד QR זה באמצעות אפליקציית הדפסת הזמן המחוברת",
     "login.qrConfirmed": "מאושר, מתחבר",
     "login.qrExpired": "פג תוקף קוד ה - QR",
     "login.qrRefresh": "רענן את קוד ה - QR",
@@ -315,7 +315,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "hu": {
     "login.qrTitle": "Beolvasás a bejelentkezéshez",
-    "login.qrDescription": "Jelentkezz be a telefonodon a Timeprintbe, majd olvasd be ezt a QR-kódot.",
+    "login.qrDescription": "Olvassa be ezt a QR-kódot a bejelentkezett időnyomtató alkalmazással",
     "login.qrConfirmed": "MEGERŐSÍTVE, bejelentkezés",
     "login.qrExpired": "A QR-kód lejárt",
     "login.qrRefresh": "QR-kód frissítése",
@@ -331,7 +331,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "id": {
     "login.qrTitle": "Pindai untuk masuk",
-    "login.qrDescription": "Masuk ke Timeprint di ponsel Anda lalu pindai kode QR ini.",
+    "login.qrDescription": "Pindai kode QR ini dengan Aplikasi Cetak Waktu masuk",
     "login.qrConfirmed": "TERKONFIRMASI, masuk",
     "login.qrExpired": "Kode QR kedaluwarsa",
     "login.qrRefresh": "SEGARKAN kode QR",
@@ -347,7 +347,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "is": {
     "login.qrTitle": "Skannaðu til að skrá þig inn",
-    "login.qrDescription": "Skráðu þig inn í Timeprint í símanum og skannaðu þennan QR-kóða.",
+    "login.qrDescription": "Skannaðu þennan QR-kóða með innskráðu tímaforriti",
     "login.qrConfirmed": "Staðfest, innskráning",
     "login.qrExpired": "QR-kóði útrunninn",
     "login.qrRefresh": "Endurhlaða QR kóða",
@@ -371,7 +371,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ja": {
     "login.qrTitle": "スキャンしてサインイン",
-    "login.qrDescription": "スマートフォンで Timeprint にログインし、この QR コードを読み取ってください。",
+    "login.qrDescription": "サインインしているタイムプリントアプリでこのQRコードをスキャンします",
     "login.qrConfirmed": "確認済み、ログイン中",
     "login.qrExpired": "QRコードの有効期限が切れました",
     "login.qrRefresh": "QRコードを更新",
@@ -379,7 +379,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ka": {
     "login.qrTitle": "დაასკანირეთ შესასვლელად",
-    "login.qrDescription": "ტელეფონით შედით Timeprint-ში და დაასკანერეთ ეს QR კოდი.",
+    "login.qrDescription": "დაასკანირეთ ეს QR-კოდი შესვლის დროის ანაბეჭდის აპით",
     "login.qrConfirmed": "დადასტურებულია, შესვლა",
     "login.qrExpired": "QR კოდი ვადაგასულია",
     "login.qrRefresh": "QR კოდის განახლება",
@@ -387,7 +387,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "kk-KZ": {
     "login.qrTitle": "Кіру үшін сканерлеу",
-    "login.qrDescription": "Телефоныңызда Timeprint жүйесіне кіріп, осы QR кодын сканерлеңіз.",
+    "login.qrDescription": "Бұл QR кодын кірген уақыт белгісі қолданбасымен сканерлеңіз",
     "login.qrConfirmed": "Расталды, жүйеге кіру",
     "login.qrExpired": "QR коды жарамдылық мерзімі",
     "login.qrRefresh": "QR кодын жаңарту",
@@ -403,7 +403,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "kn": {
     "login.qrTitle": "ಸೈನ್ ಇನ್ ಮಾಡಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
-    "login.qrDescription": "ಫೋನ್‌ನಲ್ಲಿ Timeprint ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ ಈ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.",
+    "login.qrDescription": "ಸೈನ್-ಇನ್ ಟೈಮ್‌ಪ್ರಿಂಟ್ ಆ್ಯಪ್‌ನೊಂದಿಗೆ ಈ QR ಕೋಡ್ ಅನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
     "login.qrConfirmed": "ದೃಢೀಕರಿಸಲಾಗಿದೆ, ಲಾಗ್ ಇನ್ ಆಗುತ್ತಿದೆ",
     "login.qrExpired": "QR ಕೋಡ್ ಅವಧಿ ಮೀರಿದೆ",
     "login.qrRefresh": "QR ಕೋಡ್ ಅನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ",
@@ -419,7 +419,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ko": {
     "login.qrTitle": "스캔하여 로그인",
-    "login.qrDescription": "휴대폰에서 Timeprint에 로그인한 후 이 QR 코드를 스캔하세요.",
+    "login.qrDescription": "로그인한 타임프린트 앱으로 이 QR 코드를 스캔하세요",
     "login.qrConfirmed": "확인됨, 로그인 중",
     "login.qrExpired": "QR 코드가 만료됨",
     "login.qrRefresh": "QR 코드 새로 고침",
@@ -427,7 +427,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ky": {
     "login.qrTitle": "Кирүү үчүн сканерлөө",
-    "login.qrDescription": "Телефонуңуздан Timeprint колдонмосуна кирип, бул QR кодду сканерлеңиз.",
+    "login.qrDescription": "Бул QR-кодду кирүү убактысы колдонмосу менен сканерлөө",
     "login.qrConfirmed": "ырасталды, кирүү",
     "login.qrExpired": "QR-код жарактуулук мөөнөтү",
     "login.qrRefresh": "QR-кодду жаңыртуу",
@@ -451,7 +451,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "lv": {
     "login.qrTitle": "Skenējiet, lai pierakstītos",
-    "login.qrDescription": "Tālrunī pierakstieties lietotnē Timeprint un skenējiet šo QR kodu.",
+    "login.qrDescription": "Skenējiet šo QR kodu, izmantojot pierakstīšanās laika plānošanas lietotni",
     "login.qrConfirmed": "APSTIPRINĀTS, pieteikšanās",
     "login.qrExpired": "QR koda derīguma termiņš ir beidzies",
     "login.qrRefresh": "Atsvaidzināt QR kodu",
@@ -459,7 +459,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "lt": {
     "login.qrTitle": "nuskaitykite, kad prisijungtumėte",
-    "login.qrDescription": "Telefone prisijunkite prie „Timeprint“ ir nuskaitykite šį QR kodą.",
+    "login.qrDescription": "nuskaitykite šį QR kodą naudodami prisijungimo laiko planavimo programėlę",
     "login.qrConfirmed": "PATVIRTINTA, prisijungiama",
     "login.qrExpired": "QR kodas nebegalioja",
     "login.qrRefresh": "atnaujinti QR kodą",
@@ -483,7 +483,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "mk": {
     "login.qrTitle": "Скенирајте за да се најавите",
-    "login.qrDescription": "Најавете се на Timeprint на телефонот и скенирајте го QR-кодов.",
+    "login.qrDescription": "Скенирајте го овој QR-код со најавената апликација за временски отпечаток",
     "login.qrConfirmed": "Потврдено, најавување",
     "login.qrExpired": "QR-кодот е истечен",
     "login.qrRefresh": "Освежете го QR-кодот",
@@ -491,7 +491,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ml": {
     "login.qrTitle": "പ്രവേശിക്കാൻ സ്കാൻ ചെയ്യുക",
-    "login.qrDescription": "ഫോണിൽ Timeprint-ൽ സൈൻ ഇൻ ചെയ്ത ശേഷം ഈ QR കോഡ് സ്‌കാൻ ചെയ്യുക.",
+    "login.qrDescription": "സൈൻ-ഇൻ ടൈംപ്രിന്റ് ആപ്പ് ഉപയോഗിച്ച് ഈ QR കോഡ് സ്കാൻ ചെയ്യുക",
     "login.qrConfirmed": "സ്ഥിരീകരിച്ചു, ലോഗിൻ ചെയ്യുന്നു",
     "login.qrExpired": "QR കോഡ് കാലഹരണപ്പെട്ടു",
     "login.qrRefresh": "QR കോഡ് പുതുക്കുക",
@@ -499,7 +499,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "mn": {
     "login.qrTitle": "Нэвтрэх сканнердах",
-    "login.qrDescription": "Утсан дээрээ Timeprint-д нэвтрээд энэ QR кодыг уншуулна уу.",
+    "login.qrDescription": "Энэ QR кодыг гарын үсэг зурсан-шинжилгээний апп-аар уншуулна уу",
     "login.qrConfirmed": "Батлагдсан, нэвтрэх",
     "login.qrExpired": "QR код дууссан",
     "login.qrRefresh": "QR кодыг шинэчлэх",
@@ -507,7 +507,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "mr": {
     "login.qrTitle": "साइन इन करण्यासाठी स्कॅन करा",
-    "login.qrDescription": "फोनवर Timeprint मध्ये साइन इन करून हा QR कोड स्कॅन करा.",
+    "login.qrDescription": "साइन इन केलेल्या टाइमप्रिंट ॲपसह हा क्यूआर कोड स्कॅन करा",
     "login.qrConfirmed": "पुष्टी, लॉग इन करणे",
     "login.qrExpired": "QR कोड कालबाह्य झाला",
     "login.qrRefresh": "QR कोड रीफ्रेश करा",
@@ -515,7 +515,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ms": {
     "login.qrTitle": "Imbas untuk log masuk",
-    "login.qrDescription": "Log masuk ke Timeprint pada telefon anda dan imbas kod QR ini.",
+    "login.qrDescription": "Imbas kod QR ini dengan Aplikasi Cetakan Masa log masuk",
     "login.qrConfirmed": "Disahkan, log masuk",
     "login.qrExpired": "Kod QR tamat tempoh",
     "login.qrRefresh": "Segar semula kod QR",
@@ -523,7 +523,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "mt": {
     "login.qrTitle": "Skennja biex tidħol",
-    "login.qrDescription": "Idħol f’Timeprint fuq il-mowbajl u skennja dan il-kodiċi QR.",
+    "login.qrDescription": "Skennja dan il-kodiċi QR bl-App tal-Ħin tal-Immarkar tal-Ħin iffirmat",
     "login.qrConfirmed": "Ikkonfermat, illoggja",
     "login.qrExpired": "Il-kodiċi QR skada",
     "login.qrRefresh": "Ġedded il-kodiċi QR",
@@ -531,7 +531,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "my": {
     "login.qrTitle": "ဝင်ရန် စကန်ဖတ်ပါ",
-    "login.qrDescription": "ဖုန်းတွင် Timeprint သို့ ဝင်ပြီး ဤ QR ကုဒ်ကို စကန်ဖတ်ပါ။",
+    "login.qrDescription": "ဤ QR ကုဒ်ကို လက်မှတ်ထိုးထားသော အချိန်မှတ် အက်ပ်ဖြင့် စကန်ဖတ်ပါ",
     "login.qrConfirmed": "အတည်ပြုပြီး ၊ ဝင်ရောက်ခြင်း",
     "login.qrExpired": "QR ကုဒ် သက်တမ်းကုန်သွားပြီ",
     "login.qrRefresh": "QR ကုဒ်ကို ပြန်ဖွင့်ပါ",
@@ -547,18 +547,18 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ne": {
     "login.qrTitle": "साइन इन गर्न स्क्यान गर्नुहोस्",
-    "login.qrDescription": "फोनमा Timeprint मा साइन इन गरेर यो QR कोड स्क्यान गर्नुहोस्।",
+    "login.qrDescription": "साइन - इन टाइमप्रिन्ट एपको साथ यो QR कोड स्क्यान गर्नुहोस्",
     "login.qrConfirmed": "पुष्टि भयो, लगइन गर्दै",
     "login.qrExpired": "QR कोडको म्याद सकियो",
     "login.qrRefresh": "QR कोड रिफ्रेस गर्नुहोस्",
     "login.qrButton": "एपबाट स्क्यान गर्नुहोस्",
   },
   "nn": {
-    "login.qrTitle": "Skann QR-koden for å logge inn",
-    "login.qrDescription": "Logg inn på Timeprint på mobilen og skann denne QR-koden.",
-    "login.qrConfirmed": "Stadfesta. Loggar inn…",
-    "login.qrExpired": "QR-koden er utgått.",
-    "login.qrRefresh": "Hent ny QR-kode",
+    "login.qrTitle": "Skann for å logge på",
+    "login.qrDescription": "Skann denne QR-koden med den påloggede Timeprint-appen",
+    "login.qrConfirmed": "Bekreftet, logger inn",
+    "login.qrExpired": "QR-koden er utløpt",
+    "login.qrRefresh": "Oppdater QR-koden",
     "login.qrButton": "Skann med appen",
   },
   "nl": {
@@ -586,16 +586,16 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
     "login.qrButton": "App kanaan scan godhaa",
   },
   "or": {
-    "login.qrTitle": "ସାଇନ୍ ଇନ୍ ପାଇଁ QR କୋଡ୍ ସ୍କାନ୍ କରନ୍ତୁ",
-    "login.qrDescription": "ଫୋନ୍‌ରେ Timeprint ରେ ସାଇନ୍ ଇନ୍ କରି ଏହି QR କୋଡ୍ ସ୍କାନ୍ କରନ୍ତୁ।",
+    "login.qrTitle": "ସାଇନଇନ କରିବା ପାଇଁ ସ୍କାନ କରନ୍ତୁ",
+    "login.qrDescription": "ଏହି QR କୋଡକୁ ସାଇନଇନ ଟାଇମପ୍ରିଣ୍ଟ ଆପ୍ ସହିତ ସ୍କାନ କରନ୍ତୁ",
     "login.qrConfirmed": "ନିଶ୍ଚିତ, ଲଗଇନ କରୁଅଛି",
-    "login.qrExpired": "QR କୋଡ୍‌ର ସମୟ ସରିଛି।",
-    "login.qrRefresh": "ନୂଆ QR କୋଡ୍ ନିଅନ୍ତୁ",
-    "login.qrButton": "QR କୋଡ୍ ସ୍କାନ୍ କରନ୍ତୁ",
+    "login.qrExpired": "QR କୋଡ଼ର ଅବଧି ସମାପ୍ତ ହୋଇଛି (_E)",
+    "login.qrRefresh": "QR କୋଡକୁ ସତେଜ କରନ୍ତୁ (_r)",
+    "login.qrButton": "App ସହିତ ସ୍କାନ କରନ୍ତୁ",
   },
   "pa": {
     "login.qrTitle": "ਸਾਈਨ ਇਨ ਕਰਨ ਲਈ ਸਕੈਨ ਕਰੋ",
-    "login.qrDescription": "ਫ਼ੋਨ ’ਤੇ Timeprint ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਕੇ ਇਹ QR ਕੋਡ ਸਕੈਨ ਕਰੋ।",
+    "login.qrDescription": "ਸਾਈਨ-ਇਨ ਟਾਈਮਪ੍ਰਿੰਟ ਐਪ ਨਾਲ ਇਸ QR ਕੋਡ ਨੂੰ ਸਕੈਨ ਕਰੋ",
     "login.qrConfirmed": "ਪੁਸ਼ਟੀ ਕੀਤੀ ਗਈ, ਲੌਗਇਨ ਕਰਨਾ",
     "login.qrExpired": "QR ਕੋਡ ਦੀ ਮਿਆਦ ਪੁੱਗ ਗਈ",
     "login.qrRefresh": "QR ਕੋਡ ਤਾਜ਼ਾ ਕਰੋ",
@@ -619,7 +619,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ps": {
     "login.qrTitle": "د ننوتلو لپاره سکین وکړئ",
-    "login.qrDescription": "په موبایل کې Timeprint ته ننوځئ او دا QR کوډ سکین کړئ.",
+    "login.qrDescription": "دا QR کوډ د لاسلیک شوي مهال ویش اپلیکیشن سره سکین کړئ",
     "login.qrConfirmed": "تایید شوی، ننوتل",
     "login.qrExpired": "د QR کوډ پای ته رسیدلی",
     "login.qrRefresh": "د QR کوډ تازه کړئ",
@@ -659,19 +659,19 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "si": {
     "login.qrTitle": "පිවිසීමට ස්කෑන් කරන්න",
-    "login.qrDescription": "දුරකථනයෙන් Timeprint වෙත පිවිස මෙම QR කේතය ස්කෑන් කරන්න.",
+    "login.qrDescription": "පුරනය වී ඇති කාල මුද් ‍ රණ යෙදුම සමඟ මෙම QR කේතය ස්කෑන් කරන්න",
     "login.qrConfirmed": "තහවුරු කර ඇත, පිවිසෙන්න",
     "login.qrExpired": "QR කේතය කල් ඉකුත් වී ඇත",
     "login.qrRefresh": "QR කේතය නැවුම් කරන්න",
     "login.qrButton": "යෙදුම සමඟ ස්කෑන් කරන්න",
   },
   "rw": {
-    "login.qrTitle": "Sikana iyi kode ya QR kugira ngo winjire",
-    "login.qrDescription": "Injira muri Timeprint kuri telefoni yawe, hanyuma usikane iyi kode ya QR.",
-    "login.qrConfirmed": "Byemejwe. Turimo kukwinjiza…",
-    "login.qrExpired": "Igihe cy’iyi kode ya QR cyarangiye.",
-    "login.qrRefresh": "Bona kode nshya ya QR",
-    "login.qrButton": "Sikana kode ya QR",
+    "login.qrTitle": "SIGN Umutwe Kuri Ifashayinjira in",
+    "login.qrDescription": "i in",
+    "login.qrConfirmed": ", Kwinjira in",
+    "login.qrExpired": "Inyandikoporogaramu Byarengeje igihe",
+    "login.qrRefresh": "Inyandikoporogaramu",
+    "login.qrButton": "i",
   },
   "sk": {
     "login.qrTitle": "Skenovaním sa prihlásite",
@@ -707,19 +707,19 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "sq": {
     "login.qrTitle": "Skano për të hyrë",
-    "login.qrDescription": "Hyni në Timeprint në telefon dhe skanoni këtë kod QR.",
+    "login.qrDescription": "Skano këtë kod QR me aplikacionin e printimit kohor të regjistruar",
     "login.qrConfirmed": "Konfirmuar, hyrja",
     "login.qrExpired": "Kodi QR skadoi",
     "login.qrRefresh": "Rifresko kodin QR",
     "login.qrButton": "Skano me aplikacionin",
   },
   "sr": {
-    "login.qrTitle": "Скенирај QR код за пријаву",
+    "login.qrTitle": "Skenirajte da biste se prijavili",
     "login.qrDescription": "Skenirajte ovaj QR kôd pomoću prijavljene aplikacije Timeprint",
-    "login.qrConfirmed": "Потврђено. Пријављивање…",
-    "login.qrExpired": "QR код је истекао.",
-    "login.qrRefresh": "Освежи QR код",
-    "login.qrButton": "Скенирај QR код",
+    "login.qrConfirmed": "Potvrđeno, prijavljivanje",
+    "login.qrExpired": "QR kôd je istekao",
+    "login.qrRefresh": "OSVEŽITE QR kôd",
+    "login.qrButton": "Skenirajte pomoću aplikacije",
   },
   "st": {
     "login.qrTitle": "Skena ho kena",
@@ -739,7 +739,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "sw": {
     "login.qrTitle": "Skani ili uingie",
-    "login.qrDescription": "Ingia katika Timeprint kwenye simu yako kisha uchanganue msimbo huu wa QR.",
+    "login.qrDescription": "Changanua msimbo huu wa QR na Programu ya Ratiba iliyoingia",
     "login.qrConfirmed": "Imethibitishwa, inaingia",
     "login.qrExpired": "Msimbo wa QR umekwisha muda wake",
     "login.qrRefresh": "Onyesha upya msimbo wa QR",
@@ -755,7 +755,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ta": {
     "login.qrTitle": "உள்நுழைய ஸ்கேன் செய்யவும்",
-    "login.qrDescription": "ஃபோனில் Timeprint இல் உள்நுழைந்து இந்த QR குறியீட்டை ஸ்கேன் செய்யவும்.",
+    "login.qrDescription": "உள்நுழைந்த காலவரிசை ஆப் மூலம் இந்த QR குறியீட்டை ஸ்கேன் செய்யவும்",
     "login.qrConfirmed": "உறுதிப்படுத்தப்பட்டது, உள்நுழைகிறது",
     "login.qrExpired": "QR குறியீடு காலாவதியானது",
     "login.qrRefresh": "QR குறியீட்டைப் புதுப்பிக்கவும்",
@@ -763,7 +763,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "te": {
     "login.qrTitle": "సైన్ ఇన్ చేయడానికి స్కాన్ చేయండి",
-    "login.qrDescription": "ఫోన్‌లో Timeprintకు సైన్ ఇన్ చేసి ఈ QR కోడ్‌ను స్కాన్ చేయండి.",
+    "login.qrDescription": "సైన్-ఇన్ టైమ్ ‌ ప్రింట్ యాప్ ‌ తో ఈ QR కోడ్ ‌ ను స్కాన్ చేయండి",
     "login.qrConfirmed": "నిర్ధారించబడింది, లాగిన్ అవుతోంది",
     "login.qrExpired": "QR కోడ్ గడువు ముగిసింది",
     "login.qrRefresh": "QR కోడ్ ‌ ను రిఫ్రెష్ చేయండి",
@@ -803,7 +803,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "tr": {
     "login.qrTitle": "Oturum açmak için tarayın",
-    "login.qrDescription": "Telefonunuzda Timeprint’e giriş yapıp bu QR kodunu tarayın.",
+    "login.qrDescription": "Oturum açmış Zaman Baskısı Uygulaması ile bu QR kodunu tarayın",
     "login.qrConfirmed": "ONAYLANDI, giriş yapılıyor",
     "login.qrExpired": "QR kodunun süresi doldu",
     "login.qrRefresh": "QR kodunu yenile",
@@ -811,7 +811,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "ur": {
     "login.qrTitle": "سائن ان کرنے کے لیے اسکین کریں",
-    "login.qrDescription": "فون پر Timeprint میں سائن ان کریں اور یہ QR کوڈ اسکین کریں۔",
+    "login.qrDescription": "سائن ان کردہ ٹائم پرنٹ ایپ کے ساتھ اس QR کوڈ کو اسکین کریں",
     "login.qrConfirmed": "تصدیق شدہ، لاگ ان",
     "login.qrExpired": "QR کوڈ کی میعاد ختم ہو گئی",
     "login.qrRefresh": "QR کوڈ ریفریش کریں",
@@ -859,7 +859,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "vi": {
     "login.qrTitle": "Quét để đăng nhập",
-    "login.qrDescription": "Đăng nhập vào Timeprint trên điện thoại rồi quét mã QR này.",
+    "login.qrDescription": "Quét mã QR này bằng Ứng dụng in thời gian đã đăng nhập",
     "login.qrConfirmed": "Đã xác nhận, đăng nhập",
     "login.qrExpired": "Mã QR đã hết hạn",
     "login.qrRefresh": "Làm mới mã QR",
@@ -875,7 +875,7 @@ export const qrLoginTranslations: Record<string, QrLoginMessages> = {
   },
   "yi": {
     "login.qrTitle": "סקענען צו זיך אריינלאגירן",
-    "login.qrDescription": "מעלדט זיך אָן אין Timeprint אויפֿן טעלעפֿאָן און סקאַנירט דעם QR־קאָד.",
+    "login.qrDescription": "סקענט דעם QR קאוד מיט דער איינגעלאגענער טייםפרינט אפליקאציע",
     "login.qrConfirmed": "באַשטעטיקט, לאָגינג אַרײַן",
     "login.qrExpired": "QR קאָד אויסגעלאָפן",
     "login.qrRefresh": "דערפרישן QR קאָד",

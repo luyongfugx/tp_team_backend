@@ -35,11 +35,7 @@ function setup() {
   const exports = {}
   vm.runInNewContext(compiled, {
     exports, Date,
-    require: (name) => {
-      if (name === "@/lib/prisma") return { prisma }
-      if (name === "./authAudit") return { denied() {}, sessionAudit() {} }
-      return require(name)
-    },
+    require: (name) => name === "@/lib/prisma" ? { prisma } : require(name),
   })
   return { auth: exports, sessions, user, prisma, writes: () => writes }
 }

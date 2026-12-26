@@ -1,4 +1,3 @@
-import publicCopy from "@/lib/publicCopy.json"
 import { qrLoginTranslations } from "@/lib/qr-login-translations"
 
 export const supportedLocales = [
@@ -505,8 +504,6 @@ type MessageKey = string
 type Messages = Record<MessageKey, string>
 
 const localeAliases: Record<string, AppLocale> = {
-  in: "id", iw: "he", ji: "yi", no: "nb", tl: "fil",
-  kk: "kk-KZ", km: "km-KH", lo: "lo-LA",
   en: "en",
   "en-us": "en",
   "en-gb": "en",
@@ -577,6 +574,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "Verification failed",
     "common.loading": "Loading...",
     "mail.verification.subject": "Timeprint Verification Code",
+    "mail.verification.text": "Your Timeprint verification code is {code}. This code is valid for the next 5 minutes and can only be used once.",
+    "mail.verification.valid": "This code is valid for the next 5 minutes and can only be used once.",
     "mail.verification.ignore": "If you didn't request this code, please ignore this email.",
     "mail.verification.team": "The Timeprint Team",
     "mail.invite.subject": "{inviterName} added you to {groupName}",
@@ -606,7 +605,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "Log in / Sign up",
     "login.titleCode": "Enter verification code",
     "login.descEmail": "Enter your email and we will send a 6-digit code",
+    "login.descCode": "Code sent to {email}",
     "login.emailLabel": "Email address",
+    "login.sendCode": "Send code",
     "login.verifying": "Verifying...",
     "login.resend": "Resend code",
     "login.resendAfter": "Resend in {seconds}s",
@@ -646,6 +647,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "验证失败",
     "common.loading": "正在加载...",
     "mail.verification.subject": "Timeprint 验证码",
+    "mail.verification.text": "您的 Timeprint 验证码是 {code}。此验证码 5 分钟内有效，且只能使用一次。",
+    "mail.verification.valid": "此验证码 5 分钟内有效，且只能使用一次。",
     "mail.verification.ignore": "如果不是您本人请求此验证码，请忽略这封邮件。",
     "mail.verification.team": "Timeprint 团队",
     "mail.invite.subject": "{inviterName} 把您加入 {groupName}团队",
@@ -675,7 +678,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "登录 / 注册",
     "login.titleCode": "输入验证码",
     "login.descEmail": "输入邮箱，我们将向你发送 6 位验证码",
+    "login.descCode": "验证码已发送至 {email}",
     "login.emailLabel": "邮箱地址",
+    "login.sendCode": "发送验证码",
     "login.verifying": "验证中...",
     "login.resend": "重新发送验证码",
     "login.resendAfter": "{seconds}s 后重新发送",
@@ -715,6 +720,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "驗證失敗",
     "common.loading": "載入中...",
     "mail.verification.subject": "Timeprint 驗證碼",
+    "mail.verification.text": "您的 Timeprint 驗證碼是 {code}。此驗證碼 5 分鐘內有效，且只能使用一次。",
+    "mail.verification.valid": "此驗證碼 5 分鐘內有效，且只能使用一次。",
     "mail.verification.ignore": "如果不是您本人要求此驗證碼，請忽略這封電子郵件。",
     "mail.verification.team": "Timeprint 團隊",
     "mail.invite.subject": "{inviterName} 已將您加入 {groupName}團隊",
@@ -744,7 +751,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "登入 / 註冊",
     "login.titleCode": "輸入驗證碼",
     "login.descEmail": "輸入電子郵件，我們會傳送 6 位數驗證碼",
+    "login.descCode": "驗證碼已傳送至 {email}",
     "login.emailLabel": "電子郵件地址",
+    "login.sendCode": "傳送驗證碼",
     "login.verifying": "驗證中...",
     "login.resend": "重新傳送驗證碼",
     "login.resendAfter": "{seconds}s 後重新傳送",
@@ -784,6 +793,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "ยืนยันไม่สำเร็จ",
     "common.loading": "กำลังโหลด...",
     "mail.verification.subject": "รหัสยืนยัน Timeprint",
+    "mail.verification.text": "รหัสยืนยัน Timeprint ของคุณคือ {code} รหัสนี้ใช้ได้ภายใน 5 นาที และใช้ได้เพียงครั้งเดียว",
+    "mail.verification.valid": "รหัสนี้ใช้ได้ภายใน 5 นาที และใช้ได้เพียงครั้งเดียว",
     "mail.verification.ignore": "หากคุณไม่ได้ขอรหัสนี้ โปรดละเว้นอีเมลนี้",
     "mail.verification.team": "ทีม Timeprint",
     "mail.invite.subject": "{inviterName} เพิ่มคุณเข้าทีม {groupName}",
@@ -813,7 +824,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "เข้าสู่ระบบ / สมัคร",
     "login.titleCode": "ป้อนรหัสยืนยัน",
     "login.descEmail": "ป้อนอีเมลของคุณ แล้วเราจะส่งรหัส 6 หลัก",
+    "login.descCode": "ส่งรหัสไปที่ {email} แล้ว",
     "login.emailLabel": "ที่อยู่อีเมล",
+    "login.sendCode": "ส่งรหัส",
     "login.verifying": "กำลังยืนยัน...",
     "login.resend": "ส่งรหัสอีกครั้ง",
     "login.resendAfter": "ส่งอีกครั้งใน {seconds}s",
@@ -853,6 +866,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "Xác minh thất bại",
     "common.loading": "Đang tải...",
     "mail.verification.subject": "Mã xác minh Timeprint",
+    "mail.verification.text": "Mã xác minh Timeprint của bạn là {code}. Mã này có hiệu lực trong 5 phút và chỉ dùng được một lần.",
+    "mail.verification.valid": "Mã này có hiệu lực trong 5 phút và chỉ dùng được một lần.",
     "mail.verification.ignore": "Nếu bạn không yêu cầu mã này, vui lòng bỏ qua email này.",
     "mail.verification.team": "Nhóm Timeprint",
     "mail.invite.subject": "{inviterName} đã thêm bạn vào {groupName}",
@@ -882,7 +897,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "Đăng nhập / Đăng ký",
     "login.titleCode": "Nhập mã xác minh",
     "login.descEmail": "Nhập email, chúng tôi sẽ gửi mã 6 chữ số",
+    "login.descCode": "Đã gửi mã đến {email}",
     "login.emailLabel": "Địa chỉ email",
+    "login.sendCode": "Gửi mã",
     "login.verifying": "Đang xác minh...",
     "login.resend": "Gửi lại mã",
     "login.resendAfter": "Gửi lại sau {seconds}s",
@@ -922,6 +939,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "Verifikasi gagal",
     "common.loading": "Memuat...",
     "mail.verification.subject": "Kode Verifikasi Timeprint",
+    "mail.verification.text": "Kode verifikasi Timeprint Anda adalah {code}. Kode ini berlaku selama 5 menit dan hanya dapat digunakan sekali.",
+    "mail.verification.valid": "Kode ini berlaku selama 5 menit dan hanya dapat digunakan sekali.",
     "mail.verification.ignore": "Jika Anda tidak meminta kode ini, abaikan email ini.",
     "mail.verification.team": "Tim Timeprint",
     "mail.invite.subject": "{inviterName} menambahkan Anda ke {groupName}",
@@ -951,7 +970,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "Masuk / Daftar",
     "login.titleCode": "Masukkan kode verifikasi",
     "login.descEmail": "Masukkan email, kami akan mengirim kode 6 digit",
+    "login.descCode": "Kode dikirim ke {email}",
     "login.emailLabel": "Alamat email",
+    "login.sendCode": "Kirim kode",
     "login.verifying": "Memverifikasi...",
     "login.resend": "Kirim ulang kode",
     "login.resendAfter": "Kirim ulang dalam {seconds}s",
@@ -991,6 +1012,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "Pengesahan gagal",
     "common.loading": "Memuatkan...",
     "mail.verification.subject": "Kod Pengesahan Timeprint",
+    "mail.verification.text": "Kod pengesahan Timeprint anda ialah {code}. Kod ini sah selama 5 minit dan hanya boleh digunakan sekali.",
+    "mail.verification.valid": "Kod ini sah selama 5 minit dan hanya boleh digunakan sekali.",
     "mail.verification.ignore": "Jika anda tidak meminta kod ini, sila abaikan e-mel ini.",
     "mail.verification.team": "Pasukan Timeprint",
     "mail.invite.subject": "{inviterName} menambahkan anda ke {groupName}",
@@ -1020,7 +1043,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "Log masuk / Daftar",
     "login.titleCode": "Masukkan kod pengesahan",
     "login.descEmail": "Masukkan e-mel anda, kami akan menghantar kod 6 digit",
+    "login.descCode": "Kod dihantar ke {email}",
     "login.emailLabel": "Alamat e-mel",
+    "login.sendCode": "Hantar kod",
     "login.verifying": "Mengesahkan...",
     "login.resend": "Hantar semula kod",
     "login.resendAfter": "Hantar semula dalam {seconds}s",
@@ -1060,6 +1085,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "Falha na verificação",
     "common.loading": "Carregando...",
     "mail.verification.subject": "Código de verificação Timeprint",
+    "mail.verification.text": "Seu código de verificação Timeprint é {code}. Este código é válido por 5 minutos e só pode ser usado uma vez.",
+    "mail.verification.valid": "Este código é válido por 5 minutos e só pode ser usado uma vez.",
     "mail.verification.ignore": "Se você não solicitou este código, ignore este e-mail.",
     "mail.verification.team": "Equipe Timeprint",
     "mail.invite.subject": "{inviterName} adicionou você a {groupName}",
@@ -1089,7 +1116,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "Entrar / Cadastrar",
     "login.titleCode": "Digite o código de verificação",
     "login.descEmail": "Digite seu e-mail e enviaremos um código de 6 dígitos",
+    "login.descCode": "Código enviado para {email}",
     "login.emailLabel": "Endereço de e-mail",
+    "login.sendCode": "Enviar código",
     "login.verifying": "Verificando...",
     "login.resend": "Reenviar código",
     "login.resendAfter": "Reenviar em {seconds}s",
@@ -1129,6 +1158,8 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "common.verifyFailed": "La verificación falló",
     "common.loading": "Cargando...",
     "mail.verification.subject": "Código de verificación de Timeprint",
+    "mail.verification.text": "Tu código de verificación de Timeprint es {code}. Este código es válido durante 5 minutos y solo se puede usar una vez.",
+    "mail.verification.valid": "Este código es válido durante 5 minutos y solo se puede usar una vez.",
     "mail.verification.ignore": "Si no solicitaste este código, ignora este correo.",
     "mail.verification.team": "El equipo de Timeprint",
     "mail.invite.subject": "{inviterName} te agregó a {groupName}",
@@ -1158,7 +1189,9 @@ const dictionaries: Record<string, Messages> & { en: Messages; "zh-Hans": Messag
     "login.titleEmail": "Iniciar sesión / Registrarse",
     "login.titleCode": "Introduce el código de verificación",
     "login.descEmail": "Introduce tu correo y enviaremos un código de 6 dígitos",
+    "login.descCode": "Código enviado a {email}",
     "login.emailLabel": "Correo electrónico",
+    "login.sendCode": "Enviar código",
     "login.verifying": "Verificando...",
     "login.resend": "Reenviar código",
     "login.resendAfter": "Reenviar en {seconds}s",
@@ -1518,7 +1551,9 @@ Object.assign(dictionaries.ja, {
   "login.titleEmail": "ログイン / 登録",
   "login.titleCode": "認証コードを入力",
   "login.descEmail": "メールアドレスを入力すると、6桁の認証コードを送信します",
+  "login.descCode": "{email} にコードを送信しました",
   "login.emailLabel": "メールアドレス",
+  "login.sendCode": "認証コードを送信",
   "login.verifying": "認証中...",
   "login.resend": "認証コードを再送信",
   "login.resendAfter": "{seconds}秒後に再送信",
@@ -1539,7 +1574,9 @@ Object.assign(dictionaries.ko, {
   "login.titleEmail": "로그인 / 가입",
   "login.titleCode": "인증 코드 입력",
   "login.descEmail": "이메일을 입력하면 6자리 인증 코드를 보내드립니다",
+  "login.descCode": "{email}로 코드가 전송되었습니다",
   "login.emailLabel": "이메일 주소",
+  "login.sendCode": "인증 코드 보내기",
   "login.verifying": "인증 중...",
   "login.resend": "인증 코드 다시 보내기",
   "login.resendAfter": "{seconds}초 후 다시 보내기",
@@ -1560,7 +1597,9 @@ Object.assign(dictionaries.ar, {
   "login.titleEmail": "تسجيل الدخول / إنشاء حساب",
   "login.titleCode": "أدخل رمز التحقق",
   "login.descEmail": "أدخل بريدك الإلكتروني وسنرسل رمزًا مكونًا من 6 أرقام",
+  "login.descCode": "تم إرسال الرمز إلى {email}",
   "login.emailLabel": "عنوان البريد الإلكتروني",
+  "login.sendCode": "إرسال رمز التحقق",
   "login.verifying": "جار التحقق...",
   "login.resend": "إعادة إرسال الرمز",
   "login.resendAfter": "إعادة الإرسال بعد {seconds} ث",
@@ -1581,7 +1620,9 @@ Object.assign(dictionaries.de, {
   "login.titleEmail": "Anmelden / Registrieren",
   "login.titleCode": "Bestätigungscode eingeben",
   "login.descEmail": "Gib deine E-Mail-Adresse ein, wir senden dir einen 6-stelligen Code",
+  "login.descCode": "Code an {email} gesendet",
   "login.emailLabel": "E-Mail-Adresse",
+  "login.sendCode": "Bestätigungscode senden",
   "login.verifying": "Wird bestätigt...",
   "login.resend": "Code erneut senden",
   "login.resendAfter": "Erneut senden in {seconds}s",
@@ -1602,7 +1643,9 @@ Object.assign(dictionaries.fr, {
   "login.titleEmail": "Connexion / Inscription",
   "login.titleCode": "Saisir le code de vérification",
   "login.descEmail": "Saisissez votre e-mail et nous vous enverrons un code à 6 chiffres",
+  "login.descCode": "Code envoyé à {email}",
   "login.emailLabel": "Adresse e-mail",
+  "login.sendCode": "Envoyer le code",
   "login.verifying": "Vérification...",
   "login.resend": "Renvoyer le code",
   "login.resendAfter": "Renvoyer dans {seconds}s",
@@ -1623,7 +1666,9 @@ Object.assign(dictionaries.it, {
   "login.titleEmail": "Accedi / Registrati",
   "login.titleCode": "Inserisci il codice di verifica",
   "login.descEmail": "Inserisci la tua email e ti invieremo un codice a 6 cifre",
+  "login.descCode": "Codice inviato a {email}",
   "login.emailLabel": "Indirizzo email",
+  "login.sendCode": "Invia codice",
   "login.verifying": "Verifica in corso...",
   "login.resend": "Invia di nuovo il codice",
   "login.resendAfter": "Invia di nuovo tra {seconds}s",
@@ -1631,6 +1676,8 @@ Object.assign(dictionaries.it, {
 
 Object.assign(dictionaries.ja, {
   "mail.verification.subject": "Timeprint 認証コード",
+  "mail.verification.text": "あなたの Timeprint 認証コードは {code} です。このコードは5分間有効で、一度だけ使用できます。",
+  "mail.verification.valid": "このコードは5分間有効で、一度だけ使用できます。",
   "mail.verification.ignore": "このコードをリクエストしていない場合は、このメールを無視してください。",
   "mail.verification.team": "Timeprint チーム",
   "mail.invite.subject": "{inviterName} があなたを {groupName} に追加しました",
@@ -1781,6 +1828,8 @@ Object.assign(dictionaries.ja, {
 
 Object.assign(dictionaries.ko, {
   "mail.verification.subject": "Timeprint 인증 코드",
+  "mail.verification.text": "Timeprint 인증 코드는 {code}입니다. 이 코드는 5분 동안 유효하며 한 번만 사용할 수 있습니다.",
+  "mail.verification.valid": "이 코드는 5분 동안 유효하며 한 번만 사용할 수 있습니다.",
   "mail.verification.ignore": "이 코드를 요청하지 않았다면 이 이메일을 무시하세요.",
   "mail.verification.team": "Timeprint 팀",
   "mail.invite.subject": "{inviterName}님이 {groupName}에 초대했습니다",
@@ -1931,6 +1980,8 @@ Object.assign(dictionaries.ko, {
 
 Object.assign(dictionaries.de, {
   "mail.verification.subject": "Timeprint-Bestätigungscode",
+  "mail.verification.text": "Dein Timeprint-Bestätigungscode ist {code}. Dieser Code ist 5 Minuten gültig und kann nur einmal verwendet werden.",
+  "mail.verification.valid": "Dieser Code ist 5 Minuten gültig und kann nur einmal verwendet werden.",
   "mail.verification.ignore": "Wenn du diesen Code nicht angefordert hast, ignoriere diese E-Mail bitte.",
   "mail.verification.team": "Das Timeprint-Team",
   "mail.invite.subject": "{inviterName} hat dich zu {groupName} hinzugefügt",
@@ -2081,6 +2132,8 @@ Object.assign(dictionaries.de, {
 
 Object.assign(dictionaries.fr, {
   "mail.verification.subject": "Code de vérification Timeprint",
+  "mail.verification.text": "Votre code de vérification Timeprint est {code}. Ce code est valable 5 minutes et ne peut être utilisé qu’une fois.",
+  "mail.verification.valid": "Ce code est valable 5 minutes et ne peut être utilisé qu’une fois.",
   "mail.verification.ignore": "Si vous n’avez pas demandé ce code, ignorez cet e-mail.",
   "mail.verification.team": "L’équipe Timeprint",
   "mail.invite.subject": "{inviterName} vous a ajouté à {groupName}",
@@ -2231,6 +2284,8 @@ Object.assign(dictionaries.fr, {
 
 Object.assign(dictionaries.it, {
   "mail.verification.subject": "Codice di verifica Timeprint",
+  "mail.verification.text": "Il tuo codice di verifica Timeprint è {code}. Questo codice è valido per 5 minuti e può essere usato una sola volta.",
+  "mail.verification.valid": "Questo codice è valido per 5 minuti e può essere usato una sola volta.",
   "mail.verification.ignore": "Se non hai richiesto questo codice, ignora questa email.",
   "mail.verification.team": "Il team Timeprint",
   "mail.invite.subject": "{inviterName} ti ha aggiunto a {groupName}",
@@ -2381,6 +2436,8 @@ Object.assign(dictionaries.it, {
 
 Object.assign(dictionaries.ar, {
   "mail.verification.subject": "رمز تحقق Timeprint",
+  "mail.verification.text": "رمز تحقق Timeprint الخاص بك هو {code}. هذا الرمز صالح لمدة 5 دقائق ويمكن استخدامه مرة واحدة فقط.",
+  "mail.verification.valid": "هذا الرمز صالح لمدة 5 دقائق ويمكن استخدامه مرة واحدة فقط.",
   "mail.verification.ignore": "إذا لم تطلب هذا الرمز، يرجى تجاهل هذا البريد.",
   "mail.verification.team": "فريق Timeprint",
   "mail.invite.subject": "أضافك {inviterName} إلى {groupName}",
@@ -2542,6 +2599,8 @@ Object.assign(dictionaries.fa, dictionaries.en, {
   "common.verifyFailed": "تأیید ناموفق بود",
   "common.loading": "در حال بارگذاری...",
   "mail.verification.subject": "کد تأیید Timeprint",
+  "mail.verification.text": "کد تأیید Timeprint شما {code} است. این کد تا 5 دقیقه معتبر است و فقط یک بار قابل استفاده است.",
+  "mail.verification.valid": "این کد تا 5 دقیقه معتبر است و فقط یک بار قابل استفاده است.",
   "mail.verification.ignore": "اگر این کد را درخواست نکرده‌اید، این ایمیل را نادیده بگیرید.",
   "mail.verification.team": "تیم Timeprint",
   "mail.invite.subject": "{inviterName} شما را به {groupName} اضافه کرد",
@@ -2571,7 +2630,9 @@ Object.assign(dictionaries.fa, dictionaries.en, {
   "login.titleEmail": "ورود / ثبت‌نام",
   "login.titleCode": "کد تأیید را وارد کنید",
   "login.descEmail": "ایمیل خود را وارد کنید تا کد 6 رقمی ارسال کنیم",
+  "login.descCode": "کد به {email} ارسال شد",
   "login.emailLabel": "نشانی ایمیل",
+  "login.sendCode": "ارسال کد",
   "login.verifying": "در حال تأیید...",
   "login.resend": "ارسال دوباره کد",
   "login.resendAfter": "ارسال دوباره تا {seconds} ثانیه",
@@ -2677,6 +2738,8 @@ Object.assign(dictionaries.ru, dictionaries.en, {
   "common.verifyFailed": "Проверка не удалась",
   "common.loading": "Загрузка...",
   "mail.verification.subject": "Код подтверждения Timeprint",
+  "mail.verification.text": "Ваш код подтверждения Timeprint: {code}. Код действует 5 минут и может быть использован только один раз.",
+  "mail.verification.valid": "Код действует 5 минут и может быть использован только один раз.",
   "mail.verification.ignore": "Если вы не запрашивали этот код, проигнорируйте это письмо.",
   "mail.verification.team": "Команда Timeprint",
   "mail.invite.subject": "{inviterName} добавил вас в {groupName}",
@@ -2706,7 +2769,9 @@ Object.assign(dictionaries.ru, dictionaries.en, {
   "login.titleEmail": "Вход / Регистрация",
   "login.titleCode": "Введите код подтверждения",
   "login.descEmail": "Введите email, и мы отправим 6-значный код",
+  "login.descCode": "Код отправлен на {email}",
   "login.emailLabel": "Адрес электронной почты",
+  "login.sendCode": "Отправить код",
   "login.verifying": "Проверка...",
   "login.resend": "Отправить код снова",
   "login.resendAfter": "Повторная отправка через {seconds} с",
@@ -2811,7 +2876,9 @@ Object.assign(dictionaries.uk, dictionaries.ru, {
   "login.titleEmail": "Вхід / Реєстрація",
   "login.titleCode": "Введіть код підтвердження",
   "login.descEmail": "Введіть email, і ми надішлемо 6-значний код",
+  "login.descCode": "Код надіслано на {email}",
   "login.emailLabel": "Адреса електронної пошти",
+  "login.sendCode": "Надіслати код",
   "login.verifying": "Перевірка...",
   "login.resend": "Надіслати код повторно",
   "login.resendAfter": "Повторне надсилання через {seconds} с",
@@ -2883,6 +2950,8 @@ Object.assign(dictionaries.hi, dictionaries.en, {
   "common.verifyFailed": "सत्यापन विफल रहा",
   "common.loading": "लोड हो रहा है...",
   "mail.verification.subject": "Timeprint सत्यापन कोड",
+  "mail.verification.text": "आपका Timeprint सत्यापन कोड {code} है। यह कोड अगले 5 मिनट तक मान्य है और केवल एक बार उपयोग किया जा सकता है।",
+  "mail.verification.valid": "यह कोड अगले 5 मिनट तक मान्य है और केवल एक बार उपयोग किया जा सकता है।",
   "mail.verification.ignore": "अगर आपने यह कोड नहीं मांगा है, तो कृपया इस ईमेल को अनदेखा करें।",
   "mail.verification.team": "Timeprint टीम",
   "mail.invite.subject": "{inviterName} ने आपको {groupName} में जोड़ा",
@@ -2909,7 +2978,9 @@ Object.assign(dictionaries.hi, dictionaries.en, {
   "login.titleEmail": "लॉग इन / साइन अप",
   "login.titleCode": "सत्यापन कोड दर्ज करें",
   "login.descEmail": "अपना ईमेल दर्ज करें, हम 6 अंकों का कोड भेजेंगे",
+  "login.descCode": "कोड {email} पर भेजा गया",
   "login.emailLabel": "ईमेल पता",
+  "login.sendCode": "कोड भेजें",
   "login.verifying": "सत्यापित हो रहा है...",
   "login.resend": "कोड फिर भेजें",
   "login.resendAfter": "{seconds} सेकंड में फिर भेजें",
@@ -2987,6 +3058,8 @@ Object.assign(dictionaries.zu, dictionaries.en, {
   "common.verifyFailed": "Ukuqinisekisa kwehlulekile",
   "common.loading": "Iyalayisha...",
   "mail.verification.subject": "Ikhodi yokuqinisekisa ye-Timeprint",
+  "mail.verification.text": "Ikhodi yakho yokuqinisekisa ye-Timeprint ngu-{code}. Le khodi isebenza imizuzu engu-5 futhi ingasetshenziswa kanye kuphela.",
+  "mail.verification.valid": "Le khodi isebenza imizuzu engu-5 futhi ingasetshenziswa kanye kuphela.",
   "mail.verification.ignore": "Uma ungacelanga le khodi, sicela ungayinaki le imeyili.",
   "mail.verification.team": "Ithimba le-Timeprint",
   "mail.invite.subject": "{inviterName} ukungeze ku-{groupName}",
@@ -3012,7 +3085,9 @@ Object.assign(dictionaries.zu, dictionaries.en, {
   "login.titleEmail": "Ngena / Bhalisa",
   "login.titleCode": "Faka ikhodi yokuqinisekisa",
   "login.descEmail": "Faka i-imeyili yakho, sizothumela ikhodi enamadijithi angu-6",
+  "login.descCode": "Ikhodi ithunyelwe ku-{email}",
   "login.emailLabel": "Ikheli le-imeyili",
+  "login.sendCode": "Thumela ikhodi",
   "login.verifying": "Iyaqinisekisa...",
   "login.resend": "Thumela ikhodi futhi",
   "login.resendAfter": "Thumela futhi ngemva kwemizuzwana engu-{seconds}",
@@ -3087,6 +3162,8 @@ Object.assign(dictionaries.ro, dictionaries.en, {
   "common.verifyFailed": "Verificarea a eșuat",
   "common.loading": "Se încarcă...",
   "mail.verification.subject": "Cod de verificare Timeprint",
+  "mail.verification.text": "Codul tău de verificare Timeprint este {code}. Codul este valabil 5 minute și poate fi folosit o singură dată.",
+  "mail.verification.valid": "Codul este valabil 5 minute și poate fi folosit o singură dată.",
   "mail.verification.ignore": "Dacă nu ai cerut acest cod, ignoră acest e-mail.",
   "mail.verification.team": "Echipa Timeprint",
   "mail.invite.subject": "{inviterName} te-a adăugat în {groupName}",
@@ -3114,7 +3191,9 @@ Object.assign(dictionaries.ro, dictionaries.en, {
   "login.titleEmail": "Autentificare / Înregistrare",
   "login.titleCode": "Introdu codul de verificare",
   "login.descEmail": "Introdu e-mailul și îți vom trimite un cod din 6 cifre",
+  "login.descCode": "Cod trimis la {email}",
   "login.emailLabel": "Adresă de e-mail",
+  "login.sendCode": "Trimite codul",
   "login.verifying": "Se verifică...",
   "login.resend": "Retrimite codul",
   "login.resendAfter": "Retrimite în {seconds}s",
@@ -3198,6 +3277,8 @@ Object.assign(dictionaries.nl, dictionaries.en, {
   "common.verifyFailed": "Verificatie mislukt",
   "common.loading": "Laden...",
   "mail.verification.subject": "Timeprint-verificatiecode",
+  "mail.verification.text": "Je Timeprint-verificatiecode is {code}. Deze code is 5 minuten geldig en kan maar één keer worden gebruikt.",
+  "mail.verification.valid": "Deze code is 5 minuten geldig en kan maar één keer worden gebruikt.",
   "mail.verification.ignore": "Als je deze code niet hebt aangevraagd, negeer deze e-mail dan.",
   "mail.verification.team": "Het Timeprint-team",
   "mail.invite.subject": "{inviterName} heeft je toegevoegd aan {groupName}",
@@ -3225,7 +3306,9 @@ Object.assign(dictionaries.nl, dictionaries.en, {
   "login.titleEmail": "Inloggen / Registreren",
   "login.titleCode": "Voer verificatiecode in",
   "login.descEmail": "Voer je e-mail in en we sturen een 6-cijferige code",
+  "login.descCode": "Code verzonden naar {email}",
   "login.emailLabel": "E-mailadres",
+  "login.sendCode": "Code verzenden",
   "login.verifying": "Verifiëren...",
   "login.resend": "Code opnieuw verzenden",
   "login.resendAfter": "Opnieuw verzenden over {seconds}s",
@@ -3759,8 +3842,11 @@ Object.assign(dictionaries.en, {
   "login.freeStart": "Start for free",
   "login.or": "or",
   "login.continue": "Continue",
+  "login.emailLogin": "Email verification code login",
+  "login.sendingEmailCode": "Sending email verification code...",
   "login.googleLoading": "Signing in with Google...",
   "login.googleUnavailable": "Google sign-in is not configured",
+  "login.googleFailed": "Google sign-in failed",
 })
 
 Object.assign(dictionaries["zh-Hans"], {
@@ -3775,8 +3861,11 @@ Object.assign(dictionaries["zh-Hans"], {
   "login.freeStart": "免费开始使用",
   "login.or": "或",
   "login.continue": "继续使用",
+  "login.emailLogin": "邮箱验证码登陆",
+  "login.sendingEmailCode": "正在发送邮箱验证码",
   "login.googleLoading": "正在使用 Google 登录...",
   "login.googleUnavailable": "Google 登录未配置",
+  "login.googleFailed": "Google 登录失败",
 })
 
 Object.assign(dictionaries["zh-Hant"], {
@@ -3791,8 +3880,11 @@ Object.assign(dictionaries["zh-Hant"], {
   "login.freeStart": "免費開始使用",
   "login.or": "或",
   "login.continue": "繼續使用",
+  "login.emailLogin": "電子郵件驗證碼登入",
+  "login.sendingEmailCode": "正在傳送電子郵件驗證碼",
   "login.googleLoading": "正在使用 Google 登入...",
   "login.googleUnavailable": "Google 登入未設定",
+  "login.googleFailed": "Google 登入失敗",
 })
 
 Object.assign(dictionaries.ja, {
@@ -3804,8 +3896,11 @@ Object.assign(dictionaries.ja, {
   "login.freeStart": "無料で始める",
   "login.or": "または",
   "login.continue": "続行",
+  "login.emailLogin": "メール認証コードでログイン",
+  "login.sendingEmailCode": "メール認証コードを送信中...",
   "login.googleLoading": "Googleでログイン中...",
   "login.googleUnavailable": "Googleログインが設定されていません",
+  "login.googleFailed": "Googleログインに失敗しました",
 })
 
 Object.assign(dictionaries.ko, {
@@ -3817,8 +3912,11 @@ Object.assign(dictionaries.ko, {
   "login.freeStart": "무료로 시작하기",
   "login.or": "또는",
   "login.continue": "계속 사용",
+  "login.emailLogin": "이메일 인증 코드 로그인",
+  "login.sendingEmailCode": "이메일 인증 코드를 보내는 중...",
   "login.googleLoading": "Google로 로그인 중...",
   "login.googleUnavailable": "Google 로그인이 설정되지 않았습니다",
+  "login.googleFailed": "Google 로그인 실패",
 })
 
 Object.assign(dictionaries.vi, {
@@ -3830,8 +3928,11 @@ Object.assign(dictionaries.vi, {
   "login.freeStart": "Bắt đầu miễn phí",
   "login.or": "hoặc",
   "login.continue": "Tiếp tục",
+  "login.emailLogin": "Đăng nhập bằng mã email",
+  "login.sendingEmailCode": "Đang gửi mã xác minh email...",
   "login.googleLoading": "Đang đăng nhập bằng Google...",
   "login.googleUnavailable": "Chưa cấu hình đăng nhập Google",
+  "login.googleFailed": "Đăng nhập Google thất bại",
 })
 
 Object.assign(dictionaries.th, {
@@ -3843,8 +3944,11 @@ Object.assign(dictionaries.th, {
   "login.freeStart": "เริ่มใช้ฟรี",
   "login.or": "หรือ",
   "login.continue": "ดำเนินการต่อ",
+  "login.emailLogin": "เข้าสู่ระบบด้วยรหัสอีเมล",
+  "login.sendingEmailCode": "กำลังส่งรหัสยืนยันอีเมล...",
   "login.googleLoading": "กำลังเข้าสู่ระบบด้วย Google...",
   "login.googleUnavailable": "ยังไม่ได้ตั้งค่า Google Login",
+  "login.googleFailed": "เข้าสู่ระบบ Google ไม่สำเร็จ",
 })
 
 Object.assign(dictionaries.id, {
@@ -3856,8 +3960,11 @@ Object.assign(dictionaries.id, {
   "login.freeStart": "Mulai gratis",
   "login.or": "atau",
   "login.continue": "Lanjutkan",
+  "login.emailLogin": "Login kode email",
+  "login.sendingEmailCode": "Mengirim kode verifikasi email...",
   "login.googleLoading": "Masuk dengan Google...",
   "login.googleUnavailable": "Login Google belum dikonfigurasi",
+  "login.googleFailed": "Login Google gagal",
 })
 
 Object.assign(dictionaries.ms, {
@@ -3869,8 +3976,11 @@ Object.assign(dictionaries.ms, {
   "login.freeStart": "Mula percuma",
   "login.or": "atau",
   "login.continue": "Teruskan",
+  "login.emailLogin": "Log masuk kod e-mel",
+  "login.sendingEmailCode": "Sedang menghantar kod pengesahan e-mel...",
   "login.googleLoading": "Sedang log masuk dengan Google...",
   "login.googleUnavailable": "Log masuk Google belum dikonfigurasi",
+  "login.googleFailed": "Log masuk Google gagal",
 })
 
 Object.assign(dictionaries.es, {
@@ -3882,8 +3992,11 @@ Object.assign(dictionaries.es, {
   "login.freeStart": "Empieza gratis",
   "login.or": "o",
   "login.continue": "Continuar",
+  "login.emailLogin": "Iniciar con código por email",
+  "login.sendingEmailCode": "Enviando código de verificación por email...",
   "login.googleLoading": "Iniciando sesión con Google...",
   "login.googleUnavailable": "El inicio con Google no está configurado",
+  "login.googleFailed": "Error al iniciar sesión con Google",
 })
 
 Object.assign(dictionaries.pt, {
@@ -3895,8 +4008,11 @@ Object.assign(dictionaries.pt, {
   "login.freeStart": "Comece grátis",
   "login.or": "ou",
   "login.continue": "Continuar",
+  "login.emailLogin": "Login com código por e-mail",
+  "login.sendingEmailCode": "Enviando código de verificação por e-mail...",
   "login.googleLoading": "Entrando com Google...",
   "login.googleUnavailable": "Login com Google não configurado",
+  "login.googleFailed": "Falha no login com Google",
 })
 
 Object.assign(dictionaries.ar, {
@@ -3908,8 +4024,11 @@ Object.assign(dictionaries.ar, {
   "login.freeStart": "ابدأ مجانًا",
   "login.or": "أو",
   "login.continue": "متابعة",
+  "login.emailLogin": "تسجيل الدخول برمز البريد",
+  "login.sendingEmailCode": "جار إرسال رمز التحقق بالبريد...",
   "login.googleLoading": "جار تسجيل الدخول باستخدام Google...",
   "login.googleUnavailable": "لم يتم إعداد تسجيل الدخول عبر Google",
+  "login.googleFailed": "فشل تسجيل الدخول عبر Google",
 })
 
 Object.assign(dictionaries.de, {
@@ -3921,8 +4040,11 @@ Object.assign(dictionaries.de, {
   "login.freeStart": "Kostenlos starten",
   "login.or": "oder",
   "login.continue": "Weiter",
+  "login.emailLogin": "Login mit E-Mail-Code",
+  "login.sendingEmailCode": "E-Mail-Bestätigungscode wird gesendet...",
   "login.googleLoading": "Anmeldung mit Google...",
   "login.googleUnavailable": "Google-Anmeldung ist nicht konfiguriert",
+  "login.googleFailed": "Google-Anmeldung fehlgeschlagen",
 })
 
 Object.assign(dictionaries.fr, {
@@ -3934,8 +4056,11 @@ Object.assign(dictionaries.fr, {
   "login.freeStart": "Commencer gratuitement",
   "login.or": "ou",
   "login.continue": "Continuer",
+  "login.emailLogin": "Connexion par code e-mail",
+  "login.sendingEmailCode": "Envoi du code de vérification e-mail...",
   "login.googleLoading": "Connexion avec Google...",
   "login.googleUnavailable": "La connexion Google n'est pas configurée",
+  "login.googleFailed": "Échec de la connexion Google",
 })
 
 Object.assign(dictionaries.it, {
@@ -3947,8 +4072,11 @@ Object.assign(dictionaries.it, {
   "login.freeStart": "Inizia gratis",
   "login.or": "oppure",
   "login.continue": "Continua",
+  "login.emailLogin": "Accesso con codice email",
+  "login.sendingEmailCode": "Invio del codice di verifica email...",
   "login.googleLoading": "Accesso con Google...",
   "login.googleUnavailable": "Accesso Google non configurato",
+  "login.googleFailed": "Accesso Google non riuscito",
 })
 
 Object.assign(dictionaries.fa, {
@@ -3960,8 +4088,11 @@ Object.assign(dictionaries.fa, {
   "login.freeStart": "رایگان شروع کنید",
   "login.or": "یا",
   "login.continue": "ادامه",
+  "login.emailLogin": "ورود با کد ایمیل",
+  "login.sendingEmailCode": "در حال ارسال کد تأیید ایمیل...",
   "login.googleLoading": "در حال ورود با Google...",
   "login.googleUnavailable": "ورود با Google پیکربندی نشده است",
+  "login.googleFailed": "ورود با Google ناموفق بود",
 })
 
 Object.assign(dictionaries.ru, {
@@ -3973,8 +4104,11 @@ Object.assign(dictionaries.ru, {
   "login.freeStart": "Начать бесплатно",
   "login.or": "или",
   "login.continue": "Продолжить",
+  "login.emailLogin": "Вход по коду из email",
+  "login.sendingEmailCode": "Отправка кода подтверждения email...",
   "login.googleLoading": "Вход через Google...",
   "login.googleUnavailable": "Вход через Google не настроен",
+  "login.googleFailed": "Не удалось войти через Google",
 })
 
 Object.assign(dictionaries.uk, {
@@ -3986,8 +4120,11 @@ Object.assign(dictionaries.uk, {
   "login.freeStart": "Почати безкоштовно",
   "login.or": "або",
   "login.continue": "Продовжити",
+  "login.emailLogin": "Вхід за кодом з email",
+  "login.sendingEmailCode": "Надсилання коду підтвердження email...",
   "login.googleLoading": "Вхід через Google...",
   "login.googleUnavailable": "Вхід через Google не налаштовано",
+  "login.googleFailed": "Не вдалося увійти через Google",
 })
 
 Object.assign(dictionaries.hi, {
@@ -3999,8 +4136,11 @@ Object.assign(dictionaries.hi, {
   "login.freeStart": "मुफ़्त शुरू करें",
   "login.or": "या",
   "login.continue": "जारी रखें",
+  "login.emailLogin": "ईमेल कोड लॉगिन",
+  "login.sendingEmailCode": "ईमेल सत्यापन कोड भेजा जा रहा है...",
   "login.googleLoading": "Google से लॉग इन हो रहा है...",
   "login.googleUnavailable": "Google लॉगिन कॉन्फ़िगर नहीं है",
+  "login.googleFailed": "Google लॉगिन विफल रहा",
 })
 
 Object.assign(dictionaries.zu, {
@@ -4012,8 +4152,11 @@ Object.assign(dictionaries.zu, {
   "login.freeStart": "Qala mahhala",
   "login.or": "noma",
   "login.continue": "Qhubeka",
+  "login.emailLogin": "Ngena ngekhodi ye-imeyili",
+  "login.sendingEmailCode": "Kuthunyelwa ikhodi yokuqinisekisa ye-imeyili...",
   "login.googleLoading": "Ingena nge-Google...",
   "login.googleUnavailable": "Ukungena nge-Google akukalungiswa",
+  "login.googleFailed": "Ukungena nge-Google kwehlulekile",
 })
 
 Object.assign(dictionaries.ro, {
@@ -4025,8 +4168,11 @@ Object.assign(dictionaries.ro, {
   "login.freeStart": "Începe gratuit",
   "login.or": "sau",
   "login.continue": "Continuă",
+  "login.emailLogin": "Autentificare cu cod e-mail",
+  "login.sendingEmailCode": "Se trimite codul de verificare e-mail...",
   "login.googleLoading": "Autentificare cu Google...",
   "login.googleUnavailable": "Autentificarea Google nu este configurată",
+  "login.googleFailed": "Autentificarea Google a eșuat",
 })
 
 Object.assign(dictionaries.nl, {
@@ -4038,8 +4184,11 @@ Object.assign(dictionaries.nl, {
   "login.freeStart": "Gratis beginnen",
   "login.or": "of",
   "login.continue": "Doorgaan",
+  "login.emailLogin": "Inloggen met e-mailcode",
+  "login.sendingEmailCode": "E-mailverificatiecode verzenden...",
   "login.googleLoading": "Inloggen met Google...",
   "login.googleUnavailable": "Google-login is niet geconfigureerd",
+  "login.googleFailed": "Inloggen met Google mislukt",
 })
 
 Object.assign(dictionaries.vi, {
@@ -4180,6 +4329,8 @@ Object.assign(dictionaries["af"], {
   "common.verifyFailed": "Verifikasie het misluk",
   "common.loading": "Laai tans...",
   "mail.verification.subject": "Timeprint Verifikasiekode",
+  "mail.verification.text": "Jou Timeprint-verifikasiekode is {code}. Hierdie kode is geldig vir die volgende 5 minute en kan net een keer gebruik word.",
+  "mail.verification.valid": "Hierdie kode is geldig vir die volgende 5 minute en kan net een keer gebruik word.",
   "mail.verification.ignore": "As jy nie hierdie kode versoek het nie, ignoreer asseblief hierdie e-pos.",
   "mail.verification.team": "Die Timeprint-span",
   "mail.invite.subject": "{inviterName} het jou by {groupName} gevoeg",
@@ -4209,7 +4360,9 @@ Object.assign(dictionaries["af"], {
   "login.titleEmail": "Teken in / Teken in",
   "login.titleCode": "Voer verifikasiekode in",
   "login.descEmail": "Voer jou e-posadres in en ons sal 'n 6-syfer kode stuur",
+  "login.descCode": "Kode gestuur na {email}",
   "login.emailLabel": "E-pos adres",
+  "login.sendCode": "Stuur kode",
   "login.verifying": "Verifieer tans …",
   "login.resend": "Stuur kode weer",
   "login.resendAfter": "Stuur weer in {seconds}s",
@@ -4365,8 +4518,11 @@ Object.assign(dictionaries["af"], {
   "login.freeStart": "Begin gratis",
   "login.or": "of",
   "login.continue": "Gaan voort",
+  "login.emailLogin": "E-pos verifikasie kode aanmelding",
+  "login.sendingEmailCode": "Stuur tans e-posverifikasiekode …",
   "login.googleLoading": "Meld tans aan met Google...",
   "login.googleUnavailable": "Google-aanmelding is nie opgestel nie",
+  "login.googleFailed": "Google-aanmelding het misluk",
 })
 
 Object.assign(dictionaries["ak"], {
@@ -4382,6 +4538,8 @@ Object.assign(dictionaries["ak"], {
   "common.verifyFailed": "Verification no antumi anyɛ yiye",
   "common.loading": "Loading...",
   "mail.verification.subject": "Timeprint Nhwehwɛmu Mmara",
+  "mail.verification.text": "Wo Timeprint nokwaredi koodu no yɛ {code}. Saa koodu yi yɛ adwuma simma 5 a edi hɔ no na wobetumi de adi dwuma pɛnkoro pɛ.",
+  "mail.verification.valid": "Saa koodu yi yɛ adwuma simma 5 a edi hɔ no na wobetumi de adi dwuma pɛnkoro pɛ.",
   "mail.verification.ignore": "Sɛ woanbisa saa koodu yi a, yɛsrɛ wo bu w’ani gu email yi so.",
   "mail.verification.team": "Timeprint Kuw no",
   "mail.invite.subject": "{inviterName} de wo kaa {groupName} ho.",
@@ -4411,7 +4569,9 @@ Object.assign(dictionaries["ak"], {
   "login.titleEmail": "Kɔ mu / Kyerɛw wo din",
   "login.titleCode": "Hyehyɛ verification code no mu",
   "login.descEmail": "Hyehyɛ wo email na yɛde 6-digit code bɛmena",
+  "login.descCode": "Kood a wɔde kɔmaa {email}.",
   "login.emailLabel": "Email address a ɛwɔ hɔ",
+  "login.sendCode": "Fa koodu mena",
   "login.verifying": "Sɛ yɛrehwɛ sɛ...",
   "login.resend": "San fa koodu no mena",
   "login.resendAfter": "San fa kɔ {seconds}s mu",
@@ -4567,8 +4727,11 @@ Object.assign(dictionaries["ak"], {
   "login.freeStart": "Fi ase kwa",
   "login.or": "anaasɛ",
   "login.continue": "Toa so",
+  "login.emailLogin": "Email nokwaredi koodu login",
+  "login.sendingEmailCode": "Sending email verification code a wɔde mena...",
   "login.googleLoading": "Wode Google na wode wo nsa hyɛ mu...",
   "login.googleUnavailable": "Google sign-in no nnyɛ nhyehyɛɛ",
+  "login.googleFailed": "Google sign-in no adi nkogu",
 })
 
 Object.assign(dictionaries["am"], {
@@ -4584,6 +4747,8 @@ Object.assign(dictionaries["am"], {
   "common.verifyFailed": "ማረጋገጥ አልተሳካም።",
   "common.loading": "በመጫን ላይ...",
   "mail.verification.subject": "Timeprint የማረጋገጫ ኮድ",
+  "mail.verification.text": "የእርስዎ Timeprint የማረጋገጫ ኮድ {code} ነው። ይህ ኮድ ለሚቀጥሉት 5 ደቂቃዎች የሚሰራ ሲሆን አንድ ጊዜ ብቻ ነው መጠቀም የሚቻለው።",
+  "mail.verification.valid": "ይህ ኮድ ለሚቀጥሉት 5 ደቂቃዎች የሚሰራ ሲሆን አንድ ጊዜ ብቻ ነው መጠቀም የሚቻለው።",
   "mail.verification.ignore": "ይህን ኮድ ካልጠየቅክ፣ እባክህ ይህን ኢሜይል ችላ በል",
   "mail.verification.team": "የTimeprint ቡድን",
   "mail.invite.subject": "{inviterName} ወደ {groupName} አክለውሃል",
@@ -4613,7 +4778,9 @@ Object.assign(dictionaries["am"], {
   "login.titleEmail": "ይግቡ / ይመዝገቡ",
   "login.titleCode": "የማረጋገጫ ኮድ ያስገቡ",
   "login.descEmail": "ኢሜልዎን ያስገቡ እና ባለ 6-አሃዝ ኮድ እንልካለን።",
+  "login.descCode": "ኮድ ወደ {email} ተልኳል",
   "login.emailLabel": "የኢሜል አድራሻ",
+  "login.sendCode": "ኮድ ላክ",
   "login.verifying": "በማረጋገጥ ላይ...",
   "login.resend": "ኮድ እንደገና ላክ",
   "login.resendAfter": "በ{seconds}s ውስጥ እንደገና ይላኩ።",
@@ -4769,8 +4936,11 @@ Object.assign(dictionaries["am"], {
   "login.freeStart": "በነጻ ይጀምሩ",
   "login.or": "ወይም",
   "login.continue": "ቀጥል",
+  "login.emailLogin": "የኢሜል ማረጋገጫ ኮድ መግቢያ",
+  "login.sendingEmailCode": "የኢሜይል ማረጋገጫ ኮድ በመላክ ላይ...",
   "login.googleLoading": "በGoogle በመግባት ላይ...",
   "login.googleUnavailable": "Google መግባት አልተዋቀረም።",
+  "login.googleFailed": "Google መግባት አልተሳካም።",
 })
 
 Object.assign(dictionaries["ar"], {
@@ -4795,6 +4965,8 @@ Object.assign(dictionaries["arz"], {
   "common.verifyFailed": "فشل التحقق",
   "common.loading": "جار التحميل...",
   "mail.verification.subject": "Timeprint رمز التحقق",
+  "mail.verification.text": "رمز التحقق Timeprint الخاص بك هو {code}. هذا الرمز صالح لمدة 5 دقائق القادمة ويمكن استخدامه مرة واحدة فقط.",
+  "mail.verification.valid": "هذا الرمز صالح لمدة 5 دقائق القادمة ويمكن استخدامه مرة واحدة فقط.",
   "mail.verification.ignore": "إذا لم تطلب هذا الرمز، فيرجى تجاهل هذا البريد الإلكتروني.",
   "mail.verification.team": "فريق Timeprint",
   "mail.invite.subject": "أضافك {inviterName} إلى {groupName}",
@@ -4824,7 +4996,9 @@ Object.assign(dictionaries["arz"], {
   "login.titleEmail": "تسجيل الدخول / الاشتراك",
   "login.titleCode": "أدخل رمز التحقق",
   "login.descEmail": "أدخل بريدك الإلكتروني وسنرسل لك رمزًا مكونًا من 6 أرقام",
+  "login.descCode": "تم إرسال الرمز إلى {email}",
   "login.emailLabel": "عنوان البريد الإلكتروني",
+  "login.sendCode": "إرسال الرمز",
   "login.verifying": "جارٍ التحقق...",
   "login.resend": "إعادة إرسال الرمز",
   "login.resendAfter": "إعادة الإرسال في {seconds}s",
@@ -4980,8 +5154,11 @@ Object.assign(dictionaries["arz"], {
   "login.freeStart": "ابدأ مجانًا",
   "login.or": "أو",
   "login.continue": "متابعة",
+  "login.emailLogin": "تسجيل الدخول برمز التحقق من البريد الإلكتروني",
+  "login.sendingEmailCode": "جارٍ إرسال رمز التحقق من البريد الإلكتروني...",
   "login.googleLoading": "تسجيل الدخول باستخدام Google...",
   "login.googleUnavailable": "لم يتم تكوين تسجيل الدخول Google",
+  "login.googleFailed": "فشل تسجيل الدخول Google",
 })
 
 Object.assign(dictionaries["az"], {
@@ -4997,6 +5174,8 @@ Object.assign(dictionaries["az"], {
   "common.verifyFailed": "Doğrulama alınmadı",
   "common.loading": "Yüklənir...",
   "mail.verification.subject": "Timeprint Doğrulama kodu",
+  "mail.verification.text": "Timeprint doğrulama kodunuz {code}-dir. Bu kod növbəti 5 dəqiqə ərzində etibarlıdır və yalnız bir dəfə istifadə edilə bilər.",
+  "mail.verification.valid": "Bu kod növbəti 5 dəqiqə ərzində etibarlıdır və yalnız bir dəfə istifadə edilə bilər.",
   "mail.verification.ignore": "Bu kodu tələb etməmisinizsə, lütfən, bu e-poçta məhəl qoymayın.",
   "mail.verification.team": "Timeprint Komandası",
   "mail.invite.subject": "{inviterName} sizi {groupName}-a əlavə etdi",
@@ -5026,7 +5205,9 @@ Object.assign(dictionaries["az"], {
   "login.titleEmail": "Daxil ol / Qeydiyyatdan keç",
   "login.titleCode": "Doğrulama kodunu daxil edin",
   "login.descEmail": "E-poçtunuzu daxil edin və biz 6 rəqəmli kod göndərəcəyik",
+  "login.descCode": "Kod {email} ünvanına göndərildi",
   "login.emailLabel": "E-poçt ünvanı",
+  "login.sendCode": "Kodu göndərin",
   "login.verifying": "Doğrulanır...",
   "login.resend": "Kodu yenidən göndərin",
   "login.resendAfter": "{seconds}s sonra yenidən göndərin",
@@ -5182,8 +5363,11 @@ Object.assign(dictionaries["az"], {
   "login.freeStart": "Pulsuz başlayın",
   "login.or": "və ya",
   "login.continue": "Davam et",
+  "login.emailLogin": "E-poçt təsdiq koduna giriş",
+  "login.sendingEmailCode": "E-poçt doğrulama kodu göndərilir...",
   "login.googleLoading": "Google ilə daxil olun...",
   "login.googleUnavailable": "Google giriş konfiqurasiya edilməyib",
+  "login.googleFailed": "Google daxil olmaq alınmadı",
 })
 
 Object.assign(dictionaries["be"], {
@@ -5199,6 +5383,8 @@ Object.assign(dictionaries["be"], {
   "common.verifyFailed": "Праверка не атрымалася",
   "common.loading": "Загрузка...",
   "mail.verification.subject": "Timeprint Праверачны код",
+  "mail.verification.text": "Ваш код спраўджання Timeprint {code}. Гэты код дзейнічае на працягу наступных 5 хвілін і можа быць выкарыстаны толькі адзін раз.",
+  "mail.verification.valid": "Гэты код дзейнічае на працягу наступных 5 хвілін і можа быць выкарыстаны толькі адзін раз.",
   "mail.verification.ignore": "Калі вы не запытвалі гэты код, ігнаруйце гэты ліст.",
   "mail.verification.team": "Каманда Timeprint",
   "mail.invite.subject": "{inviterName} дадаў вас у {groupName}",
@@ -5228,7 +5414,9 @@ Object.assign(dictionaries["be"], {
   "login.titleEmail": "Увайдзіце / зарэгіструйцеся",
   "login.titleCode": "Увядзіце праверачны код",
   "login.descEmail": "Увядзіце свой адрас электроннай пошты, і мы вышлем вам 6-значны код",
+  "login.descCode": "Код адпраўлены на {email}",
   "login.emailLabel": "Адрас электроннай пошты",
+  "login.sendCode": "Адправіць код",
   "login.verifying": "Ідзе праверка...",
   "login.resend": "Паўторна адправіць код",
   "login.resendAfter": "Адправіць паўторна праз {seconds}с",
@@ -5384,8 +5572,11 @@ Object.assign(dictionaries["be"], {
   "login.freeStart": "Пачаць бясплатна",
   "login.or": "або",
   "login.continue": "Працягнуць",
+  "login.emailLogin": "Код праверкі электроннай пошты для ўваходу",
+  "login.sendingEmailCode": "Адпраўка кода спраўджання па электроннай пошце...",
   "login.googleLoading": "Уваход праз Google...",
   "login.googleUnavailable": "Уваход у Google не наладжаны",
+  "login.googleFailed": "Не ўдалося ўвайсці ў сістэму Google",
 })
 
 Object.assign(dictionaries["bg"], {
@@ -5401,6 +5592,8 @@ Object.assign(dictionaries["bg"], {
   "common.verifyFailed": "Проверката е неуспешна",
   "common.loading": "Зареждане...",
   "mail.verification.subject": "Timeprint Код за потвърждение",
+  "mail.verification.text": "Вашият Timeprint код за потвърждение е {code}. Този код е валиден за следващите 5 минути и може да се използва само веднъж.",
+  "mail.verification.valid": "Този код е валиден за следващите 5 минути и може да се използва само веднъж.",
   "mail.verification.ignore": "Ако не сте поискали този код, моля, игнорирайте този имейл.",
   "mail.verification.team": "Екипът Timeprint",
   "mail.invite.subject": "{inviterName} ви добави към {groupName}",
@@ -5430,7 +5623,9 @@ Object.assign(dictionaries["bg"], {
   "login.titleEmail": "Влезте / Регистрирайте се",
   "login.titleCode": "Въведете кода за потвърждение",
   "login.descEmail": "Въведете вашия имейл и ние ще ви изпратим 6-цифрен код",
+  "login.descCode": "Кодът е изпратен до {email}",
   "login.emailLabel": "Имейл адрес",
+  "login.sendCode": "Изпратете код",
   "login.verifying": "Проверка...",
   "login.resend": "Повторно изпращане на кода",
   "login.resendAfter": "Повторно изпращане след {seconds}s",
@@ -5586,8 +5781,11 @@ Object.assign(dictionaries["bg"], {
   "login.freeStart": "Започнете безплатно",
   "login.or": "или",
   "login.continue": "Продължи",
+  "login.emailLogin": "Вход с код за потвърждение на имейл",
+  "login.sendingEmailCode": "Кодът за потвърждение на имейл се изпраща...",
   "login.googleLoading": "Влизане с Google...",
   "login.googleUnavailable": "Влизането в Google не е конфигурирано",
+  "login.googleFailed": "Неуспешно влизане в Google",
 })
 
 Object.assign(dictionaries["bs"], {
@@ -5603,6 +5801,8 @@ Object.assign(dictionaries["bs"], {
   "common.verifyFailed": "Provjera nije uspjela",
   "common.loading": "Učitavanje...",
   "mail.verification.subject": "Timeprint Verifikacioni kod",
+  "mail.verification.text": "Vaš Timeprint verifikacioni kod je {code}. Ovaj kod vrijedi sljedećih 5 minuta i može se koristiti samo jednom.",
+  "mail.verification.valid": "Ovaj kod vrijedi sljedećih 5 minuta i može se koristiti samo jednom.",
   "mail.verification.ignore": "Ako niste zatražili ovaj kod, zanemarite ovu e-poštu.",
   "mail.verification.team": "Tim Timeprint",
   "mail.invite.subject": "{inviterName} vas je dodao/la u {groupName}",
@@ -5632,7 +5832,9 @@ Object.assign(dictionaries["bs"], {
   "login.titleEmail": "Prijavite se / Prijavite se",
   "login.titleCode": "Unesite verifikacioni kod",
   "login.descEmail": "Unesite svoju e-mail adresu i mi ćemo vam poslati 6-cifreni kod",
+  "login.descCode": "Kôd poslan na {email}",
   "login.emailLabel": "Email adresa",
+  "login.sendCode": "Pošalji kod",
   "login.verifying": "Provjera...",
   "login.resend": "Ponovo pošalji kod",
   "login.resendAfter": "Ponovo pošaljite za {seconds}s",
@@ -5788,8 +5990,11 @@ Object.assign(dictionaries["bs"], {
   "login.freeStart": "Počnite besplatno",
   "login.or": "ili",
   "login.continue": "Nastavi",
+  "login.emailLogin": "E-mail kod za prijavu",
+  "login.sendingEmailCode": "Slanje koda za potvrdu e-pošte...",
   "login.googleLoading": "Prijavljivanje sa Google...",
   "login.googleUnavailable": "Google prijava nije konfigurirana",
+  "login.googleFailed": "Google prijava nije uspjela",
 })
 
 Object.assign(dictionaries["ca"], {
@@ -5805,6 +6010,8 @@ Object.assign(dictionaries["ca"], {
   "common.verifyFailed": "La verificació ha fallat",
   "common.loading": "Carregant...",
   "mail.verification.subject": "Timeprint Codi de verificació",
+  "mail.verification.text": "El vostre codi de verificació Timeprint és {code}. Aquest codi és vàlid durant els propers 5 minuts i només es pot utilitzar una vegada.",
+  "mail.verification.valid": "Aquest codi és vàlid durant els propers 5 minuts i només es pot utilitzar una vegada.",
   "mail.verification.ignore": "Si no heu sol·licitat aquest codi, ignoreu aquest correu electrònic.",
   "mail.verification.team": "L'equip Timeprint",
   "mail.invite.subject": "{inviterName} t'ha afegit a {groupName}",
@@ -5834,7 +6041,9 @@ Object.assign(dictionaries["ca"], {
   "login.titleEmail": "Inicieu sessió/Registreu-vos",
   "login.titleCode": "Introduïu el codi de verificació",
   "login.descEmail": "Introduïu el vostre correu electrònic i us enviarem un codi de 6 dígits",
+  "login.descCode": "Codi enviat a {email}",
   "login.emailLabel": "Adreça de correu electrònic",
+  "login.sendCode": "Enviar codi",
   "login.verifying": "S'està verificant...",
   "login.resend": "Torna a enviar el codi",
   "login.resendAfter": "Torna a enviar en {seconds}s",
@@ -5990,8 +6199,11 @@ Object.assign(dictionaries["ca"], {
   "login.freeStart": "Comença gratis",
   "login.or": "o",
   "login.continue": "Continua",
+  "login.emailLogin": "Inici de sessió del codi de verificació del correu electrònic",
+  "login.sendingEmailCode": "S'està enviant el codi de verificació del correu electrònic...",
   "login.googleLoading": "S'està iniciant la sessió amb Google...",
   "login.googleUnavailable": "L'inici de sessió Google no està configurat",
+  "login.googleFailed": "Google no s'ha pogut iniciar la sessió",
 })
 
 Object.assign(dictionaries["ceb"], {
@@ -6007,6 +6219,8 @@ Object.assign(dictionaries["ceb"], {
   "common.verifyFailed": "Napakyas ang pag-verify",
   "common.loading": "Nagkarga...",
   "mail.verification.subject": "Timeprint Verification Code",
+  "mail.verification.text": "Ang imong Timeprint verification code kay {code}. Kini nga kodigo balido sa sunod nga 5 ka minuto ug magamit ra kausa.",
+  "mail.verification.valid": "Kini nga kodigo balido sa sunod nga 5 ka minuto ug magamit ra kausa.",
   "mail.verification.ignore": "Kung wala nimo gihangyo kini nga code, palihug ibaliwala kini nga email.",
   "mail.verification.team": "Ang Timeprint Team",
   "mail.invite.subject": "Gidugang ka ni {inviterName} sa {groupName}",
@@ -6036,7 +6250,9 @@ Object.assign(dictionaries["ceb"], {
   "login.titleEmail": "Log in / Sign up",
   "login.titleCode": "Pagsulod sa verification code",
   "login.descEmail": "Pagsulod sa imong email ug magpadala kami og 6-digit nga code",
+  "login.descCode": "Gipadala ang code ngadto sa {email}",
   "login.emailLabel": "Email adres",
+  "login.sendCode": "Ipadala ang code",
   "login.verifying": "Nagpamatuod...",
   "login.resend": "Ipadala pag-usab ang code",
   "login.resendAfter": "Ipadala pag-usab sa {seconds}s",
@@ -6192,8 +6408,11 @@ Object.assign(dictionaries["ceb"], {
   "login.freeStart": "Pagsugod nga libre",
   "login.or": "o",
   "login.continue": "Padayon",
+  "login.emailLogin": "Email verification code login",
+  "login.sendingEmailCode": "Nagpadala email verification code...",
   "login.googleLoading": "Nag-sign in gamit ang Google...",
   "login.googleUnavailable": "Google sign-in wala ma-configure",
+  "login.googleFailed": "Google pag-sign-in napakyas",
 })
 
 Object.assign(dictionaries["cs"], {
@@ -6209,6 +6428,8 @@ Object.assign(dictionaries["cs"], {
   "common.verifyFailed": "Ověření se nezdařilo",
   "common.loading": "Načítání...",
   "mail.verification.subject": "Timeprint ověřovací kód",
+  "mail.verification.text": "Váš ověřovací kód Timeprint je {code}. Tento kód je platný po dobu následujících 5 minut a lze jej použít pouze jednou.",
+  "mail.verification.valid": "Tento kód je platný po dobu následujících 5 minut a lze jej použít pouze jednou.",
   "mail.verification.ignore": "Pokud jste si tento kód nevyžádali, ignorujte prosím tento e-mail.",
   "mail.verification.team": "Tým Timeprint",
   "mail.invite.subject": "{inviterName} vás přidal do {groupName}",
@@ -6238,7 +6459,9 @@ Object.assign(dictionaries["cs"], {
   "login.titleEmail": "Přihlaste se / Zaregistrujte se",
   "login.titleCode": "Zadejte ověřovací kód",
   "login.descEmail": "Zadejte svůj e-mail a my vám zašleme 6místný kód",
+  "login.descCode": "Kód byl odeslán na adresu {email}",
   "login.emailLabel": "Emailová adresa",
+  "login.sendCode": "Odeslat kód",
   "login.verifying": "Ověřování...",
   "login.resend": "Znovu odeslat kód",
   "login.resendAfter": "Znovu odeslat za {seconds}s",
@@ -6394,8 +6617,11 @@ Object.assign(dictionaries["cs"], {
   "login.freeStart": "Začněte zdarma",
   "login.or": "nebo",
   "login.continue": "Pokračovat",
+  "login.emailLogin": "Přihlašovací e-mail s ověřovacím kódem",
+  "login.sendingEmailCode": "Odesílání ověřovacího kódu e-mailu...",
   "login.googleLoading": "Přihlašování pomocí Google...",
   "login.googleUnavailable": "Přihlášení Google není nakonfigurováno",
+  "login.googleFailed": "Google přihlášení se nezdařilo",
 })
 
 Object.assign(dictionaries["cy"], {
@@ -6411,6 +6637,8 @@ Object.assign(dictionaries["cy"], {
   "common.verifyFailed": "Methodd y dilysu",
   "common.loading": "Wrthi'n llwytho...",
   "mail.verification.subject": "Timeprint Cod Dilysu",
+  "mail.verification.text": "Eich cod dilysu Timeprint yw {code}. Mae'r cod hwn yn ddilys am y 5 munud nesaf a dim ond unwaith y gellir ei ddefnyddio.",
+  "mail.verification.valid": "Mae'r cod hwn yn ddilys am y 5 munud nesaf a dim ond unwaith y gellir ei ddefnyddio.",
   "mail.verification.ignore": "Os na wnaethoch ofyn am y cod hwn, anwybyddwch yr e-bost hwn.",
   "mail.verification.team": "Y Tîm Timeprint",
   "mail.invite.subject": "Ychwanegodd {inviterName} chi at {groupName}",
@@ -6440,7 +6668,9 @@ Object.assign(dictionaries["cy"], {
   "login.titleEmail": "Mewngofnodi / Sign up",
   "login.titleCode": "Rhowch y cod dilysu",
   "login.descEmail": "Rhowch eich e-bost a byddwn yn anfon cod 6 digid",
+  "login.descCode": "Anfonwyd y cod i {email}",
   "login.emailLabel": "Cyfeiriad e-bost",
+  "login.sendCode": "Anfon cod",
   "login.verifying": "Wrthi'n gwirio...",
   "login.resend": "Ail-anfon cod",
   "login.resendAfter": "Ail-anfon mewn {seconds}s",
@@ -6596,8 +6826,11 @@ Object.assign(dictionaries["cy"], {
   "login.freeStart": "Cychwyn am ddim",
   "login.or": "neu",
   "login.continue": "Parhau",
+  "login.emailLogin": "Mewngofnodi cod dilysu e-bost",
+  "login.sendingEmailCode": "Wrthi'n anfon cod dilysu e-bost...",
   "login.googleLoading": "Arwyddo i mewn gyda Google...",
   "login.googleUnavailable": "Nid yw mewngofnodi Google wedi'i ffurfweddu",
+  "login.googleFailed": "Google Methodd mewngofnodi",
 })
 
 Object.assign(dictionaries["da"], {
@@ -6613,6 +6846,8 @@ Object.assign(dictionaries["da"], {
   "common.verifyFailed": "Bekræftelse mislykkedes",
   "common.loading": "Indlæser...",
   "mail.verification.subject": "Timeprint Bekræftelseskode",
+  "mail.verification.text": "Din Timeprint bekræftelseskode er {code}. Denne kode er gyldig i de næste 5 minutter og kan kun bruges én gang.",
+  "mail.verification.valid": "Denne kode er gyldig i de næste 5 minutter og kan kun bruges én gang.",
   "mail.verification.ignore": "Hvis du ikke har anmodet om denne kode, skal du ignorere denne e-mail.",
   "mail.verification.team": "Timeprint-teamet",
   "mail.invite.subject": "{inviterName} føjede dig til {groupName}",
@@ -6642,7 +6877,9 @@ Object.assign(dictionaries["da"], {
   "login.titleEmail": "Log ind / Tilmeld dig",
   "login.titleCode": "Indtast bekræftelseskode",
   "login.descEmail": "Indtast din e-mail, og vi sender en 6-cifret kode",
+  "login.descCode": "Kode sendt til {email}",
   "login.emailLabel": "E-mailadresse",
+  "login.sendCode": "Send kode",
   "login.verifying": "Bekræfter...",
   "login.resend": "Send kode igen",
   "login.resendAfter": "Send igen om {seconds}s",
@@ -6798,8 +7035,11 @@ Object.assign(dictionaries["da"], {
   "login.freeStart": "Start gratis",
   "login.or": "eller",
   "login.continue": "Fortsæt",
+  "login.emailLogin": "Login med e-mailbekræftelseskode",
+  "login.sendingEmailCode": "Sender e-mailbekræftelseskode...",
   "login.googleLoading": "Log ind med Google...",
   "login.googleUnavailable": "Google-logon er ikke konfigureret",
+  "login.googleFailed": "Google-logon mislykkedes",
 })
 
 Object.assign(dictionaries["de"], {
@@ -6832,6 +7072,8 @@ Object.assign(dictionaries["el"], {
   "common.verifyFailed": "Η επαλήθευση απέτυχε",
   "common.loading": "Φόρτωση...",
   "mail.verification.subject": "Timeprint Κωδικός επαλήθευσης",
+  "mail.verification.text": "Ο κωδικός επαλήθευσης Timeprint είναι {code}. Αυτός ο κωδικός ισχύει για τα επόμενα 5 λεπτά και μπορεί να χρησιμοποιηθεί μόνο μία φορά.",
+  "mail.verification.valid": "Αυτός ο κωδικός ισχύει για τα επόμενα 5 λεπτά και μπορεί να χρησιμοποιηθεί μόνο μία φορά.",
   "mail.verification.ignore": "Εάν δεν ζητήσατε αυτόν τον κωδικό, αγνοήστε αυτό το μήνυμα ηλεκτρονικού ταχυδρομείου.",
   "mail.verification.team": "Η ομάδα Timeprint",
   "mail.invite.subject": "Ο {inviterName} σας πρόσθεσε στο {groupName}",
@@ -6861,7 +7103,9 @@ Object.assign(dictionaries["el"], {
   "login.titleEmail": "Είσοδος / Εγγραφή",
   "login.titleCode": "Εισαγάγετε τον κωδικό επαλήθευσης",
   "login.descEmail": "Εισαγάγετε το email σας και θα σας στείλουμε έναν 6ψήφιο κωδικό",
+  "login.descCode": "Ο κωδικός στάλθηκε στο {email}",
   "login.emailLabel": "Διεύθυνση ηλεκτρονικού ταχυδρομείου",
+  "login.sendCode": "Αποστολή κωδικού",
   "login.verifying": "Επαλήθευση...",
   "login.resend": "Επανάληψη αποστολής κωδικού",
   "login.resendAfter": "Επανάληψη αποστολής σε {seconds}s",
@@ -7017,8 +7261,11 @@ Object.assign(dictionaries["el"], {
   "login.freeStart": "Ξεκινήστε δωρεάν",
   "login.or": "ή",
   "login.continue": "Συνέχεια",
+  "login.emailLogin": "Είσοδος με κωδικό επαλήθευσης email",
+  "login.sendingEmailCode": "Αποστολή κωδικού επαλήθευσης email...",
   "login.googleLoading": "Σύνδεση με Google...",
   "login.googleUnavailable": "Η σύνδεση Google δεν έχει διαμορφωθεί",
+  "login.googleFailed": "Η σύνδεση Google απέτυχε",
 })
 
 Object.assign(dictionaries["et"], {
@@ -7034,6 +7281,8 @@ Object.assign(dictionaries["et"], {
   "common.verifyFailed": "Kinnitamine ebaõnnestus",
   "common.loading": "Laadimine...",
   "mail.verification.subject": "Timeprint Kinnituskood",
+  "mail.verification.text": "Teie Timeprint kinnituskood on {code}. See kood kehtib järgmised 5 minutit ja seda saab kasutada ainult üks kord.",
+  "mail.verification.valid": "See kood kehtib järgmised 5 minutit ja seda saab kasutada ainult üks kord.",
   "mail.verification.ignore": "Kui te seda koodi ei taotlenud, ignoreerige seda meili.",
   "mail.verification.team": "Timeprint meeskond",
   "mail.invite.subject": "{inviterName} lisas teid {groupName}",
@@ -7063,7 +7312,9 @@ Object.assign(dictionaries["et"], {
   "login.titleEmail": "Logi sisse / Registreeru",
   "login.titleCode": "Sisestage kinnituskood",
   "login.descEmail": "Sisesta oma email ja saadame 6-kohalise koodi",
+  "login.descCode": "Kood saadeti aadressile {email}",
   "login.emailLabel": "E-posti aadress",
+  "login.sendCode": "Saada kood",
   "login.verifying": "Kinnitamine...",
   "login.resend": "Saada kood uuesti",
   "login.resendAfter": "Saada uuesti {seconds}s",
@@ -7219,8 +7470,11 @@ Object.assign(dictionaries["et"], {
   "login.freeStart": "Alusta tasuta",
   "login.or": "või",
   "login.continue": "Jätka",
+  "login.emailLogin": "E-posti kinnituskoodi sisselogimine",
+  "login.sendingEmailCode": "Meili kinnituskoodi saatmine...",
   "login.googleLoading": "Sisselogimine Google-ga...",
   "login.googleUnavailable": "Google sisselogimine pole konfigureeritud",
+  "login.googleFailed": "Google sisselogimine ebaõnnestus",
 })
 
 Object.assign(dictionaries["eu"], {
@@ -7236,6 +7490,8 @@ Object.assign(dictionaries["eu"], {
   "common.verifyFailed": "Egiaztapenak huts egin du",
   "common.loading": "Kargatzen...",
   "mail.verification.subject": "Timeprint Egiaztapen-kodea",
+  "mail.verification.text": "Zure Timeprint egiaztapen-kodea {code} da. Kode honek hurrengo 5 minutuetarako balio du eta behin bakarrik erabil daiteke.",
+  "mail.verification.valid": "Kode honek hurrengo 5 minutuetarako balio du eta behin bakarrik erabil daiteke.",
   "mail.verification.ignore": "Ez baduzu kode hau eskatu, mesedez, ez ikusi mezu elektroniko honi.",
   "mail.verification.team": "Timeprint taldea",
   "mail.invite.subject": "{inviterName} gehitu zaitu {groupName}",
@@ -7265,7 +7521,9 @@ Object.assign(dictionaries["eu"], {
   "login.titleEmail": "Hasi saioa / Erregistratu",
   "login.titleCode": "Sartu egiaztapen-kodea",
   "login.descEmail": "Sartu zure helbide elektronikoa eta 6 digituko kodea bidaliko dizugu",
+  "login.descCode": "{email} helbidera bidalitako kodea",
   "login.emailLabel": "Helbide elektronikoa",
+  "login.sendCode": "Bidali kodea",
   "login.verifying": "Egiaztatzen...",
   "login.resend": "Birbidali kodea",
   "login.resendAfter": "Bidali berriro {seconds}s",
@@ -7421,8 +7679,11 @@ Object.assign(dictionaries["eu"], {
   "login.freeStart": "Hasi doan",
   "login.or": "edo",
   "login.continue": "Jarraitu",
+  "login.emailLogin": "Posta elektronikoa egiaztatzeko kodea saioa hasteko",
+  "login.sendingEmailCode": "Posta elektronikoa egiaztatzeko kodea bidaltzen...",
   "login.googleLoading": "Google-rekin saioa hasten...",
   "login.googleUnavailable": "Google saioa ez dago konfiguratuta",
+  "login.googleFailed": "Google saioa hasi zen",
 })
 
 Object.assign(dictionaries["fa"], {
@@ -7480,6 +7741,8 @@ Object.assign(dictionaries["fi"], {
   "common.verifyFailed": "Vahvistus epäonnistui",
   "common.loading": "Ladataan...",
   "mail.verification.subject": "Timeprint Vahvistuskoodi",
+  "mail.verification.text": "Vahvistuskoodisi Timeprint on {code}. Tämä koodi on voimassa seuraavat 5 minuuttia ja sitä voi käyttää vain kerran.",
+  "mail.verification.valid": "Tämä koodi on voimassa seuraavat 5 minuuttia ja sitä voi käyttää vain kerran.",
   "mail.verification.ignore": "Jos et pyytänyt tätä koodia, jätä tämä sähköposti huomiotta.",
   "mail.verification.team": "Timeprint -tiimi",
   "mail.invite.subject": "{inviterName} lisäsi sinut joukkoon {groupName}",
@@ -7509,7 +7772,9 @@ Object.assign(dictionaries["fi"], {
   "login.titleEmail": "Kirjaudu sisään / Rekisteröidy",
   "login.titleCode": "Anna vahvistuskoodi",
   "login.descEmail": "Anna sähköpostiosoitteesi, niin lähetämme 6-numeroisen koodin",
+  "login.descCode": "Koodi lähetetty osoitteeseen {email}",
   "login.emailLabel": "Sähköpostiosoite",
+  "login.sendCode": "Lähetä koodi",
   "login.verifying": "Vahvistetaan...",
   "login.resend": "Lähetä koodi uudelleen",
   "login.resendAfter": "Lähetä uudelleen {seconds}s kuluttua",
@@ -7665,8 +7930,11 @@ Object.assign(dictionaries["fi"], {
   "login.freeStart": "Aloita ilmaiseksi",
   "login.or": "tai",
   "login.continue": "Jatka",
+  "login.emailLogin": "Sähköpostivahvistuskoodin kirjautuminen",
+  "login.sendingEmailCode": "Lähetetään sähköpostivahvistuskoodia...",
   "login.googleLoading": "Kirjautuminen sisään Google...",
   "login.googleUnavailable": "Google kirjautumista ei ole määritetty",
+  "login.googleFailed": "Google kirjautuminen epäonnistui",
 })
 
 Object.assign(dictionaries["fil"], {
@@ -7682,6 +7950,8 @@ Object.assign(dictionaries["fil"], {
   "common.verifyFailed": "Nabigo ang pag-verify",
   "common.loading": "Naglo-load...",
   "mail.verification.subject": "Timeprint Verification Code",
+  "mail.verification.text": "Ang iyong Timeprint verification code ay {code}. Ang code na ito ay may bisa sa susunod na 5 minuto at maaari lamang gamitin nang isang beses.",
+  "mail.verification.valid": "Ang code na ito ay may bisa sa susunod na 5 minuto at maaari lamang gamitin nang isang beses.",
   "mail.verification.ignore": "Kung hindi mo hiniling ang code na ito, mangyaring huwag pansinin ang email na ito.",
   "mail.verification.team": "Ang Timeprint Team",
   "mail.invite.subject": "Idinagdag ka ni {inviterName} sa {groupName}",
@@ -7711,7 +7981,9 @@ Object.assign(dictionaries["fil"], {
   "login.titleEmail": "Mag-log in / Mag-sign up",
   "login.titleCode": "Ilagay ang verification code",
   "login.descEmail": "Ilagay ang iyong email at magpapadala kami ng 6 na digit na code",
+  "login.descCode": "Ipinadala ang code sa {email}",
   "login.emailLabel": "Email address",
+  "login.sendCode": "Magpadala ng code",
   "login.verifying": "Bine-verify...",
   "login.resend": "Muling ipadala ang code",
   "login.resendAfter": "Muling ipadala sa {seconds}s",
@@ -7867,8 +8139,11 @@ Object.assign(dictionaries["fil"], {
   "login.freeStart": "Magsimula nang libre",
   "login.or": "o",
   "login.continue": "Magpatuloy",
+  "login.emailLogin": "Email verification code login",
+  "login.sendingEmailCode": "Nagpapadala ng email verification code...",
   "login.googleLoading": "Nagsa-sign in gamit ang Google...",
   "login.googleUnavailable": "Hindi naka-configure ang pag-sign-in ng Google",
+  "login.googleFailed": "Nabigo ang pag-sign in ng Google",
 })
 
 Object.assign(dictionaries["fil-PH"], {
@@ -7884,6 +8159,8 @@ Object.assign(dictionaries["fil-PH"], {
   "common.verifyFailed": "Nabigo ang pag-verify",
   "common.loading": "Naglo-load...",
   "mail.verification.subject": "Timeprint Verification Code",
+  "mail.verification.text": "Ang iyong Timeprint verification code ay {code}. Ang code na ito ay may bisa sa susunod na 5 minuto at maaari lamang gamitin nang isang beses.",
+  "mail.verification.valid": "Ang code na ito ay may bisa sa susunod na 5 minuto at maaari lamang gamitin nang isang beses.",
   "mail.verification.ignore": "Kung hindi mo hiniling ang code na ito, mangyaring huwag pansinin ang email na ito.",
   "mail.verification.team": "Ang Timeprint Team",
   "mail.invite.subject": "Idinagdag ka ni {inviterName} sa {groupName}",
@@ -7913,7 +8190,9 @@ Object.assign(dictionaries["fil-PH"], {
   "login.titleEmail": "Mag-log in / Mag-sign up",
   "login.titleCode": "Ilagay ang verification code",
   "login.descEmail": "Ilagay ang iyong email at magpapadala kami ng 6 na digit na code",
+  "login.descCode": "Ipinadala ang code sa {email}",
   "login.emailLabel": "Email address",
+  "login.sendCode": "Magpadala ng code",
   "login.verifying": "Bine-verify...",
   "login.resend": "Muling ipadala ang code",
   "login.resendAfter": "Muling ipadala sa {seconds}s",
@@ -8069,8 +8348,11 @@ Object.assign(dictionaries["fil-PH"], {
   "login.freeStart": "Magsimula nang libre",
   "login.or": "o",
   "login.continue": "Magpatuloy",
+  "login.emailLogin": "Email verification code login",
+  "login.sendingEmailCode": "Nagpapadala ng email verification code...",
   "login.googleLoading": "Nagsa-sign in gamit ang Google...",
   "login.googleUnavailable": "Hindi naka-configure ang pag-sign-in ng Google",
+  "login.googleFailed": "Nabigo ang pag-sign in ng Google",
 })
 
 Object.assign(dictionaries["fr"], {
@@ -8107,6 +8389,8 @@ Object.assign(dictionaries["ga"], {
   "common.verifyFailed": "Theip ar an bhfíorú",
   "common.loading": "Á lódáil...",
   "mail.verification.subject": "Timeprint Cód Fíoraithe",
+  "mail.verification.text": "Is é {code} do chód fíorúcháin Timeprint. Beidh an cód seo bailí go ceann 5 nóiméad eile agus ní féidir é a úsáid ach uair amháin.",
+  "mail.verification.valid": "Beidh an cód seo bailí go ceann 5 nóiméad eile agus ní féidir é a úsáid ach uair amháin.",
   "mail.verification.ignore": "Murar iarr tú an cód seo, déan neamhaird den ríomhphost seo.",
   "mail.verification.team": "An Fhoireann Timeprint",
   "mail.invite.subject": "Chuir {inviterName} tú le {groupName}",
@@ -8136,7 +8420,9 @@ Object.assign(dictionaries["ga"], {
   "login.titleEmail": "Logáil isteach / Sign up",
   "login.titleCode": "Cuir isteach cód fíorúcháin",
   "login.descEmail": "Cuir isteach do r-phost agus seolfaimid cód 6 dhigit",
+  "login.descCode": "Cód seolta chuig {email}",
   "login.emailLabel": "Seoladh ríomhphoist",
+  "login.sendCode": "Seol cód",
   "login.verifying": "Á fhíorú...",
   "login.resend": "Cód a athsheoladh",
   "login.resendAfter": "Seol arís i {seconds}s",
@@ -8292,8 +8578,11 @@ Object.assign(dictionaries["ga"], {
   "login.freeStart": "Tosaigh a saor in aisce",
   "login.or": "nó",
   "login.continue": "Lean ort",
+  "login.emailLogin": "Logáil isteach cód fíoraithe ríomhphoist",
+  "login.sendingEmailCode": "Cód fíoraithe ríomhphoist á sheoladh...",
   "login.googleLoading": "Ag síniú isteach le Google...",
   "login.googleUnavailable": "Níl síniú isteach Google cumraithe",
+  "login.googleFailed": "Google Theip ar an síniú isteach",
 })
 
 Object.assign(dictionaries["gd"], {
@@ -8309,6 +8598,8 @@ Object.assign(dictionaries["gd"], {
   "common.verifyFailed": "Dh'fhàillig an dearbhadh",
   "common.loading": "A' luchdachadh...",
   "mail.verification.subject": "Timeprint Còd dearbhaidh",
+  "mail.verification.text": "Is e an còd dearbhaidh Timeprint agad {code}. Tha an còd seo dligheach airson an ath 5 mionaidean agus chan urrainnear a chleachdadh ach aon turas.",
+  "mail.verification.valid": "Tha an còd seo dligheach airson an ath 5 mionaidean agus chan urrainnear a chleachdadh ach aon turas.",
   "mail.verification.ignore": "Mura do dh'iarr thu an còd seo, leig seachad am post-d seo.",
   "mail.verification.team": "An sgioba Timeprint",
   "mail.invite.subject": "Chuir {inviterName} thu ri {groupName}",
@@ -8338,7 +8629,9 @@ Object.assign(dictionaries["gd"], {
   "login.titleEmail": "Log a-steach / Clàraich",
   "login.titleCode": "Cuir a-steach an còd dearbhaidh",
   "login.descEmail": "Cuir a-steach am post-d agad agus cuiridh sinn còd 6-fhigearach",
+  "login.descCode": "Còd air a chur gu {email}",
   "login.emailLabel": "Seòladh puist-d",
+  "login.sendCode": "Cuir còd",
   "login.verifying": "A' dearbhadh...",
   "login.resend": "Cuir a-rithist an còd",
   "login.resendAfter": "Ath-chuir ann an {seconds}s",
@@ -8494,8 +8787,11 @@ Object.assign(dictionaries["gd"], {
   "login.freeStart": "Tòisich air saor an asgaidh",
   "login.or": "neo",
   "login.continue": "Lean air adhart",
+  "login.emailLogin": "Log a-steach còd dearbhaidh post-d",
+  "login.sendingEmailCode": "A’ cur còd dearbhaidh post-d...",
   "login.googleLoading": "A’ clàradh a-steach le Google...",
   "login.googleUnavailable": "Google chan eil clàradh a-steach air a rèiteachadh",
+  "login.googleFailed": "Google Dh'fhàillig an clàradh a-steach",
 })
 
 Object.assign(dictionaries["gl"], {
@@ -8511,6 +8807,8 @@ Object.assign(dictionaries["gl"], {
   "common.verifyFailed": "Produciuse un erro na verificación",
   "common.loading": "Cargando...",
   "mail.verification.subject": "Timeprint Código de verificación",
+  "mail.verification.text": "O teu código de verificación Timeprint é {code}. Este código é válido durante os próximos 5 minutos e só se pode usar unha vez.",
+  "mail.verification.valid": "Este código é válido durante os próximos 5 minutos e só se pode usar unha vez.",
   "mail.verification.ignore": "Se non solicitaches este código, ignora este correo electrónico.",
   "mail.verification.team": "O equipo Timeprint",
   "mail.invite.subject": "{inviterName} engadiute a {groupName}",
@@ -8540,7 +8838,9 @@ Object.assign(dictionaries["gl"], {
   "login.titleEmail": "Iniciar sesión / Rexistrarse",
   "login.titleCode": "Introduce o código de verificación",
   "login.descEmail": "Introduce o teu correo electrónico e enviarémosche un código de 6 díxitos",
+  "login.descCode": "Código enviado a {email}",
   "login.emailLabel": "Enderezo de correo electrónico",
+  "login.sendCode": "Enviar código",
   "login.verifying": "Verificando...",
   "login.resend": "Reenviar o código",
   "login.resendAfter": "Reenviar en {seconds}s",
@@ -8696,8 +8996,11 @@ Object.assign(dictionaries["gl"], {
   "login.freeStart": "Comeza de balde",
   "login.or": "ou",
   "login.continue": "Continuar",
+  "login.emailLogin": "Código de verificación de correo electrónico de inicio de sesión",
+  "login.sendingEmailCode": "Enviando o código de verificación do correo electrónico...",
   "login.googleLoading": "Iniciando sesión con Google...",
   "login.googleUnavailable": "O inicio de sesión Google non está configurado",
+  "login.googleFailed": "Fallou o inicio de sesión Google",
 })
 
 Object.assign(dictionaries["gu"], {
@@ -8713,6 +9016,8 @@ Object.assign(dictionaries["gu"], {
   "common.verifyFailed": "ચકાસણી નિષ્ફળ",
   "common.loading": "લોડ કરી રહ્યું છે...",
   "mail.verification.subject": "Timeprint ચકાસણી કોડ",
+  "mail.verification.text": "તમારો Timeprint ચકાસણી કોડ {code} છે. આ કોડ આગામી 5 મિનિટ માટે માન્ય છે અને તેનો ઉપયોગ ફક્ત એક જ વાર થઈ શકે છે.",
+  "mail.verification.valid": "આ કોડ આગામી 5 મિનિટ માટે માન્ય છે અને તેનો ઉપયોગ ફક્ત એક જ વાર થઈ શકે છે.",
   "mail.verification.ignore": "જો તમે આ કોડની વિનંતી કરી ન હોય, તો કૃપા કરીને આ ઇમેઇલને અવગણો.",
   "mail.verification.team": "Timeprint ટીમ",
   "mail.invite.subject": "{inviterName} એ તમને {groupName} માં ઉમેર્યા છે",
@@ -8742,7 +9047,9 @@ Object.assign(dictionaries["gu"], {
   "login.titleEmail": "લોગ ઇન / સાઇન અપ કરો",
   "login.titleCode": "ચકાસણી કોડ દાખલ કરો",
   "login.descEmail": "તમારો ઈમેલ દાખલ કરો અને અમે 6-અંકનો કોડ મોકલીશું",
+  "login.descCode": "કોડ {email} ને મોકલ્યો",
   "login.emailLabel": "ઇમેઇલ સરનામું",
+  "login.sendCode": "કોડ મોકલો",
   "login.verifying": "ચકાસી રહ્યું છે...",
   "login.resend": "કોડ ફરીથી મોકલો",
   "login.resendAfter": "{seconds}s માં ફરીથી મોકલો",
@@ -8898,8 +9205,11 @@ Object.assign(dictionaries["gu"], {
   "login.freeStart": "મફત માટે શરૂ કરો",
   "login.or": "અથવા",
   "login.continue": "ચાલુ રાખો",
+  "login.emailLogin": "ઇમેઇલ ચકાસણી કોડ લોગિન",
+  "login.sendingEmailCode": "ઇમેઇલ ચકાસણી કોડ મોકલી રહ્યું છે...",
   "login.googleLoading": "Google વડે સાઇન ઇન કરી રહ્યાં છીએ...",
   "login.googleUnavailable": "Google સાઇન-ઇન ગોઠવેલ નથી",
+  "login.googleFailed": "Google સાઇન-ઇન નિષ્ફળ થયું",
 })
 
 Object.assign(dictionaries["he"], {
@@ -8915,6 +9225,8 @@ Object.assign(dictionaries["he"], {
   "common.verifyFailed": "האימות נכשל",
   "common.loading": "טוען...",
   "mail.verification.subject": "Timeprint קוד אימות",
+  "mail.verification.text": "קוד האימות Timeprint שלך הוא {code}. קוד זה תקף ל-5 הדקות הבאות וניתן להשתמש בו פעם אחת בלבד.",
+  "mail.verification.valid": "קוד זה תקף ל-5 הדקות הבאות וניתן להשתמש בו פעם אחת בלבד.",
   "mail.verification.ignore": "אם לא ביקשת את הקוד הזה, אנא התעלם מאימייל זה.",
   "mail.verification.team": "צוות Timeprint",
   "mail.invite.subject": "{inviterName} הוסיף אותך ל-{groupName}",
@@ -8944,7 +9256,9 @@ Object.assign(dictionaries["he"], {
   "login.titleEmail": "התחבר / הירשם",
   "login.titleCode": "הזן קוד אימות",
   "login.descEmail": "הכנס את המייל שלך ואנו נשלח קוד בן 6 ספרות",
+  "login.descCode": "הקוד נשלח אל {email}",
   "login.emailLabel": "כתובת אימייל",
+  "login.sendCode": "שלח קוד",
   "login.verifying": "מאמת...",
   "login.resend": "שלח שוב קוד",
   "login.resendAfter": "שלח שוב בעוד {seconds}s",
@@ -9100,8 +9414,11 @@ Object.assign(dictionaries["he"], {
   "login.freeStart": "התחל בחינם",
   "login.or": "או",
   "login.continue": "המשך",
+  "login.emailLogin": "התחברות לקוד אימות בדוא\"ל",
+  "login.sendingEmailCode": "שולח קוד אימות באימייל...",
   "login.googleLoading": "כניסה עם Google...",
   "login.googleUnavailable": "הכניסה Google אינה מוגדרת",
+  "login.googleFailed": "הכניסה Google נכשלה",
 })
 
 Object.assign(dictionaries["hr"], {
@@ -9117,6 +9434,8 @@ Object.assign(dictionaries["hr"], {
   "common.verifyFailed": "Provjera nije uspjela",
   "common.loading": "Učitavanje...",
   "mail.verification.subject": "Timeprint Kontrolni kod",
+  "mail.verification.text": "Vaš Timeprint kontrolni kod je {code}. Ovaj kod vrijedi sljedećih 5 minuta i može se koristiti samo jednom.",
+  "mail.verification.valid": "Ovaj kod vrijedi sljedećih 5 minuta i može se koristiti samo jednom.",
   "mail.verification.ignore": "Ako niste zatražili ovaj kod, zanemarite ovu e-poruku.",
   "mail.verification.team": "Tim Timeprint",
   "mail.invite.subject": "{inviterName} vas je dodao u {groupName}",
@@ -9146,7 +9465,9 @@ Object.assign(dictionaries["hr"], {
   "login.titleEmail": "Prijavite se / Prijavite se",
   "login.titleCode": "Unesite kontrolni kod",
   "login.descEmail": "Unesite svoj email i poslat ćemo vam 6-znamenkasti kod",
+  "login.descCode": "Kod poslan na {email}",
   "login.emailLabel": "Adresa e-pošte",
+  "login.sendCode": "Pošalji kod",
   "login.verifying": "Provjera...",
   "login.resend": "Ponovno pošalji kod",
   "login.resendAfter": "Ponovno pošalji za {seconds}s",
@@ -9302,8 +9623,11 @@ Object.assign(dictionaries["hr"], {
   "login.freeStart": "Počnite besplatno",
   "login.or": "ili",
   "login.continue": "nastavi",
+  "login.emailLogin": "Prijava koda za provjeru e-pošte",
+  "login.sendingEmailCode": "Slanje koda za provjeru e-pošte...",
   "login.googleLoading": "Prijava s Google...",
   "login.googleUnavailable": "Google prijava nije konfigurirana",
+  "login.googleFailed": "Google prijava nije uspjela",
 })
 
 Object.assign(dictionaries["ht"], {
@@ -9319,6 +9643,8 @@ Object.assign(dictionaries["ht"], {
   "common.verifyFailed": "Verifikasyon echwe",
   "common.loading": "Chaje...",
   "mail.verification.subject": "Timeprint Kòd Verifikasyon",
+  "mail.verification.text": "Kòd verifikasyon Timeprint ou se {code}. Kòd sa a valab pou 5 minit kap vini yo epi li ka itilize sèlman yon fwa.",
+  "mail.verification.valid": "Kòd sa a valab pou 5 minit kap vini yo epi li ka itilize sèlman yon fwa.",
   "mail.verification.ignore": "Si ou pa t mande kòd sa a, tanpri inyore imel sa a.",
   "mail.verification.team": "Ekip Timeprint la",
   "mail.invite.subject": "{inviterName} te ajoute ou nan {groupName}",
@@ -9348,7 +9674,9 @@ Object.assign(dictionaries["ht"], {
   "login.titleEmail": "Konekte / Enskri",
   "login.titleCode": "Antre kòd verifikasyon",
   "login.descEmail": "Antre imel ou epi n ap voye yon kòd ki gen 6 chif",
+  "login.descCode": "Kòd voye bay {email}",
   "login.emailLabel": "Adrès imel",
+  "login.sendCode": "Voye kòd",
   "login.verifying": "Verifikasyon...",
   "login.resend": "Revoye kòd",
   "login.resendAfter": "Revoye nan {seconds}s",
@@ -9504,8 +9832,11 @@ Object.assign(dictionaries["ht"], {
   "login.freeStart": "Kòmanse gratis",
   "login.or": "oswa",
   "login.continue": "Kontinye",
+  "login.emailLogin": "Imèl kòd verifikasyon konekte",
+  "login.sendingEmailCode": "Voye kòd verifikasyon imèl...",
   "login.googleLoading": "W ap konekte ak Google...",
   "login.googleUnavailable": "Google sign-in pa configuré",
+  "login.googleFailed": "Google enskripsyon echwe",
 })
 
 Object.assign(dictionaries["hu"], {
@@ -9521,6 +9852,8 @@ Object.assign(dictionaries["hu"], {
   "common.verifyFailed": "Az ellenőrzés nem sikerült",
   "common.loading": "Betöltés...",
   "mail.verification.subject": "Timeprint Ellenőrző kód",
+  "mail.verification.text": "Az Ön Timeprint ellenőrző kódja: {code}. Ez a kód a következő 5 percig érvényes, és csak egyszer használható fel.",
+  "mail.verification.valid": "Ez a kód a következő 5 percig érvényes, és csak egyszer használható fel.",
   "mail.verification.ignore": "Ha nem Ön kérte ezt a kódot, kérjük, hagyja figyelmen kívül ezt az e-mailt.",
   "mail.verification.team": "A Timeprint csapat",
   "mail.invite.subject": "{inviterName} felvett téged a {groupName} csoportba",
@@ -9550,7 +9883,9 @@ Object.assign(dictionaries["hu"], {
   "login.titleEmail": "Bejelentkezés / Regisztráció",
   "login.titleCode": "Írja be az ellenőrző kódot",
   "login.descEmail": "Adja meg e-mail címét, és küldünk egy 6 számjegyű kódot",
+  "login.descCode": "A kód elküldve a következő címre: {email}",
   "login.emailLabel": "E-mail cím",
+  "login.sendCode": "Kód küldése",
   "login.verifying": "Ellenőrzés...",
   "login.resend": "Kód újraküldése",
   "login.resendAfter": "Újraküldés {seconds}s múlva",
@@ -9706,8 +10041,11 @@ Object.assign(dictionaries["hu"], {
   "login.freeStart": "Kezdje ingyen",
   "login.or": "vagy",
   "login.continue": "Folytatás",
+  "login.emailLogin": "E-mail ellenőrző kód bejelentkezés",
+  "login.sendingEmailCode": "Ellenőrző kód küldése e-mailben...",
   "login.googleLoading": "Bejelentkezés a következővel: Google...",
   "login.googleUnavailable": "A Google bejelentkezés nincs konfigurálva",
+  "login.googleFailed": "Google bejelentkezés sikertelen",
 })
 
 Object.assign(dictionaries["hy"], {
@@ -9723,6 +10061,8 @@ Object.assign(dictionaries["hy"], {
   "common.verifyFailed": "Ստուգումը ձախողվեց",
   "common.loading": "Բեռնվում է...",
   "mail.verification.subject": "Timeprint Ստուգման կոդը",
+  "mail.verification.text": "Ձեր Timeprint հաստատման կոդը {code} է: Այս կոդը վավեր է հաջորդ 5 րոպեի ընթացքում և կարող է օգտագործվել միայն մեկ անգամ:",
+  "mail.verification.valid": "Այս կոդը վավեր է հաջորդ 5 րոպեի ընթացքում և կարող է օգտագործվել միայն մեկ անգամ:",
   "mail.verification.ignore": "Եթե դուք չեք խնդրել այս կոդը, խնդրում ենք անտեսել այս էլ.",
   "mail.verification.team": "Timeprint թիմը",
   "mail.invite.subject": "{inviterName}-ը ձեզ ավելացրել է {groupName}-ին",
@@ -9752,7 +10092,9 @@ Object.assign(dictionaries["hy"], {
   "login.titleEmail": "Մուտք գործեք / Գրանցվեք",
   "login.titleCode": "Մուտքագրեք հաստատման կոդը",
   "login.descEmail": "Մուտքագրեք ձեր էլ.փոստը և մենք կուղարկենք 6 նիշանոց ծածկագիր",
+  "login.descCode": "Կոդն ուղարկվել է՝ {email}",
   "login.emailLabel": "Էլփոստի հասցե",
+  "login.sendCode": "Ուղարկեք կոդը",
   "login.verifying": "Ստուգվում է...",
   "login.resend": "Կրկին ուղարկել կոդը",
   "login.resendAfter": "Նորից ուղարկել {seconds}s-ում",
@@ -9908,8 +10250,11 @@ Object.assign(dictionaries["hy"], {
   "login.freeStart": "Սկսեք անվճար",
   "login.or": "կամ",
   "login.continue": "Շարունակեք",
+  "login.emailLogin": "Էլփոստի հաստատման կոդը մուտք գործելու համար",
+  "login.sendingEmailCode": "Էլփոստի հաստատման կոդը ուղարկվում է...",
   "login.googleLoading": "Մուտք գործեք Google-ով...",
   "login.googleUnavailable": "Google մուտքը կազմաձևված չէ",
+  "login.googleFailed": "Google մուտքը ձախողվեց",
 })
 
 Object.assign(dictionaries["id"], {
@@ -10036,6 +10381,8 @@ Object.assign(dictionaries["is"], {
   "common.verifyFailed": "Staðfesting mistókst",
   "common.loading": "Hleður...",
   "mail.verification.subject": "Timeprint Staðfestingarkóði",
+  "mail.verification.text": "Timeprint staðfestingarkóðinn þinn er {code}. Þessi kóði gildir næstu 5 mínúturnar og er aðeins hægt að nota einu sinni.",
+  "mail.verification.valid": "Þessi kóði gildir næstu 5 mínúturnar og er aðeins hægt að nota einu sinni.",
   "mail.verification.ignore": "Ef þú baðst ekki um þennan kóða skaltu hunsa þennan tölvupóst.",
   "mail.verification.team": "Timeprint teymið",
   "mail.invite.subject": "{inviterName} bætti þér við {groupName}",
@@ -10065,7 +10412,9 @@ Object.assign(dictionaries["is"], {
   "login.titleEmail": "Skráðu þig inn / Skráðu þig",
   "login.titleCode": "Sláðu inn staðfestingarkóða",
   "login.descEmail": "Sláðu inn netfangið þitt og við sendum 6 stafa kóða",
+  "login.descCode": "Kóði sendur til {email}",
   "login.emailLabel": "Netfang",
+  "login.sendCode": "Sendu kóða",
   "login.verifying": "Staðfestir...",
   "login.resend": "Sendu kóða aftur",
   "login.resendAfter": "Senda aftur eftir {seconds}s",
@@ -10221,8 +10570,11 @@ Object.assign(dictionaries["is"], {
   "login.freeStart": "Byrjaðu ókeypis",
   "login.or": "eða",
   "login.continue": "Halda áfram",
+  "login.emailLogin": "Innskráning á staðfestingarkóða tölvupósts",
+  "login.sendingEmailCode": "Sendir staðfestingarkóða tölvupósts...",
   "login.googleLoading": "Innskráning með Google...",
   "login.googleUnavailable": "Google innskráning er ekki stillt",
+  "login.googleFailed": "Google innskráning mistókst",
 })
 
 Object.assign(dictionaries["it"], {
@@ -10267,6 +10619,8 @@ Object.assign(dictionaries["jv"], {
   "common.verifyFailed": "Verifikasi gagal",
   "common.loading": "Loading...",
   "mail.verification.subject": "Timeprint Kode Verifikasi",
+  "mail.verification.text": "Kode verifikasi Timeprint sampeyan yaiku {code}. Kode iki bener kanggo 5 menit sabanjure lan mung bisa digunakake sapisan.",
+  "mail.verification.valid": "Kode iki bener kanggo 5 menit sabanjure lan mung bisa digunakake sapisan.",
   "mail.verification.ignore": "Yen sampeyan ora njaluk kode iki, please nglirwakake email iki.",
   "mail.verification.team": "Tim Timeprint",
   "mail.invite.subject": "{inviterName} nambahake sampeyan menyang {groupName}",
@@ -10296,7 +10650,9 @@ Object.assign(dictionaries["jv"], {
   "login.titleEmail": "Mlebu / Ndaftar",
   "login.titleCode": "Ketik kode verifikasi",
   "login.descEmail": "Ketik email sampeyan lan kita bakal ngirim kode 6 digit",
+  "login.descCode": "Kode dikirim menyang {email}",
   "login.emailLabel": "alamat email",
+  "login.sendCode": "Kirimi kode",
   "login.verifying": "Verifikasi...",
   "login.resend": "Kirim maneh kode",
   "login.resendAfter": "Kirim maneh ing {seconds}s",
@@ -10452,8 +10808,11 @@ Object.assign(dictionaries["jv"], {
   "login.freeStart": "Mulai gratis",
   "login.or": "utawa",
   "login.continue": "Terus",
+  "login.emailLogin": "Login kode verifikasi email",
+  "login.sendingEmailCode": "Ngirim kode verifikasi email...",
   "login.googleLoading": "Mlebet nganggo Google...",
   "login.googleUnavailable": "Google mlebu ora dikonfigurasi",
+  "login.googleFailed": "Google mlebu gagal",
 })
 
 Object.assign(dictionaries["ka"], {
@@ -10469,6 +10828,8 @@ Object.assign(dictionaries["ka"], {
   "common.verifyFailed": "ვერიფიკაცია ვერ მოხერხდა",
   "common.loading": "იტვირთება...",
   "mail.verification.subject": "Timeprint დამადასტურებელი კოდი",
+  "mail.verification.text": "თქვენი Timeprint დამადასტურებელი კოდია {code}. ეს კოდი მოქმედებს მომდევნო 5 წუთის განმავლობაში და შეიძლება გამოყენებულ იქნას მხოლოდ ერთხელ.",
+  "mail.verification.valid": "ეს კოდი მოქმედებს მომდევნო 5 წუთის განმავლობაში და შეიძლება გამოყენებულ იქნას მხოლოდ ერთხელ.",
   "mail.verification.ignore": "თუ თქვენ არ მოითხოვეთ ეს კოდი, გთხოვთ, უგულებელყოთ ეს ელფოსტა.",
   "mail.verification.team": "Timeprint გუნდი",
   "mail.invite.subject": "{inviterName}-მა დაგამატათ {groupName}-ში",
@@ -10498,7 +10859,9 @@ Object.assign(dictionaries["ka"], {
   "login.titleEmail": "შესვლა / რეგისტრაცია",
   "login.titleCode": "შეიყვანეთ დამადასტურებელი კოდი",
   "login.descEmail": "შეიყვანეთ თქვენი ელფოსტა და ჩვენ გამოგიგზავნით 6-ციფრიან კოდს",
+  "login.descCode": "კოდი გაიგზავნა {email}-ზე",
   "login.emailLabel": "ელფოსტის მისამართი",
+  "login.sendCode": "კოდის გაგზავნა",
   "login.verifying": "დადასტურება...",
   "login.resend": "კოდის ხელახლა გაგზავნა",
   "login.resendAfter": "ხელახლა გაგზავნა {seconds}s-ში",
@@ -10654,8 +11017,11 @@ Object.assign(dictionaries["ka"], {
   "login.freeStart": "დაიწყეთ უფასოდ",
   "login.or": "ან",
   "login.continue": "განაგრძეთ",
+  "login.emailLogin": "ელ.ფოსტის დამადასტურებელი კოდის შესვლა",
+  "login.sendingEmailCode": "ელფოსტის დამადასტურებელი კოდის გაგზავნა...",
   "login.googleLoading": "შესვლა Google-ით...",
   "login.googleUnavailable": "Google შესვლა კონფიგურირებული არ არის",
+  "login.googleFailed": "Google შესვლა ვერ მოხერხდა",
 })
 
 Object.assign(dictionaries["kk-KZ"], {
@@ -10671,6 +11037,8 @@ Object.assign(dictionaries["kk-KZ"], {
   "common.verifyFailed": "Тексеру сәтсіз аяқталды",
   "common.loading": "Жүктелуде...",
   "mail.verification.subject": "Timeprint Тексеру коды",
+  "mail.verification.text": "Сіздің Timeprint растау кодыңыз — {code}. Бұл код келесі 5 минут ішінде жарамды және оны тек бір рет пайдалануға болады.",
+  "mail.verification.valid": "Бұл код келесі 5 минут ішінде жарамды және оны тек бір рет пайдалануға болады.",
   "mail.verification.ignore": "Бұл кодты сіз сұрамаған болсаңыз, бұл электрондық поштаны елемеңіз.",
   "mail.verification.team": "Timeprint командасы",
   "mail.invite.subject": "{inviterName} сізді {groupName} ішіне қосты",
@@ -10700,7 +11068,9 @@ Object.assign(dictionaries["kk-KZ"], {
   "login.titleEmail": "Жүйеге кіру / тіркелу",
   "login.titleCode": "Растау кодын енгізіңіз",
   "login.descEmail": "Электрондық поштаңызды енгізіңіз, біз 6 таңбалы кодты жібереміз",
+  "login.descCode": "Код {email} мекенжайына жіберілді",
   "login.emailLabel": "Электрондық пошта мекенжайы",
+  "login.sendCode": "Код жіберу",
   "login.verifying": "Тексерілуде...",
   "login.resend": "Кодты қайта жіберу",
   "login.resendAfter": "{seconds}с кейін қайта жіберу",
@@ -10856,8 +11226,11 @@ Object.assign(dictionaries["kk-KZ"], {
   "login.freeStart": "Тегін бастаңыз",
   "login.or": "немесе",
   "login.continue": "Жалғастыру",
+  "login.emailLogin": "Электрондық поштаны растау коды кіру",
+  "login.sendingEmailCode": "Электрондық поштаны растау коды жіберілуде...",
   "login.googleLoading": "Google арқылы кіру...",
   "login.googleUnavailable": "Google кіру конфигурацияланбаған",
+  "login.googleFailed": "Google кіру сәтсіз аяқталды",
 })
 
 Object.assign(dictionaries["km-KH"], {
@@ -10873,6 +11246,8 @@ Object.assign(dictionaries["km-KH"], {
   "common.verifyFailed": "ការផ្ទៀងផ្ទាត់បានបរាជ័យ",
   "common.loading": "កំពុង​ផ្ទុក...",
   "mail.verification.subject": "Timeprint លេខកូដផ្ទៀងផ្ទាត់",
+  "mail.verification.text": "លេខកូដផ្ទៀងផ្ទាត់ Timeprint របស់អ្នកគឺ {code} ។ លេខកូដនេះមានសុពលភាពរយៈពេល 5 នាទីបន្ទាប់ ហើយអាចប្រើបានតែម្តងគត់។",
+  "mail.verification.valid": "លេខកូដនេះមានសុពលភាពរយៈពេល 5 នាទីបន្ទាប់ ហើយអាចប្រើបានតែម្តងគត់។",
   "mail.verification.ignore": "ប្រសិនបើអ្នកមិនបានស្នើសុំលេខកូដនេះទេ សូមមិនអើពើអ៊ីមែលនេះ។",
   "mail.verification.team": "ក្រុម Timeprint",
   "mail.invite.subject": "{inviterName} បន្ថែមអ្នកទៅ {groupName}",
@@ -10902,7 +11277,9 @@ Object.assign(dictionaries["km-KH"], {
   "login.titleEmail": "ចូល / ចុះឈ្មោះ",
   "login.titleCode": "បញ្ចូលលេខកូដផ្ទៀងផ្ទាត់",
   "login.descEmail": "បញ្ចូលអ៊ីមែលរបស់អ្នក ហើយយើងនឹងផ្ញើលេខកូដ 6 ខ្ទង់",
+  "login.descCode": "លេខកូដបានផ្ញើទៅ {email}",
   "login.emailLabel": "អាសយដ្ឋានអ៊ីមែល",
+  "login.sendCode": "ផ្ញើលេខកូដ",
   "login.verifying": "កំពុងផ្ទៀងផ្ទាត់...",
   "login.resend": "ផ្ញើលេខកូដឡើងវិញ",
   "login.resendAfter": "ផ្ញើឡើងវិញក្នុង {seconds}s",
@@ -11058,8 +11435,11 @@ Object.assign(dictionaries["km-KH"], {
   "login.freeStart": "ចាប់ផ្តើមដោយឥតគិតថ្លៃ",
   "login.or": "ឬ",
   "login.continue": "បន្ត",
+  "login.emailLogin": "ការចូលលេខកូដផ្ទៀងផ្ទាត់តាមអ៊ីមែល",
+  "login.sendingEmailCode": "កំពុងផ្ញើលេខកូដផ្ទៀងផ្ទាត់តាមអ៊ីមែល...",
   "login.googleLoading": "ចូលដោយប្រើ Google...",
   "login.googleUnavailable": "ការចូល Google មិនត្រូវបានកំណត់រចនាសម្ព័ន្ធទេ។",
+  "login.googleFailed": "Google ការចូលបានបរាជ័យ",
 })
 
 Object.assign(dictionaries["kn"], {
@@ -11075,6 +11455,8 @@ Object.assign(dictionaries["kn"], {
   "common.verifyFailed": "ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ",
   "common.loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
   "mail.verification.subject": "Timeprint ಪರಿಶೀಲನಾ ಕೋಡ್",
+  "mail.verification.text": "ನಿಮ್ಮ Timeprint ಪರಿಶೀಲನಾ ಕೋಡ್ {code} ಆಗಿದೆ. ಈ ಕೋಡ್ ಮುಂದಿನ 5 ನಿಮಿಷಗಳವರೆಗೆ ಮಾನ್ಯವಾಗಿರುತ್ತದೆ ಮತ್ತು ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಸಬಹುದಾಗಿದೆ.",
+  "mail.verification.valid": "ಈ ಕೋಡ್ ಮುಂದಿನ 5 ನಿಮಿಷಗಳವರೆಗೆ ಮಾನ್ಯವಾಗಿರುತ್ತದೆ ಮತ್ತು ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಸಬಹುದಾಗಿದೆ.",
   "mail.verification.ignore": "ನೀವು ಈ ಕೋಡ್ ಅನ್ನು ವಿನಂತಿಸದಿದ್ದರೆ, ದಯವಿಟ್ಟು ಈ ಇಮೇಲ್ ಅನ್ನು ನಿರ್ಲಕ್ಷಿಸಿ.",
   "mail.verification.team": "Timeprint ತಂಡ",
   "mail.invite.subject": "{inviterName} ನಿಮ್ಮನ್ನು {groupName} ಗೆ ಸೇರಿಸಿದ್ದಾರೆ",
@@ -11104,7 +11486,9 @@ Object.assign(dictionaries["kn"], {
   "login.titleEmail": "ಲಾಗಿನ್ ಮಾಡಿ / ಸೈನ್ ಅಪ್ ಮಾಡಿ",
   "login.titleCode": "ಪರಿಶೀಲನೆ ಕೋಡ್ ನಮೂದಿಸಿ",
   "login.descEmail": "ನಿಮ್ಮ ಇಮೇಲ್ ಅನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ನಾವು 6-ಅಂಕಿಯ ಕೋಡ್ ಅನ್ನು ಕಳುಹಿಸುತ್ತೇವೆ",
+  "login.descCode": "{email} ಗೆ ಕೋಡ್ ಕಳುಹಿಸಲಾಗಿದೆ",
   "login.emailLabel": "ಇಮೇಲ್ ವಿಳಾಸ",
+  "login.sendCode": "ಕೋಡ್ ಕಳುಹಿಸಿ",
   "login.verifying": "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
   "login.resend": "ಕೋಡ್ ಅನ್ನು ಮರುಕಳುಹಿಸಿ",
   "login.resendAfter": "{seconds}s ನಲ್ಲಿ ಮರುಕಳುಹಿಸಿ",
@@ -11260,8 +11644,11 @@ Object.assign(dictionaries["kn"], {
   "login.freeStart": "ಉಚಿತವಾಗಿ ಪ್ರಾರಂಭಿಸಿ",
   "login.or": "ಅಥವಾ",
   "login.continue": "ಮುಂದುವರಿಸಿ",
+  "login.emailLogin": "ಇಮೇಲ್ ಪರಿಶೀಲನೆ ಕೋಡ್ ಲಾಗಿನ್",
+  "login.sendingEmailCode": "ಇಮೇಲ್ ಪರಿಶೀಲನೆ ಕೋಡ್ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...",
   "login.googleLoading": "Google ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
   "login.googleUnavailable": "Google ಸೈನ್-ಇನ್ ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿಲ್ಲ",
+  "login.googleFailed": "Google ಸೈನ್-ಇನ್ ವಿಫಲವಾಗಿದೆ",
 })
 
 Object.assign(dictionaries["ko"], {
@@ -11287,6 +11674,8 @@ Object.assign(dictionaries["ku"], {
   "common.verifyFailed": "Verastkirin têk çû",
   "common.loading": "Barkirin...",
   "mail.verification.subject": "Timeprint Koda verastkirinê",
+  "mail.verification.text": "Koda verastkirinê ya Timeprint we {code} ye. Ev kod ji bo 5 hûrdeman derbasdar e û tenê carekê dikare were bikar anîn.",
+  "mail.verification.valid": "Ev kod ji bo 5 hûrdeman derbasdar e û tenê carekê dikare were bikar anîn.",
   "mail.verification.ignore": "Ger we ev kod daxwaz nekir, ji kerema xwe vê e-nameyê paşguh nekin.",
   "mail.verification.team": "Tîma Timeprint",
   "mail.invite.subject": "{inviterName} te li {groupName} zêde kir",
@@ -11316,7 +11705,9 @@ Object.assign(dictionaries["ku"], {
   "login.titleEmail": "Têkeve / Têkeve",
   "login.titleCode": "Koda verastkirinê binivîse",
   "login.descEmail": "E-nameya xwe binivîse û em ê kodek 6-reqemî bişînin",
+  "login.descCode": "Kod ji {email} re hat şandin",
   "login.emailLabel": "Navnîşana e-nameyê",
+  "login.sendCode": "Kodê bişînin",
   "login.verifying": "Verastkirin...",
   "login.resend": "Kodê ji nû ve bişîne",
   "login.resendAfter": "Ji nû ve bişîne {seconds}s",
@@ -11472,8 +11863,11 @@ Object.assign(dictionaries["ku"], {
   "login.freeStart": "Ji bo belaş dest pê bikin",
   "login.or": "an",
   "login.continue": "Berdewam bike",
+  "login.emailLogin": "Têketina koda verastkirina e-nameyê",
+  "login.sendingEmailCode": "Koda verastkirinê ya e-nameyê dişîne...",
   "login.googleLoading": "Têkeve bi Google...",
   "login.googleUnavailable": "têketina Google nehate mîheng kirin",
+  "login.googleFailed": "Google têketina têkçû",
 })
 
 Object.assign(dictionaries["ky"], {
@@ -11489,6 +11883,8 @@ Object.assign(dictionaries["ky"], {
   "common.verifyFailed": "Текшерүү ишке ашкан жок",
   "common.loading": "Жүктөлүүдө...",
   "mail.verification.subject": "Timeprint Текшерүү коду",
+  "mail.verification.text": "Сиздин Timeprint текшерүү кодуңуз {code}. Бул код кийинки 5 мүнөт үчүн жарактуу жана бир гана жолу колдонулушу мүмкүн.",
+  "mail.verification.valid": "Бул код кийинки 5 мүнөт үчүн жарактуу жана бир гана жолу колдонулушу мүмкүн.",
   "mail.verification.ignore": "Эгер сиз бул кодду сурабасаңыз, бул электрондук катка көңүл бурбаңыз.",
   "mail.verification.team": "Timeprint командасы",
   "mail.invite.subject": "{inviterName} сизди {groupName}га кошту",
@@ -11518,7 +11914,9 @@ Object.assign(dictionaries["ky"], {
   "login.titleEmail": "Кирүү / Катталыңыз",
   "login.titleCode": "Текшерүү кодун киргизиңиз",
   "login.descEmail": "Электрондук почтаңызды киргизиңиз, биз 6 орундуу кодду жөнөтөбүз",
+  "login.descCode": "Код {email} жөнөтүлдү",
   "login.emailLabel": "Электрондук почта дареги",
+  "login.sendCode": "Код жөнөтүү",
   "login.verifying": "Текшерилүүдө...",
   "login.resend": "Кодду кайра жөнөтүү",
   "login.resendAfter": "{seconds}s кийин кайра жөнөтүү",
@@ -11674,8 +12072,11 @@ Object.assign(dictionaries["ky"], {
   "login.freeStart": "Бекер баштоо",
   "login.or": "же",
   "login.continue": "Улантуу",
+  "login.emailLogin": "Электрондук почта текшерүү коду кирүү",
+  "login.sendingEmailCode": "Электрондук почта текшерүү коду жөнөтүлүүдө...",
   "login.googleLoading": "Google менен кирүү...",
   "login.googleUnavailable": "Google кирүү конфигурацияланган эмес",
+  "login.googleFailed": "Google кирүү ишке ашкан жок",
 })
 
 Object.assign(dictionaries["lb"], {
@@ -11691,6 +12092,8 @@ Object.assign(dictionaries["lb"], {
   "common.verifyFailed": "Verifizéierung ass gescheitert",
   "common.loading": "Lueden...",
   "mail.verification.subject": "Timeprint Verifikatiounscode",
+  "mail.verification.text": "Ären Timeprint Verifikatiounscode ass {code}. Dëse Code ass valabel fir déi nächst 5 Minutten a kann nëmmen eemol benotzt ginn.",
+  "mail.verification.valid": "Dëse Code ass valabel fir déi nächst 5 Minutten a kann nëmmen eemol benotzt ginn.",
   "mail.verification.ignore": "Wann Dir dëse Code net gefrot hutt, ignoréiert w.e.g. dës E-Mail.",
   "mail.verification.team": "D'Team Timeprint",
   "mail.invite.subject": "{inviterName} huet Iech op {groupName} bäigefüügt",
@@ -11720,7 +12123,9 @@ Object.assign(dictionaries["lb"], {
   "login.titleEmail": "Aloggen / Umellen",
   "login.titleCode": "Gitt Verifikatiounscode",
   "login.descEmail": "Gitt Är E-Mail a mir schécken e 6-Zifferen Code",
+  "login.descCode": "Code geschéckt un {email}",
   "login.emailLabel": "Email Adress",
+  "login.sendCode": "Code schécken",
   "login.verifying": "Verifizéiert...",
   "login.resend": "Code erëm schécken",
   "login.resendAfter": "Neischécken an {seconds}s",
@@ -11876,8 +12281,11 @@ Object.assign(dictionaries["lb"], {
   "login.freeStart": "Start gratis",
   "login.or": "oder",
   "login.continue": "Fuert weider",
+  "login.emailLogin": "E-Mail Verifikatiounscode Login",
+  "login.sendingEmailCode": "E-Mail Verifikatiounscode schécken...",
   "login.googleLoading": "Umellen mat Google...",
   "login.googleUnavailable": "Google Umeldung ass net konfiguréiert",
+  "login.googleFailed": "Google Umeldung gescheitert",
 })
 
 Object.assign(dictionaries["lo-LA"], {
@@ -11893,6 +12301,8 @@ Object.assign(dictionaries["lo-LA"], {
   "common.verifyFailed": "ການຢັ້ງຢືນລົ້ມເຫລວ",
   "common.loading": "ກຳລັງໂຫລດ...",
   "mail.verification.subject": "Timeprint ລະຫັດຢືນຢັນ",
+  "mail.verification.text": "ລະຫັດຢືນຢັນ Timeprint ຂອງທ່ານແມ່ນ {code}. ລະຫັດນີ້ໃຊ້ໄດ້ໃນ 5 ນາທີຕໍ່ໄປ ແລະສາມາດໃຊ້ໄດ້ເທື່ອດຽວເທົ່ານັ້ນ.",
+  "mail.verification.valid": "ລະຫັດນີ້ໃຊ້ໄດ້ໃນ 5 ນາທີຕໍ່ໄປ ແລະສາມາດໃຊ້ໄດ້ເທື່ອດຽວເທົ່ານັ້ນ.",
   "mail.verification.ignore": "ຖ້າທ່ານບໍ່ໄດ້ຮ້ອງຂໍລະຫັດນີ້, ກະລຸນາລະເລີຍອີເມວນີ້.",
   "mail.verification.team": "ທີມງານ Timeprint",
   "mail.invite.subject": "{inviterName} ເພີ່ມເຈົ້າໃສ່ {groupName}",
@@ -11922,7 +12332,9 @@ Object.assign(dictionaries["lo-LA"], {
   "login.titleEmail": "ເຂົ້າສູ່ລະບົບ / ລົງທະບຽນ",
   "login.titleCode": "ໃສ່ລະຫັດຢືນຢັນ",
   "login.descEmail": "ໃສ່ອີເມວຂອງເຈົ້າແລ້ວພວກເຮົາຈະສົ່ງລະຫັດ 6 ຕົວເລກ",
+  "login.descCode": "ລະຫັດຖືກສົ່ງໄປຫາ {email}",
   "login.emailLabel": "ທີ່ຢູ່ອີເມວ",
+  "login.sendCode": "ສົ່ງລະຫັດ",
   "login.verifying": "ກຳລັງກວດສອບ...",
   "login.resend": "ສົ່ງລະຫັດຄືນໃໝ່",
   "login.resendAfter": "ສົ່ງຄືນໃນ {seconds}s",
@@ -12078,8 +12490,11 @@ Object.assign(dictionaries["lo-LA"], {
   "login.freeStart": "ເລີ່ມຟຣີ",
   "login.or": "ຫຼື",
   "login.continue": "ສືບຕໍ່",
+  "login.emailLogin": "ລະຫັດຢືນຢັນອີເມວເຂົ້າສູ່ລະບົບ",
+  "login.sendingEmailCode": "ກຳລັງສົ່ງອີເມວລະຫັດຢືນຢັນ...",
   "login.googleLoading": "ເຂົ້າສູ່ລະບົບດ້ວຍ Google...",
   "login.googleUnavailable": "Google ການເຂົ້າສູ່ລະບົບບໍ່ໄດ້ຖືກຕັ້ງຄ່າ",
+  "login.googleFailed": "Google ເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ",
 })
 
 Object.assign(dictionaries["lt"], {
@@ -12095,6 +12510,8 @@ Object.assign(dictionaries["lt"], {
   "common.verifyFailed": "Patvirtinimas nepavyko",
   "common.loading": "Įkeliama...",
   "mail.verification.subject": "Timeprint Patvirtinimo kodas",
+  "mail.verification.text": "Jūsų Timeprint patvirtinimo kodas yra {code}. Šis kodas galioja kitas 5 minutes ir gali būti naudojamas tik vieną kartą.",
+  "mail.verification.valid": "Šis kodas galioja kitas 5 minutes ir gali būti naudojamas tik vieną kartą.",
   "mail.verification.ignore": "Jei neprašėte šio kodo, nekreipkite dėmesio į šį el. laišką.",
   "mail.verification.team": "Timeprint komanda",
   "mail.invite.subject": "{inviterName} pridėjo jus prie {groupName}",
@@ -12124,7 +12541,9 @@ Object.assign(dictionaries["lt"], {
   "login.titleEmail": "Prisijungti / Registruotis",
   "login.titleCode": "Įveskite patvirtinimo kodą",
   "login.descEmail": "Įveskite savo el. pašto adresą ir atsiųsime 6 skaitmenų kodą",
+  "login.descCode": "Kodas išsiųstas {email}",
   "login.emailLabel": "El. pašto adresas",
+  "login.sendCode": "Siųsti kodą",
   "login.verifying": "Tikrinama...",
   "login.resend": "Iš naujo siųsti kodą",
   "login.resendAfter": "Siųsti dar kartą po {seconds}s",
@@ -12280,8 +12699,11 @@ Object.assign(dictionaries["lt"], {
   "login.freeStart": "Pradėkite nemokamai",
   "login.or": "arba",
   "login.continue": "Tęsti",
+  "login.emailLogin": "Pašto patvirtinimo kodo prisijungimas",
+  "login.sendingEmailCode": "Siunčiamas patvirtinimo kodas el. paštu...",
   "login.googleLoading": "Prisijungiama naudojant Google...",
   "login.googleUnavailable": "Google prisijungimas nesukonfigūruotas",
+  "login.googleFailed": "Google nepavyko prisijungti",
 })
 
 Object.assign(dictionaries["lv"], {
@@ -12297,6 +12719,8 @@ Object.assign(dictionaries["lv"], {
   "common.verifyFailed": "Verifikācija neizdevās",
   "common.loading": "Notiek ielāde...",
   "mail.verification.subject": "Timeprint Verifikācijas kods",
+  "mail.verification.text": "Jūsu Timeprint verifikācijas kods ir {code}. Šis kods ir derīgs nākamās 5 minūtes, un to var izmantot tikai vienu reizi.",
+  "mail.verification.valid": "Šis kods ir derīgs nākamās 5 minūtes, un to var izmantot tikai vienu reizi.",
   "mail.verification.ignore": "Ja nepieprasījāt šo kodu, lūdzu, ignorējiet šo e-pasta ziņojumu.",
   "mail.verification.team": "Timeprint komanda",
   "mail.invite.subject": "{inviterName} pievienoja jūs {groupName}",
@@ -12326,7 +12750,9 @@ Object.assign(dictionaries["lv"], {
   "login.titleEmail": "Pieteikties / Reģistrēties",
   "login.titleCode": "Ievadiet verifikācijas kodu",
   "login.descEmail": "Ievadiet savu e-pastu, un mēs nosūtīsim 6 ciparu kodu",
+  "login.descCode": "Kods nosūtīts uz {email}",
   "login.emailLabel": "E-pasta adrese",
+  "login.sendCode": "Nosūtiet kodu",
   "login.verifying": "Notiek pārbaude...",
   "login.resend": "Atkārtoti nosūtīt kodu",
   "login.resendAfter": "Atkārtoti nosūtīt pēc {seconds}s",
@@ -12482,8 +12908,11 @@ Object.assign(dictionaries["lv"], {
   "login.freeStart": "Sāciet bez maksas",
   "login.or": "vai",
   "login.continue": "Turpināt",
+  "login.emailLogin": "E-pasta verifikācijas koda pieteikšanās",
+  "login.sendingEmailCode": "Notiek e-pasta verifikācijas koda sūtīšana...",
   "login.googleLoading": "Pierakstīšanās ar Google...",
   "login.googleUnavailable": "Google pierakstīšanās nav konfigurēta",
+  "login.googleFailed": "Google pierakstīšanās neizdevās",
 })
 
 Object.assign(dictionaries["mg"], {
@@ -12499,6 +12928,8 @@ Object.assign(dictionaries["mg"], {
   "common.verifyFailed": "Tsy nahomby ny fanamarinana",
   "common.loading": "Loading...",
   "mail.verification.subject": "Timeprint Kaody fanamarinana",
+  "mail.verification.text": "Ny kaody fanamarinana Timeprint dia {code}. Ity kaody ity dia manan-kery mandritra ny 5 minitra manaraka ary azo ampiasaina indray mandeha ihany.",
+  "mail.verification.valid": "Ity kaody ity dia manan-kery mandritra ny 5 minitra manaraka ary azo ampiasaina indray mandeha ihany.",
   "mail.verification.ignore": "Raha tsy nangataka ity kaody ity ianao dia tsidiho azafady ity mailaka ity.",
   "mail.verification.team": "Ny ekipa Timeprint",
   "mail.invite.subject": "{inviterName} nanampy anao tamin'ny {groupName}",
@@ -12528,7 +12959,9 @@ Object.assign(dictionaries["mg"], {
   "login.titleEmail": "Midira / misoratra anarana",
   "login.titleCode": "Ampidiro ny kaody fanamarinana",
   "login.descEmail": "Ampidiro ny mailakao dia handefa kaody 6 isa izahay",
+  "login.descCode": "Kaody nalefa tany {email}",
   "login.emailLabel": "Adiresy mailaka",
+  "login.sendCode": "Alefaso kaody",
   "login.verifying": "Manamarina...",
   "login.resend": "Alefaso indray ny kaody",
   "login.resendAfter": "Alefaso amin'ny {seconds}s",
@@ -12684,8 +13117,11 @@ Object.assign(dictionaries["mg"], {
   "login.freeStart": "Manomboka maimaimpoana",
   "login.or": "na",
   "login.continue": "Tohizo",
+  "login.emailLogin": "Kaody fanamarinana mailaka fidirana",
+  "login.sendingEmailCode": "Mandefa kaody fanamarinana mailaka...",
   "login.googleLoading": "Miditra amin'ny Google...",
   "login.googleUnavailable": "Google fidirana dia tsy voarindra",
+  "login.googleFailed": "Google tsy nahomby ny fidirana",
 })
 
 Object.assign(dictionaries["mi"], {
@@ -12701,6 +13137,8 @@ Object.assign(dictionaries["mi"], {
   "common.verifyFailed": "I rahua te manatoko",
   "common.loading": "Uta ana...",
   "mail.verification.subject": "Timeprint Waehere Manatoko",
+  "mail.verification.text": "Ko Timeprint to waehere whakaū ko {code}. Ka whai mana tenei waehere mo nga meneti 5 e whai ake nei, ka taea te whakamahi kotahi anake.",
+  "mail.verification.valid": "Ka whai mana tenei waehere mo nga meneti 5 e whai ake nei, ka taea te whakamahi kotahi anake.",
   "mail.verification.ignore": "Mena kaore koe i tono i tenei waehere, kaua e wareware ki tenei imeera.",
   "mail.verification.team": "Te Kapa Timeprint",
   "mail.invite.subject": "{inviterName} i taapiri koe ki {groupName}",
@@ -12730,7 +13168,9 @@ Object.assign(dictionaries["mi"], {
   "login.titleEmail": "Takiuru / Waitohu",
   "login.titleCode": "Whakauruhia te waehere whakamana",
   "login.descEmail": "Whakauruhia to imeera ka tukuna e matou he waehere 6-mati",
+  "login.descCode": "I tukuna te waehere ki {email}",
   "login.emailLabel": "Wāhitau īmēra",
+  "login.sendCode": "Tukua te waehere",
   "login.verifying": "Manatoko ana...",
   "login.resend": "Tukua ano te waehere",
   "login.resendAfter": "Tukua ano i roto i {seconds}s",
@@ -12886,8 +13326,11 @@ Object.assign(dictionaries["mi"], {
   "login.freeStart": "Tīmata mō te kore utu",
   "login.or": "ranei",
   "login.continue": "Haere tonu",
+  "login.emailLogin": "Takiuru waehere whakamana imeera",
+  "login.sendingEmailCode": "Kei te tuku i te waehere whakaū īmēra...",
   "login.googleLoading": "Waitohu mai me Google...",
   "login.googleUnavailable": "Google tohu-mai kaore i te whirihora",
+  "login.googleFailed": "Google i rahua te takiuru",
 })
 
 Object.assign(dictionaries["mk"], {
@@ -12903,6 +13346,8 @@ Object.assign(dictionaries["mk"], {
   "common.verifyFailed": "Потврдата не успеа",
   "common.loading": "Се вчитува...",
   "mail.verification.subject": "Timeprint Код за верификација",
+  "mail.verification.text": "Вашиот Timeprint код за потврда е {code}. Овој код важи следните 5 минути и може да се користи само еднаш.",
+  "mail.verification.valid": "Овој код важи следните 5 минути и може да се користи само еднаш.",
   "mail.verification.ignore": "Ако не сте го побарале овој код, ве молиме игнорирајте ја оваа е-пошта.",
   "mail.verification.team": "Тимот Timeprint",
   "mail.invite.subject": "{inviterName} ве додаде на {groupName}",
@@ -12932,7 +13377,9 @@ Object.assign(dictionaries["mk"], {
   "login.titleEmail": "Најавете се / Регистрирајте се",
   "login.titleCode": "Внесете код за потврда",
   "login.descEmail": "Внесете ја вашата е-пошта и ние ќе ви испратиме 6-цифрен код",
+  "login.descCode": "Кодот е испратен на {email}",
   "login.emailLabel": "Адреса на е-пошта",
+  "login.sendCode": "Испрати код",
   "login.verifying": "Се потврдува...",
   "login.resend": "Повторно испратете го кодот",
   "login.resendAfter": "Повторно испратете за {seconds}s",
@@ -13088,8 +13535,11 @@ Object.assign(dictionaries["mk"], {
   "login.freeStart": "Започнете бесплатно",
   "login.or": "или",
   "login.continue": "Продолжи",
+  "login.emailLogin": "Најава за код за потврда на е-пошта",
+  "login.sendingEmailCode": "Се испраќа код за потврда на е-пошта...",
   "login.googleLoading": "Се најавувате со Google...",
   "login.googleUnavailable": "Најавувањето на Google не е конфигурирано",
+  "login.googleFailed": "Најавувањето на Google не успеа",
 })
 
 Object.assign(dictionaries["ml"], {
@@ -13105,6 +13555,8 @@ Object.assign(dictionaries["ml"], {
   "common.verifyFailed": "സ്ഥിരീകരണം പരാജയപ്പെട്ടു",
   "common.loading": "ലോഡ് ചെയ്യുന്നു...",
   "mail.verification.subject": "Timeprint സ്ഥിരീകരണ കോഡ്",
+  "mail.verification.text": "നിങ്ങളുടെ Timeprint സ്ഥിരീകരണ കോഡ് {code} ആണ്. ഈ കോഡ് അടുത്ത 5 മിനിറ്റിലേക്ക് സാധുതയുള്ളതാണ്, ഒരു തവണ മാത്രമേ ഉപയോഗിക്കാനാകൂ.",
+  "mail.verification.valid": "ഈ കോഡ് അടുത്ത 5 മിനിറ്റിലേക്ക് സാധുതയുള്ളതാണ്, ഒരു തവണ മാത്രമേ ഉപയോഗിക്കാനാകൂ.",
   "mail.verification.ignore": "നിങ്ങൾ ഈ കോഡ് അഭ്യർത്ഥിച്ചിട്ടില്ലെങ്കിൽ, ഈ ഇമെയിൽ അവഗണിക്കുക.",
   "mail.verification.team": "Timeprint ടീം",
   "mail.invite.subject": "{inviterName} നിങ്ങളെ {groupName}-ലേക്ക് ചേർത്തു",
@@ -13134,7 +13586,9 @@ Object.assign(dictionaries["ml"], {
   "login.titleEmail": "ലോഗിൻ ചെയ്യുക / സൈൻ അപ്പ് ചെയ്യുക",
   "login.titleCode": "സ്ഥിരീകരണ കോഡ് നൽകുക",
   "login.descEmail": "നിങ്ങളുടെ ഇമെയിൽ നൽകുക, ഞങ്ങൾ 6 അക്ക കോഡ് അയയ്ക്കും",
+  "login.descCode": "{email} എന്നതിലേക്ക് കോഡ് അയച്ചു",
   "login.emailLabel": "ഇമെയിൽ വിലാസം",
+  "login.sendCode": "കോഡ് അയയ്ക്കുക",
   "login.verifying": "സ്ഥിരീകരിക്കുന്നു...",
   "login.resend": "കോഡ് വീണ്ടും അയയ്‌ക്കുക",
   "login.resendAfter": "{seconds}s-ൽ വീണ്ടും അയയ്‌ക്കുക",
@@ -13290,8 +13744,11 @@ Object.assign(dictionaries["ml"], {
   "login.freeStart": "സൗജന്യമായി ആരംഭിക്കുക",
   "login.or": "അല്ലെങ്കിൽ",
   "login.continue": "തുടരുക",
+  "login.emailLogin": "ഇമെയിൽ സ്ഥിരീകരണ കോഡ് ലോഗിൻ",
+  "login.sendingEmailCode": "ഇമെയിൽ സ്ഥിരീകരണ കോഡ് അയയ്ക്കുന്നു...",
   "login.googleLoading": "Google ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുന്നു...",
   "login.googleUnavailable": "Google സൈൻ ഇൻ കോൺഫിഗർ ചെയ്തിട്ടില്ല",
+  "login.googleFailed": "Google സൈൻ ഇൻ പരാജയപ്പെട്ടു",
 })
 
 Object.assign(dictionaries["mn"], {
@@ -13307,6 +13764,8 @@ Object.assign(dictionaries["mn"], {
   "common.verifyFailed": "Баталгаажуулж чадсангүй",
   "common.loading": "Ачааж байна...",
   "mail.verification.subject": "Timeprint Баталгаажуулах код",
+  "mail.verification.text": "Таны Timeprint баталгаажуулах код {code} байна. Энэ код нь дараагийн 5 минутын хугацаанд хүчинтэй бөгөөд зөвхөн нэг удаа ашиглах боломжтой.",
+  "mail.verification.valid": "Энэ код нь дараагийн 5 минутын хугацаанд хүчинтэй бөгөөд зөвхөн нэг удаа ашиглах боломжтой.",
   "mail.verification.ignore": "Хэрэв та энэ кодыг хүсээгүй бол энэ имэйлийг үл тооно уу.",
   "mail.verification.team": "Timeprint баг",
   "mail.invite.subject": "{inviterName} таныг {groupName}-д нэмсэн",
@@ -13336,7 +13795,9 @@ Object.assign(dictionaries["mn"], {
   "login.titleEmail": "Нэвтрэх / Бүртгүүлэх",
   "login.titleCode": "Баталгаажуулах кодыг оруулна уу",
   "login.descEmail": "Имэйлээ оруулна уу, бид 6 оронтой код илгээх болно",
+  "login.descCode": "Кодыг {email} руу илгээсэн",
   "login.emailLabel": "Имэйл хаяг",
+  "login.sendCode": "Код илгээх",
   "login.verifying": "Баталгаажуулж байна...",
   "login.resend": "Кодыг дахин илгээх",
   "login.resendAfter": "{seconds}с дараа дахин илгээнэ үү",
@@ -13492,8 +13953,11 @@ Object.assign(dictionaries["mn"], {
   "login.freeStart": "Үнэгүй эхлээрэй",
   "login.or": "эсвэл",
   "login.continue": "Үргэлжлүүлэх",
+  "login.emailLogin": "Имэйл баталгаажуулах кодоор нэвтрэх",
+  "login.sendingEmailCode": "Имэйл баталгаажуулах код илгээж байна...",
   "login.googleLoading": "Google-р нэвтэрч байна...",
   "login.googleUnavailable": "Google нэвтрэх тохиргоо хийгдээгүй байна",
+  "login.googleFailed": "Google нэвтэрч чадсангүй",
 })
 
 Object.assign(dictionaries["mr"], {
@@ -13509,6 +13973,8 @@ Object.assign(dictionaries["mr"], {
   "common.verifyFailed": "पडताळणी अयशस्वी",
   "common.loading": "लोड करत आहे...",
   "mail.verification.subject": "Timeprint पडताळणी कोड",
+  "mail.verification.text": "तुमचा Timeprint सत्यापन कोड {code} आहे. हा कोड पुढील 5 मिनिटांसाठी वैध आहे आणि फक्त एकदाच वापरला जाऊ शकतो.",
+  "mail.verification.valid": "हा कोड पुढील 5 मिनिटांसाठी वैध आहे आणि फक्त एकदाच वापरला जाऊ शकतो.",
   "mail.verification.ignore": "तुम्ही या कोडची विनंती केली नसल्यास, कृपया या ईमेलकडे दुर्लक्ष करा.",
   "mail.verification.team": "Timeprint टीम",
   "mail.invite.subject": "{inviterName} ने तुम्हाला {groupName} मध्ये जोडले",
@@ -13538,7 +14004,9 @@ Object.assign(dictionaries["mr"], {
   "login.titleEmail": "लॉग इन / साइन अप करा",
   "login.titleCode": "सत्यापन कोड प्रविष्ट करा",
   "login.descEmail": "तुमचा ईमेल एंटर करा आणि आम्ही 6-अंकी कोड पाठवू",
+  "login.descCode": "{email} वर कोड पाठवला",
   "login.emailLabel": "ईमेल पत्ता",
+  "login.sendCode": "कोड पाठवा",
   "login.verifying": "पडताळणी करत आहे...",
   "login.resend": "कोड पुन्हा पाठवा",
   "login.resendAfter": "{seconds}s मध्ये पुन्हा पाठवा",
@@ -13694,8 +14162,11 @@ Object.assign(dictionaries["mr"], {
   "login.freeStart": "विनामूल्य प्रारंभ करा",
   "login.or": "किंवा",
   "login.continue": "चालू ठेवा",
+  "login.emailLogin": "ईमेल सत्यापन कोड लॉगिन",
+  "login.sendingEmailCode": "ईमेल पडताळणी कोड पाठवत आहे...",
   "login.googleLoading": "Google सह साइन इन करत आहे...",
   "login.googleUnavailable": "Google साइन-इन कॉन्फिगर केलेले नाही",
+  "login.googleFailed": "Google साइन-इन अयशस्वी",
 })
 
 Object.assign(dictionaries["ms"], {
@@ -13821,6 +14292,8 @@ Object.assign(dictionaries["mt"], {
   "common.verifyFailed": "Il-verifika falliet",
   "common.loading": "Tagħbija...",
   "mail.verification.subject": "Timeprint Kodiċi ta' Verifika",
+  "mail.verification.text": "Il-kodiċi ta' verifika Timeprint tiegħek huwa {code}. Dan il-kodiċi huwa validu għall-5 minuti li ġejjin u jista 'jintuża darba biss.",
+  "mail.verification.valid": "Dan il-kodiċi huwa validu għall-5 minuti li ġejjin u jista 'jintuża darba biss.",
   "mail.verification.ignore": "Jekk ma tlabtx dan il-kodiċi, jekk jogħġbok injora din l-email.",
   "mail.verification.team": "It-Tim Timeprint",
   "mail.invite.subject": "{inviterName} żiedek ma' {groupName}",
@@ -13850,7 +14323,9 @@ Object.assign(dictionaries["mt"], {
   "login.titleEmail": "Idħol / Irreġistra",
   "login.titleCode": "Daħħal il-kodiċi tal-verifika",
   "login.descEmail": "Daħħal l-email tiegħek u aħna nibagħtu kodiċi b'6 ċifri",
+  "login.descCode": "Kodiċi mibgħut lil {email}",
   "login.emailLabel": "Indirizz elettroniku",
+  "login.sendCode": "Ibgħat il-kodiċi",
   "login.verifying": "Verifika...",
   "login.resend": "Ibgħat mill-ġdid il-kodiċi",
   "login.resendAfter": "Ibgħat mill-ġdid fi {seconds}s",
@@ -14006,8 +14481,11 @@ Object.assign(dictionaries["mt"], {
   "login.freeStart": "Ibda b'xejn",
   "login.or": "jew",
   "login.continue": "Kompli",
+  "login.emailLogin": "Login tal-kodiċi tal-verifika tal-email",
+  "login.sendingEmailCode": "Tibgħat il-kodiċi tal-verifika tal-email...",
   "login.googleLoading": "Idħol ma' Google...",
   "login.googleUnavailable": "Google sign-in mhix konfigurata",
+  "login.googleFailed": "Id-dħul ta' Google falla",
 })
 
 Object.assign(dictionaries["my"], {
@@ -14023,6 +14501,8 @@ Object.assign(dictionaries["my"], {
   "common.verifyFailed": "အတည်ပြုခြင်း မအောင်မြင်ပါ။",
   "common.loading": "ဖွင့်နေသည်...",
   "mail.verification.subject": "Timeprint အတည်ပြုကုဒ်",
+  "mail.verification.text": "သင်၏ Timeprint အတည်ပြုကုဒ်သည် {code} ဖြစ်သည်။ ဤကုဒ်သည် နောက် ၅ မိနစ်အတွက် တရားဝင်ပြီး တစ်ကြိမ်သာ အသုံးပြုနိုင်သည်။",
+  "mail.verification.valid": "ဤကုဒ်သည် နောက် ၅ မိနစ်အတွက် တရားဝင်ပြီး တစ်ကြိမ်သာ အသုံးပြုနိုင်သည်။",
   "mail.verification.ignore": "ဤကုဒ်ကို သင်မတောင်းဆိုပါက၊ ဤအီးမေးလ်ကို လျစ်လျူရှုပါ။",
   "mail.verification.team": "Timeprint အဖွဲ့",
   "mail.invite.subject": "{inviterName} သည် သင့်အား {groupName} သို့ ထည့်ခဲ့သည်",
@@ -14052,7 +14532,9 @@ Object.assign(dictionaries["my"], {
   "login.titleEmail": "အကောင့်ဝင် / အကောင့်ဖွင့်ပါ။",
   "login.titleCode": "အတည်ပြုကုဒ်ကို ထည့်ပါ။",
   "login.descEmail": "သင့်အီးမေးလ်ကို ဖြည့်သွင်းပြီး ဂဏန်း 6 လုံးကုဒ်ကို ပေးပို့ပါမည်။",
+  "login.descCode": "ကုဒ်ကို {email} သို့ ပို့လိုက်သည်",
   "login.emailLabel": "အီးမေးလ်လိပ်စာ",
+  "login.sendCode": "ကုဒ်ပို့ပါ။",
   "login.verifying": "အတည်ပြုနေသည်...",
   "login.resend": "ကုဒ်ပြန်ပို့ပါ။",
   "login.resendAfter": "{seconds}s တွင် ပြန်ပို့ပါ။",
@@ -14208,8 +14690,11 @@ Object.assign(dictionaries["my"], {
   "login.freeStart": "အခမဲ့စတင်ပါ။",
   "login.or": "သို့မဟုတ်",
   "login.continue": "ဆက်ရန်",
+  "login.emailLogin": "အီးမေးလ် အတည်ပြုကုဒ် အကောင့်ဝင်ပါ။",
+  "login.sendingEmailCode": "အီးမေးလ်အတည်ပြုကုဒ်ကို ပို့နေသည်...",
   "login.googleLoading": "Google ဖြင့် လက်မှတ်ထိုးဝင်နေသည်...",
   "login.googleUnavailable": "Google လက်မှတ်ထိုးဝင်ခြင်းကို မသတ်မှတ်ထားပေ။",
+  "login.googleFailed": "Google လက်မှတ်ထိုးဝင်ခြင်း မအောင်မြင်ပါ။",
 })
 
 Object.assign(dictionaries["nb"], {
@@ -14225,6 +14710,8 @@ Object.assign(dictionaries["nb"], {
   "common.verifyFailed": "Bekreftelsen mislyktes",
   "common.loading": "Laster inn...",
   "mail.verification.subject": "Timeprint Verifikasjonskode",
+  "mail.verification.text": "Din Timeprint bekreftelseskode er {code}. Denne koden er gyldig i de neste 5 minuttene og kan kun brukes én gang.",
+  "mail.verification.valid": "Denne koden er gyldig i de neste 5 minuttene og kan kun brukes én gang.",
   "mail.verification.ignore": "Hvis du ikke har bedt om denne koden, kan du ignorere denne e-posten.",
   "mail.verification.team": "Timeprint-teamet",
   "mail.invite.subject": "{inviterName} la deg til {groupName}",
@@ -14254,7 +14741,9 @@ Object.assign(dictionaries["nb"], {
   "login.titleEmail": "Logg inn / Registrer deg",
   "login.titleCode": "Skriv inn bekreftelseskode",
   "login.descEmail": "Skriv inn din e-post så sender vi en 6-sifret kode",
+  "login.descCode": "Kode sendt til {email}",
   "login.emailLabel": "E-postadresse",
+  "login.sendCode": "Send kode",
   "login.verifying": "Bekrefter...",
   "login.resend": "Send kode på nytt",
   "login.resendAfter": "Send på nytt om {seconds}s",
@@ -14410,8 +14899,11 @@ Object.assign(dictionaries["nb"], {
   "login.freeStart": "Start gratis",
   "login.or": "eller",
   "login.continue": "Fortsett",
+  "login.emailLogin": "Logg på e-postbekreftelseskode",
+  "login.sendingEmailCode": "Sender e-postbekreftelseskode...",
   "login.googleLoading": "Logger på med Google...",
   "login.googleUnavailable": "Google pålogging er ikke konfigurert",
+  "login.googleFailed": "Google pålogging mislyktes",
 })
 
 Object.assign(dictionaries["ne"], {
@@ -14427,6 +14919,8 @@ Object.assign(dictionaries["ne"], {
   "common.verifyFailed": "प्रमाणीकरण असफल भयो",
   "common.loading": "लोड गर्दै...",
   "mail.verification.subject": "Timeprint प्रमाणिकरण कोड",
+  "mail.verification.text": "तपाईको Timeprint प्रमाणिकरण कोड {code} हो। यो कोड अर्को 5 मिनेटको लागि मान्य छ र एक पटक मात्र प्रयोग गर्न सकिन्छ।",
+  "mail.verification.valid": "यो कोड अर्को 5 मिनेटको लागि मान्य छ र एक पटक मात्र प्रयोग गर्न सकिन्छ।",
   "mail.verification.ignore": "यदि तपाईंले यो कोड अनुरोध गर्नुभएको छैन भने, कृपया यो इमेललाई बेवास्ता गर्नुहोस्।",
   "mail.verification.team": "Timeprint टोली",
   "mail.invite.subject": "{inviterName} ले तपाइँलाई {groupName} मा थप्यो",
@@ -14456,7 +14950,9 @@ Object.assign(dictionaries["ne"], {
   "login.titleEmail": "लग इन / साइन अप गर्नुहोस्",
   "login.titleCode": "प्रमाणीकरण कोड प्रविष्ट गर्नुहोस्",
   "login.descEmail": "आफ्नो इमेल प्रविष्ट गर्नुहोस् र हामी 6-अंकको कोड पठाउनेछौं",
+  "login.descCode": "कोड {email} मा पठाइयो",
   "login.emailLabel": "इमेल ठेगाना",
+  "login.sendCode": "कोड पठाउनुहोस्",
   "login.verifying": "प्रमाणीकरण गर्दै...",
   "login.resend": "कोड पुन: पठाउनुहोस्",
   "login.resendAfter": "{seconds}s मा पुन: पठाउनुहोस्",
@@ -14612,8 +15108,11 @@ Object.assign(dictionaries["ne"], {
   "login.freeStart": "नि: शुल्क सुरु गर्नुहोस्",
   "login.or": "वा",
   "login.continue": "जारी राख्नुहोस्",
+  "login.emailLogin": "इमेल प्रमाणिकरण कोड लगइन",
+  "login.sendingEmailCode": "इमेल प्रमाणीकरण कोड पठाउँदै...",
   "login.googleLoading": "Google सँग साइन इन गर्दै...",
   "login.googleUnavailable": "Google साइन इन कन्फिगर गरिएको छैन",
+  "login.googleFailed": "Google साइन-इन असफल भयो",
 })
 
 Object.assign(dictionaries["nl"], {
@@ -14700,6 +15199,8 @@ Object.assign(dictionaries["nn"], {
   "common.verifyFailed": "Bekreftelsen mislyktes",
   "common.loading": "Laster inn...",
   "mail.verification.subject": "Timeprint Verifikasjonskode",
+  "mail.verification.text": "Din Timeprint bekreftelseskode er {code}. Denne koden er gyldig i de neste 5 minuttene og kan kun brukes én gang.",
+  "mail.verification.valid": "Denne koden er gyldig i de neste 5 minuttene og kan kun brukes én gang.",
   "mail.verification.ignore": "Hvis du ikke har bedt om denne koden, kan du ignorere denne e-posten.",
   "mail.verification.team": "Timeprint-teamet",
   "mail.invite.subject": "{inviterName} la deg til {groupName}",
@@ -14729,7 +15230,9 @@ Object.assign(dictionaries["nn"], {
   "login.titleEmail": "Logg inn / Registrer deg",
   "login.titleCode": "Skriv inn bekreftelseskode",
   "login.descEmail": "Skriv inn din e-post så sender vi en 6-sifret kode",
+  "login.descCode": "Kode sendt til {email}",
   "login.emailLabel": "E-postadresse",
+  "login.sendCode": "Send kode",
   "login.verifying": "Bekrefter...",
   "login.resend": "Send kode på nytt",
   "login.resendAfter": "Send på nytt om {seconds}s",
@@ -14885,8 +15388,11 @@ Object.assign(dictionaries["nn"], {
   "login.freeStart": "Start gratis",
   "login.or": "eller",
   "login.continue": "Fortsett",
+  "login.emailLogin": "Logg på e-postbekreftelseskode",
+  "login.sendingEmailCode": "Sender e-postbekreftelseskode...",
   "login.googleLoading": "Logger på med Google...",
   "login.googleUnavailable": "Google pålogging er ikke konfigurert",
+  "login.googleFailed": "Google pålogging mislyktes",
 })
 
 Object.assign(dictionaries["ny"], {
@@ -14902,6 +15408,8 @@ Object.assign(dictionaries["ny"], {
   "common.verifyFailed": "Kutsimikizira kwalephera",
   "common.loading": "Tikutsegula...",
   "mail.verification.subject": "Timeprint Khodi Yotsimikizira",
+  "mail.verification.text": "Timeprint Khodi yotsimikizira ndi {code}. Khodi iyi ndi yovomerezeka kwa mphindi zisanu zotsatira ndipo ingagwiritsidwe ntchito kamodzi kokha.",
+  "mail.verification.valid": "Khodi iyi ndi yovomerezeka kwa mphindi zisanu zotsatira ndipo ingagwiritsidwe ntchito kamodzi kokha.",
   "mail.verification.ignore": "Ngati simunapemphe khodi iyi, chonde nyalanyazani imelo iyi.",
   "mail.verification.team": "Timu ya Timeprint",
   "mail.invite.subject": "_TP0__ adakuwonjezani ku {groupName}",
@@ -14931,7 +15439,9 @@ Object.assign(dictionaries["ny"], {
   "login.titleEmail": "Lowani / Lowani",
   "login.titleCode": "Lowetsani nambala yotsimikizira",
   "login.descEmail": "Lowetsani imelo yanu ndipo tikutumizirani nambala 6",
+  "login.descCode": "Khodi yatumizidwa ku {email}",
   "login.emailLabel": "Imelo adilesi",
+  "login.sendCode": "Tumizani kodi",
   "login.verifying": "Kutsimikizira...",
   "login.resend": "Tumizaninso kodi",
   "login.resendAfter": "Tumizaninso mu {seconds}s",
@@ -15055,11 +15565,11 @@ Object.assign(dictionaries["ny"], {
   "dedupe.takenAt": "Kutengedwa pa",
   "dedupe.user": "Wogwiritsa",
   "dedupe.file": "Fayilo",
-  "home.eyebrow": "Timeprint TeamSpace",
-  "home.title": "Timeprint Camera",
+  "home.eyebrow": "_TP0__",
+  "home.title": "_TP0__",
   "home.subtitle": "Zizindikiro za nthawi ndi malo pazithunzi zotsimikizirika, zokonzedwa ndi magulu, mapulojekiti, mamembala, ndi masiku.",
   "home.description": "Jambulani zithunzi zantchito ndi nthawi yolondola, malo a GPS, ndi mawu a watermark, kenako muwunikenso mu TeamSpace osataya chithunzi choyambirira.",
-  "home.product": "Timeprint Camera",
+  "home.product": "_TP0__",
   "home.screenshotAlt": "Timeprint Camera chithunzi cha pulogalamu",
   "home.feature.authentic.title": "Zithunzi zotsimikizika",
   "home.feature.authentic.desc": "Nthawi, malo, ndi data ya watermark imapangitsa zolemba zapatsamba kukhala zosavuta kuzikhulupirira.",
@@ -15073,8 +15583,8 @@ Object.assign(dictionaries["ny"], {
   "download.title": "Tsitsani Timeprint Camera",
   "download.subtitle": "Ikupezeka pa iOS ndi Android zida",
   "download.downloadApk": "Tsitsani Android",
-  "download.appStore": "App Store",
-  "download.googlePlay": "Google Play",
+  "download.appStore": "_TP0__",
+  "download.googlePlay": "_TP0__",
   "download.scanQR": "Kapena jambulani QR khodi",
   "language.searchPlaceholder": "Sakani zilankhulo",
   "language.noResults": "Palibe zilankhulo zomwe zapezeka",
@@ -15087,8 +15597,11 @@ Object.assign(dictionaries["ny"], {
   "login.freeStart": "Yambani kwaulere",
   "login.or": "kapena",
   "login.continue": "Pitirizani",
+  "login.emailLogin": "Lowetsani imelo yotsimikizira",
+  "login.sendingEmailCode": "Tikutumiza imelo yotsimikizira...",
   "login.googleLoading": "Lowani ndi Google...",
   "login.googleUnavailable": "Google kulowa sikunakonzedwe",
+  "login.googleFailed": "Google kulowa kwalephera",
 })
 
 Object.assign(dictionaries["pa"], {
@@ -15104,6 +15617,8 @@ Object.assign(dictionaries["pa"], {
   "common.verifyFailed": "ਪੁਸ਼ਟੀਕਰਨ ਅਸਫਲ ਰਿਹਾ",
   "common.loading": "ਲੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...",
   "mail.verification.subject": "Timeprint ਪੁਸ਼ਟੀਕਰਨ ਕੋਡ",
+  "mail.verification.text": "ਤੁਹਾਡਾ Timeprint ਪੁਸ਼ਟੀਕਰਨ ਕੋਡ {code} ਹੈ। ਇਹ ਕੋਡ ਅਗਲੇ 5 ਮਿੰਟਾਂ ਲਈ ਵੈਧ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ।",
+  "mail.verification.valid": "ਇਹ ਕੋਡ ਅਗਲੇ 5 ਮਿੰਟਾਂ ਲਈ ਵੈਧ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ।",
   "mail.verification.ignore": "ਜੇਕਰ ਤੁਸੀਂ ਇਸ ਕੋਡ ਦੀ ਬੇਨਤੀ ਨਹੀਂ ਕੀਤੀ, ਤਾਂ ਕਿਰਪਾ ਕਰਕੇ ਇਸ ਈਮੇਲ ਨੂੰ ਅਣਡਿੱਠ ਕਰੋ।",
   "mail.verification.team": "Timeprint ਟੀਮ",
   "mail.invite.subject": "{inviterName} ਨੇ ਤੁਹਾਨੂੰ {groupName} ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤਾ",
@@ -15133,7 +15648,9 @@ Object.assign(dictionaries["pa"], {
   "login.titleEmail": "ਲੌਗ ਇਨ / ਸਾਈਨ ਅੱਪ ਕਰੋ",
   "login.titleCode": "ਪੁਸ਼ਟੀਕਰਨ ਕੋਡ ਦਾਖਲ ਕਰੋ",
   "login.descEmail": "ਆਪਣੀ ਈਮੇਲ ਦਰਜ ਕਰੋ ਅਤੇ ਅਸੀਂ 6-ਅੰਕ ਦਾ ਕੋਡ ਭੇਜਾਂਗੇ",
+  "login.descCode": "ਕੋਡ {email} ਨੂੰ ਭੇਜਿਆ ਗਿਆ",
   "login.emailLabel": "ਈਮੇਲ ਪਤਾ",
+  "login.sendCode": "ਕੋਡ ਭੇਜੋ",
   "login.verifying": "ਪੁਸ਼ਟੀ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ...",
   "login.resend": "ਕੋਡ ਦੁਬਾਰਾ ਭੇਜੋ",
   "login.resendAfter": "{seconds}s ਵਿੱਚ ਮੁੜ ਭੇਜੋ",
@@ -15289,8 +15806,11 @@ Object.assign(dictionaries["pa"], {
   "login.freeStart": "ਮੁਫ਼ਤ ਲਈ ਸ਼ੁਰੂ ਕਰੋ",
   "login.or": "ਜਾਂ",
   "login.continue": "ਜਾਰੀ ਰੱਖੋ",
+  "login.emailLogin": "ਈਮੇਲ ਤਸਦੀਕ ਕੋਡ ਲਾਗਇਨ",
+  "login.sendingEmailCode": "ਈਮੇਲ ਪੁਸ਼ਟੀਕਰਨ ਕੋਡ ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ...",
   "login.googleLoading": "Google ਨਾਲ ਸਾਈਨ ਇਨ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...",
   "login.googleUnavailable": "Google ਸਾਈਨ-ਇਨ ਕੌਂਫਿਗਰ ਨਹੀਂ ਕੀਤਾ ਗਿਆ ਹੈ",
+  "login.googleFailed": "Google ਸਾਈਨ-ਇਨ ਅਸਫਲ ਰਿਹਾ",
 })
 
 Object.assign(dictionaries["pl"], {
@@ -15306,6 +15826,8 @@ Object.assign(dictionaries["pl"], {
   "common.verifyFailed": "Weryfikacja nie powiodła się",
   "common.loading": "Ładowanie...",
   "mail.verification.subject": "Timeprint Kod weryfikacyjny",
+  "mail.verification.text": "Twój kod weryfikacyjny Timeprint to {code}. Kod ten jest ważny przez kolejne 5 minut i można go wykorzystać tylko raz.",
+  "mail.verification.valid": "Kod ten jest ważny przez kolejne 5 minut i można go wykorzystać tylko raz.",
   "mail.verification.ignore": "Jeśli to nie Ty prosiłeś o ten kod, zignoruj tę wiadomość e-mail.",
   "mail.verification.team": "Zespół Timeprint",
   "mail.invite.subject": "{inviterName} dodał Cię do {groupName}",
@@ -15335,7 +15857,9 @@ Object.assign(dictionaries["pl"], {
   "login.titleEmail": "Zaloguj się / Zarejestruj się",
   "login.titleCode": "Wprowadź kod weryfikacyjny",
   "login.descEmail": "Podaj swój adres e-mail, a my wyślemy 6-cyfrowy kod",
+  "login.descCode": "Kod wysłany do {email}",
   "login.emailLabel": "Adres e-mail",
+  "login.sendCode": "Wyślij kod",
   "login.verifying": "Weryfikuję...",
   "login.resend": "Wyślij kod ponownie",
   "login.resendAfter": "Wyślij ponownie za {seconds}s",
@@ -15491,8 +16015,11 @@ Object.assign(dictionaries["pl"], {
   "login.freeStart": "Zacznij za darmo",
   "login.or": "lub",
   "login.continue": "Kontynuuj",
+  "login.emailLogin": "Logowanie z kodem weryfikacyjnym e-mail",
+  "login.sendingEmailCode": "Wysyłam kod weryfikacyjny e-mailem...",
   "login.googleLoading": "Logowanie się za pomocą Google...",
   "login.googleUnavailable": "Logowanie Google nie jest skonfigurowane",
+  "login.googleFailed": "Google logowanie nie powiodło się",
 })
 
 Object.assign(dictionaries["pl-PL"], {
@@ -15508,6 +16035,8 @@ Object.assign(dictionaries["pl-PL"], {
   "common.verifyFailed": "Weryfikacja nie powiodła się",
   "common.loading": "Ładowanie...",
   "mail.verification.subject": "Timeprint Kod weryfikacyjny",
+  "mail.verification.text": "Twój kod weryfikacyjny Timeprint to {code}. Kod ten jest ważny przez kolejne 5 minut i można go wykorzystać tylko raz.",
+  "mail.verification.valid": "Kod ten jest ważny przez kolejne 5 minut i można go wykorzystać tylko raz.",
   "mail.verification.ignore": "Jeśli to nie Ty prosiłeś o ten kod, zignoruj tę wiadomość e-mail.",
   "mail.verification.team": "Zespół Timeprint",
   "mail.invite.subject": "{inviterName} dodał Cię do {groupName}",
@@ -15537,7 +16066,9 @@ Object.assign(dictionaries["pl-PL"], {
   "login.titleEmail": "Zaloguj się / Zarejestruj się",
   "login.titleCode": "Wprowadź kod weryfikacyjny",
   "login.descEmail": "Podaj swój adres e-mail, a my wyślemy 6-cyfrowy kod",
+  "login.descCode": "Kod wysłany do {email}",
   "login.emailLabel": "Adres e-mail",
+  "login.sendCode": "Wyślij kod",
   "login.verifying": "Weryfikuję...",
   "login.resend": "Wyślij kod ponownie",
   "login.resendAfter": "Wyślij ponownie za {seconds}s",
@@ -15693,8 +16224,11 @@ Object.assign(dictionaries["pl-PL"], {
   "login.freeStart": "Zacznij za darmo",
   "login.or": "lub",
   "login.continue": "Kontynuuj",
+  "login.emailLogin": "Logowanie z kodem weryfikacyjnym e-mail",
+  "login.sendingEmailCode": "Wysyłam kod weryfikacyjny e-mailem...",
   "login.googleLoading": "Logowanie się za pomocą Google...",
   "login.googleUnavailable": "Logowanie Google nie jest skonfigurowane",
+  "login.googleFailed": "Google logowanie nie powiodło się",
 })
 
 Object.assign(dictionaries["ps"], {
@@ -15710,6 +16244,8 @@ Object.assign(dictionaries["ps"], {
   "common.verifyFailed": "تایید ناکام شو",
   "common.loading": "بار کول...",
   "mail.verification.subject": "Timeprint د تایید کوډ",
+  "mail.verification.text": "ستاسو Timeprint د تایید کوډ {code} دی. دا کوډ د راتلونکو 5 دقیقو لپاره اعتبار لري او یوازې یو ځل کارول کیدی شي.",
+  "mail.verification.valid": "دا کوډ د راتلونکو 5 دقیقو لپاره اعتبار لري او یوازې یو ځل کارول کیدی شي.",
   "mail.verification.ignore": "که تاسو د دې کوډ غوښتنه نه ده کړې، مهرباني وکړئ دا بریښنالیک له پامه غورځوئ.",
   "mail.verification.team": "د Timeprint ټیم",
   "mail.invite.subject": "{inviterName} تاسو {groupName} ته اضافه کړل",
@@ -15739,7 +16275,9 @@ Object.assign(dictionaries["ps"], {
   "login.titleEmail": "ننوتل / لاسلیک کول",
   "login.titleCode": "د تایید کوډ دننه کړئ",
   "login.descEmail": "خپل بریښنالیک دننه کړئ او موږ به یو 6 عددي کوډ واستوو",
+  "login.descCode": "کوډ {email} ته لیږل شوی",
   "login.emailLabel": "د بریښنالیک پته",
+  "login.sendCode": "کوډ ولېږئ",
   "login.verifying": "تصدیق کول...",
   "login.resend": "کوډ بیا واستوئ",
   "login.resendAfter": "په {seconds}s کې بیا واستوئ",
@@ -15895,8 +16433,11 @@ Object.assign(dictionaries["ps"], {
   "login.freeStart": "د وړیا لپاره پیل کړئ",
   "login.or": "یا",
   "login.continue": "ادامه ورکړئ",
+  "login.emailLogin": "د بریښنالیک تصدیق کوډ ننوتل",
+  "login.sendingEmailCode": "د بریښنالیک تایید کوډ لیږل...",
   "login.googleLoading": "د Google سره لاسلیک کول...",
   "login.googleUnavailable": "Google لاسلیک نه دی ترتیب شوی",
+  "login.googleFailed": "Google ننوتل ناکام شول",
 })
 
 Object.assign(dictionaries["pt"], {
@@ -16021,6 +16562,8 @@ Object.assign(dictionaries["pt-PT"], {
   "common.verifyFailed": "Falha na verificação",
   "common.loading": "Carregando...",
   "mail.verification.subject": "Timeprint Código de verificação",
+  "mail.verification.text": "Seu código de verificação Timeprint é {code}. Este código é válido pelos próximos 5 minutos e só pode ser usado uma vez.",
+  "mail.verification.valid": "Este código é válido pelos próximos 5 minutos e só pode ser usado uma vez.",
   "mail.verification.ignore": "Se você não solicitou este código, ignore este e-mail.",
   "mail.verification.team": "A equipe Timeprint",
   "mail.invite.subject": "{inviterName} adicionou você a {groupName}",
@@ -16050,7 +16593,9 @@ Object.assign(dictionaries["pt-PT"], {
   "login.titleEmail": "Faça login / Cadastre-se",
   "login.titleCode": "Insira o código de verificação",
   "login.descEmail": "Digite seu e-mail e enviaremos um código de 6 dígitos",
+  "login.descCode": "Código enviado para {email}",
   "login.emailLabel": "Endereço de e-mail",
+  "login.sendCode": "Enviar código",
   "login.verifying": "Verificando...",
   "login.resend": "Reenviar código",
   "login.resendAfter": "Reenviar em {seconds}s",
@@ -16206,8 +16751,11 @@ Object.assign(dictionaries["pt-PT"], {
   "login.freeStart": "Comece de graça",
   "login.or": "ou",
   "login.continue": "Continuar",
+  "login.emailLogin": "Login com código de verificação de e-mail",
+  "login.sendingEmailCode": "Enviando código de verificação por e-mail...",
   "login.googleLoading": "Fazendo login com Google...",
   "login.googleUnavailable": "O login Google não está configurado",
+  "login.googleFailed": "Google login falhou",
 })
 
 Object.assign(dictionaries["ro"], {
@@ -16341,6 +16889,8 @@ Object.assign(dictionaries["si"], {
   "common.verifyFailed": "සත්‍යාපනය අසාර්ථක විය",
   "common.loading": "පූරණය වෙමින්...",
   "mail.verification.subject": "Timeprint සත්‍යාපන කේතය",
+  "mail.verification.text": "ඔබගේ Timeprint සත්‍යාපන කේතය {code} වේ. මෙම කේතය ඊළඟ මිනිත්තු 5 සඳහා වලංගු වන අතර භාවිතා කළ හැක්කේ එක් වරක් පමණි.",
+  "mail.verification.valid": "මෙම කේතය ඊළඟ මිනිත්තු 5 සඳහා වලංගු වන අතර භාවිතා කළ හැක්කේ එක් වරක් පමණි.",
   "mail.verification.ignore": "ඔබ මෙම කේතය ඉල්ලා නොසිටියේ නම්, කරුණාකර මෙම විද්‍යුත් තැපෑල නොසලකා හරින්න.",
   "mail.verification.team": "Timeprint කණ්ඩායම",
   "mail.invite.subject": "{inviterName} ඔබව {groupName} වෙත එක් කළා",
@@ -16370,7 +16920,9 @@ Object.assign(dictionaries["si"], {
   "login.titleEmail": "ලොග් වන්න / ලියාපදිංචි වන්න",
   "login.titleCode": "සත්‍යාපන කේතය ඇතුලත් කරන්න",
   "login.descEmail": "ඔබගේ විද්‍යුත් තැපෑල ඇතුලත් කරන්න, අපි ඉලක්කම් 6ක කේතයක් එවන්නෙමු",
+  "login.descCode": "කේතය {email} වෙත යවන ලදී",
   "login.emailLabel": "ඊමේල් ලිපිනය",
+  "login.sendCode": "කේතය යවන්න",
   "login.verifying": "සත්‍යාපනය කරමින්...",
   "login.resend": "කේතය නැවත යවන්න",
   "login.resendAfter": "{seconds}s වලින් නැවත යවන්න",
@@ -16526,8 +17078,11 @@ Object.assign(dictionaries["si"], {
   "login.freeStart": "නොමිලේ ආරම්භ කරන්න",
   "login.or": "හෝ",
   "login.continue": "දිගටම කරගෙන යන්න",
+  "login.emailLogin": "විද්‍යුත් තැපෑල සත්‍යාපන කේත පිවිසුම",
+  "login.sendingEmailCode": "ඊමේල් සත්‍යාපන කේතය යවමින්...",
   "login.googleLoading": "Google සමඟ පුරනය වෙමින්...",
   "login.googleUnavailable": "Google පුරනය වින්‍යාස කර නැත",
+  "login.googleFailed": "Google පුරනය වීම අසාර්ථක විය",
 })
 
 Object.assign(dictionaries["sk"], {
@@ -16543,6 +17098,8 @@ Object.assign(dictionaries["sk"], {
   "common.verifyFailed": "Overenie zlyhalo",
   "common.loading": "Načítava sa...",
   "mail.verification.subject": "Timeprint overovací kód",
+  "mail.verification.text": "Váš overovací kód Timeprint je {code}. Tento kód je platný počas nasledujúcich 5 minút a je možné ho použiť iba raz.",
+  "mail.verification.valid": "Tento kód je platný počas nasledujúcich 5 minút a je možné ho použiť iba raz.",
   "mail.verification.ignore": "Ak ste o tento kód nepožiadali, ignorujte tento e-mail.",
   "mail.verification.team": "Tím Timeprint",
   "mail.invite.subject": "{inviterName} vás pridal do {groupName}",
@@ -16572,7 +17129,9 @@ Object.assign(dictionaries["sk"], {
   "login.titleEmail": "Prihláste sa / Zaregistrujte sa",
   "login.titleCode": "Zadajte overovací kód",
   "login.descEmail": "Zadajte svoj email a my Vám pošleme 6-miestny kód",
+  "login.descCode": "Kód bol odoslaný na adresu {email}",
   "login.emailLabel": "E-mailová adresa",
+  "login.sendCode": "Odoslať kód",
   "login.verifying": "Overuje sa...",
   "login.resend": "Znova odoslať kód",
   "login.resendAfter": "Znova odoslať o {seconds}s",
@@ -16728,8 +17287,11 @@ Object.assign(dictionaries["sk"], {
   "login.freeStart": "Začnite zadarmo",
   "login.or": "alebo",
   "login.continue": "Pokračovať",
+  "login.emailLogin": "Prihlasovací kód na overenie e-mailu",
+  "login.sendingEmailCode": "Odosiela sa e-mailový overovací kód...",
   "login.googleLoading": "Prihlasovanie pomocou Google...",
   "login.googleUnavailable": "Prihlásenie Google nie je nakonfigurované",
+  "login.googleFailed": "Google prihlásenie zlyhalo",
 })
 
 Object.assign(dictionaries["sl"], {
@@ -16745,6 +17307,8 @@ Object.assign(dictionaries["sl"], {
   "common.verifyFailed": "Preverjanje ni uspelo",
   "common.loading": "Nalaganje...",
   "mail.verification.subject": "Timeprint Koda za preverjanje",
+  "mail.verification.text": "Vaša koda za preverjanje Timeprint je {code}. Ta koda velja naslednjih 5 minut in jo lahko uporabite samo enkrat.",
+  "mail.verification.valid": "Ta koda velja naslednjih 5 minut in jo lahko uporabite samo enkrat.",
   "mail.verification.ignore": "Če te kode niste zahtevali, prezrite to e-pošto.",
   "mail.verification.team": "Ekipa Timeprint",
   "mail.invite.subject": "{inviterName} vas je dodal v {groupName}",
@@ -16774,7 +17338,9 @@ Object.assign(dictionaries["sl"], {
   "login.titleEmail": "Prijavite se / Prijavite se",
   "login.titleCode": "Vnesite potrditveno kodo",
   "login.descEmail": "Vnesite svoj e-poštni naslov in poslali vam bomo 6-mestno kodo",
+  "login.descCode": "Koda poslana na {email}",
   "login.emailLabel": "E-poštni naslov",
+  "login.sendCode": "Pošlji kodo",
   "login.verifying": "Preverjanje...",
   "login.resend": "Ponovno pošlji kodo",
   "login.resendAfter": "Ponovno pošlji čez {seconds}s",
@@ -16930,8 +17496,11 @@ Object.assign(dictionaries["sl"], {
   "login.freeStart": "Začnite brezplačno",
   "login.or": "oz",
   "login.continue": "Nadaljuj",
+  "login.emailLogin": "Prijava s kodo za preverjanje e-pošte",
+  "login.sendingEmailCode": "Pošiljanje potrditvene kode po e-pošti...",
   "login.googleLoading": "Prijava z Google...",
   "login.googleUnavailable": "Prijava Google ni konfigurirana",
+  "login.googleFailed": "Google prijava ni uspela",
 })
 
 Object.assign(dictionaries["sn"], {
@@ -16947,6 +17516,8 @@ Object.assign(dictionaries["sn"], {
   "common.verifyFailed": "Kuongorora kwatadza",
   "common.loading": "Loading...",
   "mail.verification.subject": "Timeprint Verification Code",
+  "mail.verification.text": "Timeprint kodhi yako yekuongorora ndeye {code}. Iyi kodhi inoshanda kwemaminetsi mashanu anotevera uye inogona kushandiswa kamwe chete.",
+  "mail.verification.valid": "Iyi kodhi inoshanda kwemaminetsi mashanu anotevera uye inogona kushandiswa kamwe chete.",
   "mail.verification.ignore": "Kana usina kukumbira kodhi iyi, ndapota siyanei neiyi email.",
   "mail.verification.team": "Chikwata che Timeprint",
   "mail.invite.subject": "{inviterName} yakawedzera ku{groupName}",
@@ -16976,7 +17547,9 @@ Object.assign(dictionaries["sn"], {
   "login.titleEmail": "Log in / Sign up",
   "login.titleCode": "Isa kodhi yekusimbisa",
   "login.descEmail": "Isa email yako uye isu tichakutumira 6-manhamba kodhi",
+  "login.descCode": "Kodhi yakatumirwa ku{email}",
   "login.emailLabel": "Email address",
+  "login.sendCode": "Send code",
   "login.verifying": "Kuongorora...",
   "login.resend": "Tumira kodhi zvakare",
   "login.resendAfter": "Tumira zvakare mu {seconds}s",
@@ -17100,11 +17673,11 @@ Object.assign(dictionaries["sn"], {
   "dedupe.takenAt": "Kutorwa pa",
   "dedupe.user": "Mushandisi",
   "dedupe.file": "File",
-  "home.eyebrow": "Timeprint TeamSpace",
-  "home.title": "Timeprint Camera",
+  "home.eyebrow": "_TP0__",
+  "home.title": "_TP0__",
   "home.subtitle": "Nguva uye nzvimbo watermark yeano onekwa mafoto emunda, akarongwa nezvikwata, mapurojekiti, nhengo, uye mazuva.",
   "home.description": "Bata mapikicha ebasa nenguva chaiyo, GPS nzvimbo, uye watermark mamiriro, wozoaongorora muTeamSpace usingarasikirwe nemufananidzo wekutanga.",
-  "home.product": "Timeprint Camera",
+  "home.product": "_TP0__",
   "home.screenshotAlt": "Timeprint Camera mufananidzo weapp",
   "home.feature.authentic.title": "Verifiable photos",
   "home.feature.authentic.desc": "Nguva, nzvimbo, uye watermark data inoita kuti pa-saiti zvinyorwa zvive nyore kuvimba.",
@@ -17118,8 +17691,8 @@ Object.assign(dictionaries["sn"], {
   "download.title": "Dhaunirodha Timeprint Camera",
   "download.subtitle": "Inowanikwa paiOS neAndroid zvishandiso",
   "download.downloadApk": "Dhaunirodha Android",
-  "download.appStore": "App Store",
-  "download.googlePlay": "Google Play",
+  "download.appStore": "_TP0__",
+  "download.googlePlay": "_TP0__",
   "download.scanQR": "Kana kuti tarisa QR kodhi",
   "language.searchPlaceholder": "Tsvaga mitauro",
   "language.noResults": "Hapana mitauro yawanikwa",
@@ -17132,8 +17705,11 @@ Object.assign(dictionaries["sn"], {
   "login.freeStart": "Tanga mahara",
   "login.or": "kana",
   "login.continue": "Enderera mberi",
+  "login.emailLogin": "Email verification code login",
+  "login.sendingEmailCode": "Kutumira email yekuongorora kodhi...",
   "login.googleLoading": "Kupinda ne Google...",
   "login.googleUnavailable": "Google kusaina hakuna kugadzirwa",
+  "login.googleFailed": "Google kusaina kwakundikana",
 })
 
 Object.assign(dictionaries["so"], {
@@ -17149,6 +17725,8 @@ Object.assign(dictionaries["so"], {
   "common.verifyFailed": "Xaqiijinta waa fashilantay",
   "common.loading": "Soodejinaya...",
   "mail.verification.subject": "Timeprint Koodhka Xaqiijinta",
+  "mail.verification.text": "Summadaada Timeprint ee xaqiijinta waa {code}. Koodhkani waxa uu shaqaynayaa 5ta daqiiqo ee soo socota waxaana la isticmaali karaa hal mar oo kaliya.",
+  "mail.verification.valid": "Koodhkani waxa uu shaqaynayaa 5ta daqiiqo ee soo socota waxaana la isticmaali karaa hal mar oo kaliya.",
   "mail.verification.ignore": "Haddii aadan codsan koodkan, fadlan iska dhaaf iimaylkan.",
   "mail.verification.team": "Kooxda Timeprint",
   "mail.invite.subject": "{inviterName} kugu daray {groupName}",
@@ -17178,7 +17756,9 @@ Object.assign(dictionaries["so"], {
   "login.titleEmail": "Gal / Isdiiwaangeli",
   "login.titleCode": "Geli koodka xaqiijinta",
   "login.descEmail": "Geli iimaylkaga waxaanu kuu soo diri doonaa kood 6-god ah",
+  "login.descCode": "Koodhka loo diray {email}",
   "login.emailLabel": "Ciwaanka iimaylka",
+  "login.sendCode": "Soo dir code",
   "login.verifying": "Xaqiijinaya...",
   "login.resend": "Dib u soo dir koodka",
   "login.resendAfter": "Dib ugu soo dir {seconds}s",
@@ -17334,8 +17914,11 @@ Object.assign(dictionaries["so"], {
   "login.freeStart": "Bilaash ku bilow",
   "login.or": "ama",
   "login.continue": "Sii wad",
+  "login.emailLogin": "Iimayl galitaanka summada xaqiijinta",
+  "login.sendingEmailCode": "Diraya koodka xaqiijinta iimaylka...",
   "login.googleLoading": "Ku soo gal Google...",
   "login.googleUnavailable": "Google soo gelid lama habbin",
+  "login.googleFailed": "Google soo gelid waa fashilantay",
 })
 
 Object.assign(dictionaries["sq"], {
@@ -17351,6 +17934,8 @@ Object.assign(dictionaries["sq"], {
   "common.verifyFailed": "Verifikimi dështoi",
   "common.loading": "Po ngarkohet...",
   "mail.verification.subject": "Timeprint Kodi i verifikimit",
+  "mail.verification.text": "Kodi juaj i verifikimit Timeprint është {code}. Ky kod është i vlefshëm për 5 minutat e ardhshme dhe mund të përdoret vetëm një herë.",
+  "mail.verification.valid": "Ky kod është i vlefshëm për 5 minutat e ardhshme dhe mund të përdoret vetëm një herë.",
   "mail.verification.ignore": "Nëse nuk e keni kërkuar këtë kod, ju lutemi shpërfilleni këtë email.",
   "mail.verification.team": "Ekipi Timeprint",
   "mail.invite.subject": "{inviterName} ju shtoi te {groupName}",
@@ -17380,7 +17965,9 @@ Object.assign(dictionaries["sq"], {
   "login.titleEmail": "Identifikohu / Regjistrohu",
   "login.titleCode": "Fut kodin e verifikimit",
   "login.descEmail": "Shkruani emailin tuaj dhe ne do të dërgojmë një kod 6-shifror",
+  "login.descCode": "Kodi u dërgua në {email}",
   "login.emailLabel": "Adresa e emailit",
+  "login.sendCode": "Dërgo kodin",
   "login.verifying": "Po verifikohet...",
   "login.resend": "Ridërgo kodin",
   "login.resendAfter": "Ridërgo për {seconds}s",
@@ -17536,8 +18123,11 @@ Object.assign(dictionaries["sq"], {
   "login.freeStart": "Filloni falas",
   "login.or": "ose",
   "login.continue": "Vazhdoni",
+  "login.emailLogin": "Identifikimi i kodit të verifikimit të emailit",
+  "login.sendingEmailCode": "Po dërgon kodin e verifikimit me email...",
   "login.googleLoading": "Po identifikohet me Google...",
   "login.googleUnavailable": "Identifikimi i Google nuk është konfiguruar",
+  "login.googleFailed": "Identifikimi i Google dështoi",
 })
 
 Object.assign(dictionaries["st"], {
@@ -17553,6 +18143,8 @@ Object.assign(dictionaries["st"], {
   "common.verifyFailed": "Netefatso e hlolehile",
   "common.loading": "E ea kenya...",
   "mail.verification.subject": "Timeprint Khouto ya netefatso",
+  "mail.verification.text": "Timeprint Nomoro ea hau ea netefatso ke {code}. Khouto ena e sebetsa metsotsong e 5 e latelang mme e ka sebelisoa hang feela.",
+  "mail.verification.valid": "Khouto ena e sebetsa metsotsong e 5 e latelang mme e ka sebelisoa hang feela.",
   "mail.verification.ignore": "Haeba u sa kopa khoutu ena, ka kopo hlokomoloha lengolo-tsoibila lena.",
   "mail.verification.team": "Sehlopha sa Timeprint",
   "mail.invite.subject": "{inviterName} e u kentse ho {groupName}",
@@ -17582,7 +18174,9 @@ Object.assign(dictionaries["st"], {
   "login.titleEmail": "Kena / Ngodisa",
   "login.titleCode": "Kenya khoutu ea netefatso",
   "login.descEmail": "Kenya lengolo-tsoibila la hau mme re tla u romella khoutu ea linomoro tse 6",
+  "login.descCode": "Khouto e rometsoe ho {email}",
   "login.emailLabel": "Aterese ea lengolo-tsoibila",
+  "login.sendCode": "Romela khoutu",
   "login.verifying": "E ea netefatsa...",
   "login.resend": "Romela khoutu hape",
   "login.resendAfter": "Romella hape ka {seconds}s",
@@ -17738,8 +18332,11 @@ Object.assign(dictionaries["st"], {
   "login.freeStart": "Qala mahala",
   "login.or": "kapa",
   "login.continue": "Tsoela pele",
+  "login.emailLogin": "Ho kena ka khoutu ea netefatso ea lengolo-tsoibila",
+  "login.sendingEmailCode": "E romella lengolo-tsoibila la netefatso...",
   "login.googleLoading": "Kena ka Google...",
   "login.googleUnavailable": "Google ho kena ha hoa hlophisoa",
+  "login.googleFailed": "Google ho kena ho hlolehile",
 })
 
 Object.assign(dictionaries["sv"], {
@@ -17755,6 +18352,8 @@ Object.assign(dictionaries["sv"], {
   "common.verifyFailed": "Verifieringen misslyckades",
   "common.loading": "Laddar...",
   "mail.verification.subject": "Timeprint Verifieringskod",
+  "mail.verification.text": "Din Timeprint verifieringskod är {code}. Denna kod är giltig under de kommande 5 minuterna och kan endast användas en gång.",
+  "mail.verification.valid": "Denna kod är giltig under de kommande 5 minuterna och kan endast användas en gång.",
   "mail.verification.ignore": "Om du inte har begärt den här koden, ignorera det här e-postmeddelandet.",
   "mail.verification.team": "Teamet Timeprint",
   "mail.invite.subject": "{inviterName} lade till dig i {groupName}",
@@ -17784,7 +18383,9 @@ Object.assign(dictionaries["sv"], {
   "login.titleEmail": "Logga in / Registrera dig",
   "login.titleCode": "Ange verifieringskod",
   "login.descEmail": "Ange din e-postadress så skickar vi en 6-siffrig kod",
+  "login.descCode": "Kod skickad till {email}",
   "login.emailLabel": "E-postadress",
+  "login.sendCode": "Skicka kod",
   "login.verifying": "Verifierar...",
   "login.resend": "Skicka koden igen",
   "login.resendAfter": "Skicka igen om {seconds}s",
@@ -17940,8 +18541,11 @@ Object.assign(dictionaries["sv"], {
   "login.freeStart": "Börja gratis",
   "login.or": "eller",
   "login.continue": "Fortsätt",
+  "login.emailLogin": "Logga in med e-postverifieringskod",
+  "login.sendingEmailCode": "Skickar e-postverifieringskod...",
   "login.googleLoading": "Loggar in med Google...",
   "login.googleUnavailable": "Google inloggning är inte konfigurerad",
+  "login.googleFailed": "Google inloggning misslyckades",
 })
 
 Object.assign(dictionaries["sv-SE"], {
@@ -17957,6 +18561,8 @@ Object.assign(dictionaries["sv-SE"], {
   "common.verifyFailed": "Verifieringen misslyckades",
   "common.loading": "Laddar...",
   "mail.verification.subject": "Timeprint Verifieringskod",
+  "mail.verification.text": "Din Timeprint verifieringskod är {code}. Denna kod är giltig under de kommande 5 minuterna och kan endast användas en gång.",
+  "mail.verification.valid": "Denna kod är giltig under de kommande 5 minuterna och kan endast användas en gång.",
   "mail.verification.ignore": "Om du inte har begärt den här koden, ignorera det här e-postmeddelandet.",
   "mail.verification.team": "Teamet Timeprint",
   "mail.invite.subject": "{inviterName} lade till dig i {groupName}",
@@ -17986,7 +18592,9 @@ Object.assign(dictionaries["sv-SE"], {
   "login.titleEmail": "Logga in / Registrera dig",
   "login.titleCode": "Ange verifieringskod",
   "login.descEmail": "Ange din e-postadress så skickar vi en 6-siffrig kod",
+  "login.descCode": "Kod skickad till {email}",
   "login.emailLabel": "E-postadress",
+  "login.sendCode": "Skicka kod",
   "login.verifying": "Verifierar...",
   "login.resend": "Skicka koden igen",
   "login.resendAfter": "Skicka igen om {seconds}s",
@@ -18142,8 +18750,11 @@ Object.assign(dictionaries["sv-SE"], {
   "login.freeStart": "Börja gratis",
   "login.or": "eller",
   "login.continue": "Fortsätt",
+  "login.emailLogin": "Logga in med e-postverifieringskod",
+  "login.sendingEmailCode": "Skickar e-postverifieringskod...",
   "login.googleLoading": "Loggar in med Google...",
   "login.googleUnavailable": "Google inloggning är inte konfigurerad",
+  "login.googleFailed": "Google inloggning misslyckades",
 })
 
 Object.assign(dictionaries["sw"], {
@@ -18159,6 +18770,8 @@ Object.assign(dictionaries["sw"], {
   "common.verifyFailed": "Uthibitishaji haukufaulu",
   "common.loading": "Inapakia...",
   "mail.verification.subject": "Timeprint Nambari ya Uthibitishaji",
+  "mail.verification.text": "Timeprint nambari yako ya kuthibitisha ni {code}. Nambari hii ni halali kwa dakika 5 zinazofuata na inaweza kutumika mara moja tu.",
+  "mail.verification.valid": "Nambari hii ni halali kwa dakika 5 zinazofuata na inaweza kutumika mara moja tu.",
   "mail.verification.ignore": "Ikiwa hukuomba nambari hii ya kuthibitisha, tafadhali puuza barua pepe hii.",
   "mail.verification.team": "Timu ya Timeprint",
   "mail.invite.subject": "{inviterName} ilikuongeza kwa {groupName}",
@@ -18188,7 +18801,9 @@ Object.assign(dictionaries["sw"], {
   "login.titleEmail": "Ingia / Jisajili",
   "login.titleCode": "Weka nambari ya kuthibitisha",
   "login.descEmail": "Weka barua pepe yako na tutakutumia msimbo wa tarakimu 6",
+  "login.descCode": "Msimbo umetumwa kwa {email}",
   "login.emailLabel": "Anwani ya barua pepe",
+  "login.sendCode": "Tuma msimbo",
   "login.verifying": "Inathibitisha...",
   "login.resend": "Tuma tena msimbo",
   "login.resendAfter": "Tuma tena katika {seconds}s",
@@ -18344,8 +18959,11 @@ Object.assign(dictionaries["sw"], {
   "login.freeStart": "Anza bila malipo",
   "login.or": "au",
   "login.continue": "Endelea",
+  "login.emailLogin": "Kuingia kwa nambari ya uthibitishaji kwa barua pepe",
+  "login.sendingEmailCode": "Inatuma nambari ya kuthibitisha ya barua pepe...",
   "login.googleLoading": "Inaingia kwa Google...",
   "login.googleUnavailable": "Google kuingia hakujasanidiwa",
+  "login.googleFailed": "Google kuingia kumeshindwa",
 })
 
 Object.assign(dictionaries["ta"], {
@@ -18361,6 +18979,8 @@ Object.assign(dictionaries["ta"], {
   "common.verifyFailed": "சரிபார்ப்பு தோல்வியடைந்தது",
   "common.loading": "ஏற்றுகிறது...",
   "mail.verification.subject": "Timeprint சரிபார்ப்புக் குறியீடு",
+  "mail.verification.text": "உங்கள் Timeprint சரிபார்ப்புக் குறியீடு {code} ஆகும். இந்த குறியீடு அடுத்த 5 நிமிடங்களுக்கு செல்லுபடியாகும் மற்றும் ஒருமுறை மட்டுமே பயன்படுத்த முடியும்.",
+  "mail.verification.valid": "இந்த குறியீடு அடுத்த 5 நிமிடங்களுக்கு செல்லுபடியாகும் மற்றும் ஒருமுறை மட்டுமே பயன்படுத்த முடியும்.",
   "mail.verification.ignore": "நீங்கள் இந்தக் குறியீட்டைக் கோரவில்லை எனில், இந்த மின்னஞ்சலைப் புறக்கணிக்கவும்.",
   "mail.verification.team": "Timeprint குழு",
   "mail.invite.subject": "{inviterName} உங்களை {groupName} இல் சேர்த்தது",
@@ -18390,7 +19010,9 @@ Object.assign(dictionaries["ta"], {
   "login.titleEmail": "உள்நுழையவும் / பதிவு செய்யவும்",
   "login.titleCode": "சரிபார்ப்புக் குறியீட்டை உள்ளிடவும்",
   "login.descEmail": "உங்கள் மின்னஞ்சலை உள்ளிடவும், நாங்கள் 6 இலக்க குறியீட்டை அனுப்புவோம்",
+  "login.descCode": "{email} க்கு குறியீடு அனுப்பப்பட்டது",
   "login.emailLabel": "மின்னஞ்சல் முகவரி",
+  "login.sendCode": "குறியீட்டை அனுப்பவும்",
   "login.verifying": "சரிபார்க்கிறது...",
   "login.resend": "குறியீட்டை மீண்டும் அனுப்பு",
   "login.resendAfter": "{seconds}s இல் மீண்டும் அனுப்பவும்",
@@ -18546,8 +19168,11 @@ Object.assign(dictionaries["ta"], {
   "login.freeStart": "இலவசமாக தொடங்கவும்",
   "login.or": "அல்லது",
   "login.continue": "தொடரவும்",
+  "login.emailLogin": "மின்னஞ்சல் சரிபார்ப்புக் குறியீடு உள்நுழைவு",
+  "login.sendingEmailCode": "மின்னஞ்சல் சரிபார்ப்புக் குறியீட்டை அனுப்புகிறது...",
   "login.googleLoading": "Google உடன் உள்நுழைகிறது...",
   "login.googleUnavailable": "Google உள்நுழைவு உள்ளமைக்கப்படவில்லை",
+  "login.googleFailed": "Google உள்நுழைவு தோல்வியடைந்தது",
 })
 
 Object.assign(dictionaries["te"], {
@@ -18563,6 +19188,8 @@ Object.assign(dictionaries["te"], {
   "common.verifyFailed": "ధృవీకరణ విఫలమైంది",
   "common.loading": "లోడ్ అవుతోంది...",
   "mail.verification.subject": "Timeprint ధృవీకరణ కోడ్",
+  "mail.verification.text": "మీ Timeprint ధృవీకరణ కోడ్ {code}. ఈ కోడ్ తదుపరి 5 నిమిషాల వరకు చెల్లుబాటులో ఉంటుంది మరియు ఒకసారి మాత్రమే ఉపయోగించబడుతుంది.",
+  "mail.verification.valid": "ఈ కోడ్ తదుపరి 5 నిమిషాల వరకు చెల్లుబాటులో ఉంటుంది మరియు ఒకసారి మాత్రమే ఉపయోగించబడుతుంది.",
   "mail.verification.ignore": "మీరు ఈ కోడ్‌ని అభ్యర్థించనట్లయితే, దయచేసి ఈ ఇమెయిల్‌ను విస్మరించండి.",
   "mail.verification.team": "Timeprint బృందం",
   "mail.invite.subject": "{inviterName} మిమ్మల్ని {groupName}కి జోడించారు",
@@ -18592,7 +19219,9 @@ Object.assign(dictionaries["te"], {
   "login.titleEmail": "లాగిన్ / సైన్ అప్ చేయండి",
   "login.titleCode": "ధృవీకరణ కోడ్‌ను నమోదు చేయండి",
   "login.descEmail": "మీ ఇమెయిల్‌ను నమోదు చేయండి మరియు మేము 6-అంకెల కోడ్‌ను పంపుతాము",
+  "login.descCode": "కోడ్ {email}కి పంపబడింది",
   "login.emailLabel": "ఇమెయిల్ చిరునామా",
+  "login.sendCode": "కోడ్ పంపండి",
   "login.verifying": "ధృవీకరిస్తోంది...",
   "login.resend": "కోడ్‌ని మళ్లీ పంపండి",
   "login.resendAfter": "{seconds}sలో మళ్లీ పంపండి",
@@ -18748,8 +19377,11 @@ Object.assign(dictionaries["te"], {
   "login.freeStart": "ఉచితంగా ప్రారంభించండి",
   "login.or": "లేదా",
   "login.continue": "కొనసాగించు",
+  "login.emailLogin": "ఇమెయిల్ ధృవీకరణ కోడ్ లాగిన్",
+  "login.sendingEmailCode": "ఇమెయిల్ ధృవీకరణ కోడ్‌ని పంపుతోంది...",
   "login.googleLoading": "Googleతో సైన్ ఇన్ చేస్తోంది...",
   "login.googleUnavailable": "Google సైన్-ఇన్ కాన్ఫిగర్ చేయబడలేదు",
+  "login.googleFailed": "Google సైన్-ఇన్ విఫలమైంది",
 })
 
 Object.assign(dictionaries["tg"], {
@@ -18765,6 +19397,8 @@ Object.assign(dictionaries["tg"], {
   "common.verifyFailed": "Тасдиқ ноком шуд",
   "common.loading": "Loading...",
   "mail.verification.subject": "Timeprint Рамзи тасдиқ",
+  "mail.verification.text": "Рамзи тасдиқи Timeprint шумо {code} аст. Ин код барои 5 дақиқаи оянда эътибор дорад ва танҳо як маротиба истифода мешавад.",
+  "mail.verification.valid": "Ин код барои 5 дақиқаи оянда эътибор дорад ва танҳо як маротиба истифода мешавад.",
   "mail.verification.ignore": "Агар шумо ин кодро дархост накарда бошед, лутфан ин почтаи электрониро нодида гиред.",
   "mail.verification.team": "Дастаи Timeprint",
   "mail.invite.subject": "{inviterName} шуморо ба {groupName} илова кард",
@@ -18794,7 +19428,9 @@ Object.assign(dictionaries["tg"], {
   "login.titleEmail": "Ворид шавед / Ворид шавед",
   "login.titleCode": "Рамзи тасдиқро ворид кунед",
   "login.descEmail": "Почтаи электронии худро ворид кунед ва мо рамзи 6-рақамаро мефиристем",
+  "login.descCode": "Рамз ба {email} фиристода шуд",
   "login.emailLabel": "Суроғаи почтаи электронӣ",
+  "login.sendCode": "Рамз фиристед",
   "login.verifying": "Тасдиқ карда мешавад...",
   "login.resend": "Рамзи дубора фиристед",
   "login.resendAfter": "Дар {seconds}s дубора ирсол кунед",
@@ -18950,8 +19586,11 @@ Object.assign(dictionaries["tg"], {
   "login.freeStart": "Бепул оғоз кунед",
   "login.or": "ё",
   "login.continue": "Давом додан",
+  "login.emailLogin": "Воридшавӣ рамзи тасдиқи почтаи электронӣ",
+  "login.sendingEmailCode": "Ирсоли рамзи тасдиқи почтаи электронӣ...",
   "login.googleLoading": "Ворид шудан бо Google...",
   "login.googleUnavailable": "Google воридшавӣ танзим карда нашудааст",
+  "login.googleFailed": "Google воридшавӣ ноком шуд",
 })
 
 Object.assign(dictionaries["th"], {
@@ -19076,6 +19715,8 @@ Object.assign(dictionaries["ti"], {
   "common.verifyFailed": "ምርግጋጽ ኣይተዓወተን",
   "common.loading": "ኣብ ምጽዓን...",
   "mail.verification.subject": "Timeprint ናይ ምርግጋጽ ኮድ",
+  "mail.verification.text": "Timeprint ናይ ምርግጋጽ ኮድካ {code} እዩ። እዚ ኮድ ንዝቕጽሉ 5 ደቓይቕ ዝጸንሕ ኮይኑ ሓንሳብ ጥራይ እዩ ክጥቀመሉ ዝኽእል።",
+  "mail.verification.valid": "እዚ ኮድ ንዝቕጽሉ 5 ደቓይቕ ዝጸንሕ ኮይኑ ሓንሳብ ጥራይ እዩ ክጥቀመሉ ዝኽእል።",
   "mail.verification.ignore": "ነዚ ኮድ እንተዘይሓቲትኩም ነዚ ኢመይል ሸለል በሉ።",
   "mail.verification.team": "ጋንታ Timeprint",
   "mail.invite.subject": "{inviterName} ናብ {groupName} ወሲኹካ።",
@@ -19105,7 +19746,9 @@ Object.assign(dictionaries["ti"], {
   "login.titleEmail": "እቶ / ተመዝገብ",
   "login.titleCode": "ናይ ምርግጋጽ ኮድ ኣእቱ",
   "login.descEmail": "ኢመይልኩም ኣእትዉ 6 ኣሃዝ ዘለዎ ኮድ ክንሰድድ ኢና።",
+  "login.descCode": "ናብ {email} ዝተላእከ ኮድ",
   "login.emailLabel": "ናይ ኢመይል ኣድራሻ",
+  "login.sendCode": "ኮድ ስደድ",
   "login.verifying": "ምርግጋጽ...",
   "login.resend": "ኮድ ዳግማይ ምልኣኽ",
   "login.resendAfter": "ኣብ {seconds}s ዳግማይ ስደድ",
@@ -19244,9 +19887,9 @@ Object.assign(dictionaries["ti"], {
   "home.orbit.location": "ቦታ",
   "home.orbit.time": "ግዜ",
   "home.orbit.team": "ጋንታ",
-  "download.title": "Timeprint ኣውርድ",
+  "download.title": "Download __ትግራይ0__",
   "download.subtitle": "ኣብ iOSን Androidን መሳርሒታት ይርከብ።",
-  "download.downloadApk": "Download Android",
+  "download.downloadApk": "Download __ትግራይ0__",
   "download.appStore": "App Store",
   "download.googlePlay": "Google Play",
   "download.scanQR": "ወይ ድማ ነቲ QR ኮድ ስካን ግበሮ",
@@ -19261,8 +19904,11 @@ Object.assign(dictionaries["ti"], {
   "login.freeStart": "ብነጻ ጀምር",
   "login.or": "ወይ",
   "login.continue": "ቀጽል",
+  "login.emailLogin": "ናይ ኢመይል ምርግጋጽ ኮድ መእተዊ",
+  "login.sendingEmailCode": "ናይ ኢመይል ምርግጋጽ ኮድ ምልኣኽ...",
   "login.googleLoading": "ብ Google ምእታው...",
   "login.googleUnavailable": "Google ምእታው ኣይተዋቕረን።",
+  "login.googleFailed": "Google ምእታው ኣይተዓወተን",
 })
 
 Object.assign(dictionaries["tr"], {
@@ -19278,6 +19924,8 @@ Object.assign(dictionaries["tr"], {
   "common.verifyFailed": "Doğrulama başarısız oldu",
   "common.loading": "Yükleniyor...",
   "mail.verification.subject": "Timeprint Doğrulama Kodu",
+  "mail.verification.text": "Timeprint doğrulama kodunuz {code}. Bu kod önümüzdeki 5 dakika boyunca geçerlidir ve yalnızca bir kez kullanılabilir.",
+  "mail.verification.valid": "Bu kod önümüzdeki 5 dakika boyunca geçerlidir ve yalnızca bir kez kullanılabilir.",
   "mail.verification.ignore": "Bu kodu siz talep etmediyseniz lütfen bu e-postayı dikkate almayın.",
   "mail.verification.team": "Timeprint Ekibi",
   "mail.invite.subject": "{inviterName} sizi {groupName}'e ekledi",
@@ -19307,7 +19955,9 @@ Object.assign(dictionaries["tr"], {
   "login.titleEmail": "Giriş yap / Kayıt ol",
   "login.titleCode": "Doğrulama kodunu girin",
   "login.descEmail": "E-postanızı girin, 6 haneli bir kod göndereceğiz",
+  "login.descCode": "Kod {email} adresine gönderildi",
   "login.emailLabel": "E-posta adresi",
+  "login.sendCode": "Kodu gönder",
   "login.verifying": "Doğrulanıyor...",
   "login.resend": "Kodu yeniden gönder",
   "login.resendAfter": "{seconds}s içinde yeniden gönder",
@@ -19463,8 +20113,11 @@ Object.assign(dictionaries["tr"], {
   "login.freeStart": "Ücretsiz başlayın",
   "login.or": "veya",
   "login.continue": "Devam et",
+  "login.emailLogin": "E-posta doğrulama kodu girişi",
+  "login.sendingEmailCode": "E-posta doğrulama kodu gönderiliyor...",
   "login.googleLoading": "Google ile oturum açılıyor...",
   "login.googleUnavailable": "Google oturum açma yapılandırılmadı",
+  "login.googleFailed": "Google oturum açma başarısız oldu",
 })
 
 Object.assign(dictionaries["uk"], {
@@ -19527,6 +20180,8 @@ Object.assign(dictionaries["ur"], {
   "common.verifyFailed": "تصدیق ناکام ہوگئی",
   "common.loading": "لوڈ ہو رہا ہے...",
   "mail.verification.subject": "Timeprint توثیقی کوڈ",
+  "mail.verification.text": "آپ کا Timeprint توثیقی کوڈ {code} ہے۔ یہ کوڈ اگلے 5 منٹ کے لیے درست ہے اور اسے صرف ایک بار استعمال کیا جا سکتا ہے۔",
+  "mail.verification.valid": "یہ کوڈ اگلے 5 منٹ کے لیے درست ہے اور اسے صرف ایک بار استعمال کیا جا سکتا ہے۔",
   "mail.verification.ignore": "اگر آپ نے اس کوڈ کی درخواست نہیں کی ہے تو براہ کرم اس ای میل کو نظر انداز کریں۔",
   "mail.verification.team": "Timeprint ٹیم",
   "mail.invite.subject": "{inviterName} نے آپ کو {groupName} میں شامل کیا",
@@ -19556,7 +20211,9 @@ Object.assign(dictionaries["ur"], {
   "login.titleEmail": "لاگ ان / سائن اپ کریں۔",
   "login.titleCode": "تصدیقی کوڈ درج کریں۔",
   "login.descEmail": "اپنا ای میل درج کریں اور ہم 6 ہندسوں کا کوڈ بھیجیں گے۔",
+  "login.descCode": "کوڈ {email} کو بھیجا گیا",
   "login.emailLabel": "ای میل ایڈریس",
+  "login.sendCode": "کوڈ بھیجیں۔",
   "login.verifying": "تصدیق ہو رہی ہے...",
   "login.resend": "کوڈ دوبارہ بھیجیں۔",
   "login.resendAfter": "{seconds}s میں دوبارہ بھیجیں۔",
@@ -19712,8 +20369,11 @@ Object.assign(dictionaries["ur"], {
   "login.freeStart": "مفت میں شروع کریں۔",
   "login.or": "یا",
   "login.continue": "جاری رکھیں",
+  "login.emailLogin": "ای میل تصدیقی کوڈ لاگ ان",
+  "login.sendingEmailCode": "ای میل توثیقی کوڈ بھیجا جا رہا ہے...",
   "login.googleLoading": "Google کے ساتھ سائن ان ہو رہا ہے...",
   "login.googleUnavailable": "Google سائن ان کنفیگر نہیں ہے۔",
+  "login.googleFailed": "Google سائن ان ناکام ہو گیا۔",
 })
 
 Object.assign(dictionaries["uz"], {
@@ -19729,6 +20389,8 @@ Object.assign(dictionaries["uz"], {
   "common.verifyFailed": "Tekshirish amalga oshmadi",
   "common.loading": "Yuklanmoqda...",
   "mail.verification.subject": "Timeprint Tasdiqlash kodi",
+  "mail.verification.text": "Timeprint tasdiqlash kodingiz — {code}. Ushbu kod keyingi 5 daqiqa davomida amal qiladi va faqat bir marta ishlatilishi mumkin.",
+  "mail.verification.valid": "Ushbu kod keyingi 5 daqiqa davomida amal qiladi va faqat bir marta ishlatilishi mumkin.",
   "mail.verification.ignore": "Agar siz ushbu kodni soʻramagan boʻlsangiz, ushbu xatga eʼtibor bermang.",
   "mail.verification.team": "Timeprint jamoasi",
   "mail.invite.subject": "{inviterName} sizni {groupName} roʻyxatiga qoʻshdi",
@@ -19758,7 +20420,9 @@ Object.assign(dictionaries["uz"], {
   "login.titleEmail": "Kirish / Ro'yxatdan o'tish",
   "login.titleCode": "Tasdiqlash kodini kiriting",
   "login.descEmail": "Elektron pochtangizni kiriting va biz 6 xonali kodni yuboramiz",
+  "login.descCode": "Kod {email} manziliga yuborildi",
   "login.emailLabel": "Elektron pochta manzili",
+  "login.sendCode": "Kodni yuboring",
   "login.verifying": "Tekshirilmoqda...",
   "login.resend": "Kodni qayta yuborish",
   "login.resendAfter": "{seconds}s ichida qayta yuboring",
@@ -19914,8 +20578,11 @@ Object.assign(dictionaries["uz"], {
   "login.freeStart": "Bepul boshlang",
   "login.or": "yoki",
   "login.continue": "Davom eting",
+  "login.emailLogin": "E-pochta orqali kirishni tasdiqlash kodi",
+  "login.sendingEmailCode": "E-pochtaga tasdiqlash kodi yuborilmoqda...",
   "login.googleLoading": "Google bilan kirish...",
   "login.googleUnavailable": "Google tizimga kirish sozlanmagan",
+  "login.googleFailed": "Google tizimga kirish amalga oshmadi",
 })
 
 Object.assign(dictionaries["vi"], {
@@ -20040,6 +20707,8 @@ Object.assign(dictionaries["xh"], {
   "common.verifyFailed": "Ukuqinisekiswa kusilele",
   "common.loading": "Iyalayisha...",
   "mail.verification.subject": "Timeprint Ikhowudi yoQinisekiso",
+  "mail.verification.text": "Timeprint ikhowudi yakho yokuqinisekisa ithi {code}. Le khowudi isebenza kwimizuzu emi-5 elandelayo kwaye ingasetyenziswa kube kanye kuphela.",
+  "mail.verification.valid": "Le khowudi isebenza kwimizuzu emi-5 elandelayo kwaye ingasetyenziswa kube kanye kuphela.",
   "mail.verification.ignore": "Ukuba awuyicelanga le khowudi, nceda ungayihoyi le imeyile.",
   "mail.verification.team": "I Timeprint Iqela",
   "mail.invite.subject": "{inviterName} ikwengeze kwi {groupName}",
@@ -20069,7 +20738,9 @@ Object.assign(dictionaries["xh"], {
   "login.titleEmail": "Ngena / Bhalisa",
   "login.titleCode": "Faka ikhowudi yokuqinisekisa",
   "login.descEmail": "Ngenisa i-imeyile yakho kwaye siya kuthumela ikhowudi enamanani ama-6",
+  "login.descCode": "Ikhowudi ithunyelwe ku {email}",
   "login.emailLabel": "Idilesi ye-imeyile",
+  "login.sendCode": "Thumela ikhowudi",
   "login.verifying": "Iyaqinisekisa...",
   "login.resend": "Phinda uthumele ikhowudi",
   "login.resendAfter": "Thumela kwakhona nge-{seconds}s",
@@ -20225,8 +20896,11 @@ Object.assign(dictionaries["xh"], {
   "login.freeStart": "Qala simahla",
   "login.or": "okanye",
   "login.continue": "Qhubeka",
+  "login.emailLogin": "Ikhowudi yokungena nge-imeyile",
+  "login.sendingEmailCode": "Kuthunyelwa ikhowudi yokuqinisekisa nge-imeyile...",
   "login.googleLoading": "Ingena nge Google...",
   "login.googleUnavailable": "Google ukungena akulungiselelwanga",
+  "login.googleFailed": "Google ukungena akuphumelelanga",
 })
 
 Object.assign(dictionaries["yi"], {
@@ -20242,6 +20916,8 @@ Object.assign(dictionaries["yi"], {
   "common.verifyFailed": "וועראַפאַקיישאַן ניט אַנדערש",
   "common.loading": "לאָדן...",
   "mail.verification.subject": "Timeprint וועראַפאַקיישאַן קאָד",
+  "mail.verification.text": "דיין Timeprint וועראַפאַקיישאַן קאָד איז {code}. דער קאָד איז גילטיק פֿאַר די ווייַטער 5 מינוט און קענען זיין געוויינט בלויז אַמאָל.",
+  "mail.verification.valid": "דער קאָד איז גילטיק פֿאַר די ווייַטער 5 מינוט און קענען זיין געוויינט בלויז אַמאָל.",
   "mail.verification.ignore": "אויב איר האָט נישט געבעטן דעם קאָד, ביטע איגנאָרירן דעם בליצפּאָסט.",
   "mail.verification.team": "די Timeprint מאַנשאַפֿט",
   "mail.invite.subject": "{inviterName} האָט דיר צוגעלייגט צו {groupName}",
@@ -20271,7 +20947,9 @@ Object.assign(dictionaries["yi"], {
   "login.titleEmail": "קלאָץ אין / צייכן אַרויף",
   "login.titleCode": "אַרייַן וועראַפאַקיישאַן קאָד",
   "login.descEmail": "אַרייַן דיין בליצפּאָסט און מיר וועלן שיקן אַ 6-ציפֿער קאָד",
+  "login.descCode": "קאָד געשיקט צו {email}",
   "login.emailLabel": "בליצפּאָסט אַדרעס",
+  "login.sendCode": "שיקן קאָד",
   "login.verifying": "וועראַפייז...",
   "login.resend": "ווידער שיקן קאָד",
   "login.resendAfter": "שיק ווידער אין {seconds}s",
@@ -20427,8 +21105,11 @@ Object.assign(dictionaries["yi"], {
   "login.freeStart": "אָנהייב פֿאַר פֿרייַ",
   "login.or": "אָדער",
   "login.continue": "פאָרזעצן",
+  "login.emailLogin": "בליצפּאָסט וועראַפאַקיישאַן קאָד לאָגין",
+  "login.sendingEmailCode": "שיקט בליצפּאָסט וועראַפאַקיישאַן קאָד...",
   "login.googleLoading": "זיך איינשרייבן מיט Google...",
   "login.googleUnavailable": "Google צייכן-אין איז נישט קאַנפיגיערד",
+  "login.googleFailed": "Google צייכן אין ניט אַנדערש",
 })
 
 Object.assign(dictionaries["yo"], {
@@ -20444,6 +21125,8 @@ Object.assign(dictionaries["yo"], {
   "common.verifyFailed": "Ijeri kuna",
   "common.loading": "Nkojọpọ...",
   "mail.verification.subject": "Timeprint koodu ijerisi",
+  "mail.verification.text": "Koodu ijerisi Timeprint rẹ jẹ {code}. Yi koodu wulo fun awọn tókàn 5 iṣẹju ati ki o le ṣee lo ni ẹẹkan.",
+  "mail.verification.valid": "Yi koodu wulo fun awọn tókàn 5 iṣẹju ati ki o le ṣee lo ni ẹẹkan.",
   "mail.verification.ignore": "Ti o ko ba beere koodu yii, jọwọ foju imeeli yii.",
   "mail.verification.team": "Ẹgbẹ Timeprint naa",
   "mail.invite.subject": "{inviterName} fi e kun {groupName}",
@@ -20473,7 +21156,9 @@ Object.assign(dictionaries["yo"], {
   "login.titleEmail": "Wọle / forukọsilẹ",
   "login.titleCode": "Tẹ koodu ijẹrisi sii",
   "login.descEmail": "Tẹ imeeli rẹ sii ati pe a yoo fi koodu oni-nọmba 6 ranṣẹ",
+  "login.descCode": "Ti fi koodu ranṣẹ si {email}",
   "login.emailLabel": "adirẹsi imeeli",
+  "login.sendCode": "Fi koodu ranṣẹ",
   "login.verifying": "Ìmúdájú...",
   "login.resend": "Tun koodu ranṣẹ",
   "login.resendAfter": "Firanṣẹ ni {seconds}s",
@@ -20629,8 +21314,11 @@ Object.assign(dictionaries["yo"], {
   "login.freeStart": "Bẹrẹ fun ọfẹ",
   "login.or": "tabi",
   "login.continue": "Tesiwaju",
+  "login.emailLogin": "Imeeli ijerisi koodu wiwọle",
+  "login.sendingEmailCode": "Nfi koodu ijẹrisi imeeli ranṣẹ...",
   "login.googleLoading": "Wọle pẹlu Google...",
   "login.googleUnavailable": "Iwọle Google ko ni tunto",
+  "login.googleFailed": "Iwọle Google kuna",
 })
 
 Object.assign(dictionaries["zh-Hans"], {
@@ -20656,6 +21344,8 @@ Object.assign(dictionaries["zh-HK"], {
   "common.verifyFailed": "驗證失敗",
   "common.loading": "加載中...",
   "mail.verification.subject": "Timeprint 驗證碼",
+  "mail.verification.text": "您的Timeprint驗證碼是{code}。該程式碼在接下來的 5 分鐘內有效，並且只能使用一次。",
+  "mail.verification.valid": "該程式碼在接下來的 5 分鐘內有效，並且只能使用一次。",
   "mail.verification.ignore": "如果您沒有請求此程式碼，請忽略此電子郵件。",
   "mail.verification.team": "Timeprint 團隊",
   "mail.invite.subject": "{inviterName} 將您新增至 {groupName}",
@@ -20685,7 +21375,9 @@ Object.assign(dictionaries["zh-HK"], {
   "login.titleEmail": "登入/註冊",
   "login.titleCode": "輸入驗證碼",
   "login.descEmail": "輸入您的電子郵件，我們將發送 6 位數的代碼",
+  "login.descCode": "代碼發送至 {email}",
   "login.emailLabel": "電子郵件地址",
+  "login.sendCode": "傳送代碼",
   "login.verifying": "正在驗證...",
   "login.resend": "重新發送程式碼",
   "login.resendAfter": "在 {seconds}s 後重新傳送",
@@ -20841,8 +21533,11 @@ Object.assign(dictionaries["zh-HK"], {
   "login.freeStart": "免費開始",
   "login.or": "或",
   "login.continue": "繼續",
+  "login.emailLogin": "郵箱驗證碼登入",
+  "login.sendingEmailCode": "正在傳送電子郵件驗證碼...",
   "login.googleLoading": "正在使用 Google 登入...",
   "login.googleUnavailable": "Google 登入未配置",
+  "login.googleFailed": "Google 登入失敗",
 })
 
 Object.assign(dictionaries["zu"], {
@@ -20936,6 +21631,8 @@ Object.assign(dictionaries["zu-ZA"], {
   "common.verifyFailed": "Ukuqinisekisa kuhlulekile",
   "common.loading": "Iyalayisha...",
   "mail.verification.subject": "Timeprint Ikhodi Yokuqinisekisa",
+  "mail.verification.text": "Timeprint Ikhodi yakho yokuqinisekisa ithi {code}. Le khodi isebenza imizuzu emi-5 elandelayo futhi ingasetshenziswa kanye kuphela.",
+  "mail.verification.valid": "Le khodi isebenza imizuzu emi-5 elandelayo futhi ingasetshenziswa kanye kuphela.",
   "mail.verification.ignore": "Uma ungazange ucele le khodi, sicela uzibe le imeyili.",
   "mail.verification.team": "Ithimba le-Timeprint",
   "mail.invite.subject": "{inviterName} ukwengeze ku-{groupName}",
@@ -20965,7 +21662,9 @@ Object.assign(dictionaries["zu-ZA"], {
   "login.titleEmail": "Ngena / Bhalisa",
   "login.titleCode": "Faka ikhodi yokuqinisekisa",
   "login.descEmail": "Faka i-imeyili yakho futhi sizokuthumela ikhodi enamadijithi angu-6",
+  "login.descCode": "Ikhodi ithunyelwe ku-{email}",
   "login.emailLabel": "Ikheli le-imeyili",
+  "login.sendCode": "Thumela ikhodi",
   "login.verifying": "Iyaqinisekisa...",
   "login.resend": "Thumela kabusha ikhodi",
   "login.resendAfter": "Thumela kabusha nge-{seconds}s",
@@ -21121,8 +21820,11 @@ Object.assign(dictionaries["zu-ZA"], {
   "login.freeStart": "Qala mahhala",
   "login.or": "noma",
   "login.continue": "Qhubeka",
+  "login.emailLogin": "Ukungena ngemvume ngekhodi yokuqinisekisa i-imeyili",
+  "login.sendingEmailCode": "Ithumela ikhodi yokuqinisekisa ye-imeyili...",
   "login.googleLoading": "Ingena ngemvume nge-Google...",
   "login.googleUnavailable": "Google ukungena ngemvume akulungiselelwe",
+  "login.googleFailed": "Google ukungena ngemvume kwehlulekile",
 })
 
 // END GENERATED 112-LOCALE TRANSLATIONS
@@ -21191,8 +21893,10 @@ Object.assign(dictionaries["as"], {
   "common.verifyFailed": "পৰীক্ষণ বিফল হ'ল",
   "common.loading": "লোড হচ্ছে...",
   "mail.verification.subject": "Timeprint সত্যাপন ক'ড",
+  "mail.verification.text": "আপোনাৰ Timeprint সত্যাপন ক'ড হৈছে {code}। এই ক'ডটো পৰৱৰ্তী ৫ মিনিটৰ বাবে বৈধ আৰু এবাৰহে ব্যৱহাৰ কৰিব পাৰিব।",
+  "mail.verification.valid": "এই ক'ডটো পৰৱৰ্তী ৫ মিনিটৰ বাবে বৈধ আৰু এবাৰহে ব্যৱহাৰ কৰিব পাৰিব।",
   "mail.verification.ignore": "যদি আপুনি এই ক'ডটো অনুৰোধ কৰা নাই, অনুগ্ৰহ কৰি এই ইমেইলটো আওকাণ কৰক।",
-  "mail.verification.team": "Timeprint দল",
+  "mail.verification.team": "__টিপি০__ দল",
   "mail.invite.subject": "{inviterName} এ আপোনাক {groupName} ত যোগ কৰিলে।",
   "mail.invite.text": "{inviterName} এ আপোনাক টাইমপ্ৰিণ্টত {groupName} দলত যোগ কৰিলে। ইয়াত চাওক: {link}",
   "mail.invite.headline": "{inviterName} এ আপোনাক {groupName} ত যোগ কৰিলে।",
@@ -21220,7 +21924,9 @@ Object.assign(dictionaries["as"], {
   "login.titleEmail": "লগ ইন / চাইন আপ কৰক",
   "login.titleCode": "সত্যাপন ক'ড দিয়ক",
   "login.descEmail": "আপোনাৰ ইমেইল দিয়ক আৰু আমি এটা ৬ সংখ্যাৰ ক'ড প্ৰেৰণ কৰিম",
+  "login.descCode": "{email} লৈ প্ৰেৰণ কৰা ক'ড",
   "login.emailLabel": "ইমেইল ঠিকনা",
+  "login.sendCode": "ক'ড পঠাওক",
   "login.verifying": "পৰীক্ষা কৰা হৈছে...",
   "login.resend": "ক'ড পুনৰ প্ৰেৰণ কৰক",
   "login.resendAfter": "{seconds}s ত পুনৰ প্ৰেৰণ কৰক",
@@ -21344,11 +22050,11 @@ Object.assign(dictionaries["as"], {
   "dedupe.takenAt": "লোৱা হৈছে এট",
   "dedupe.user": "ব্যৱহাৰকাৰী",
   "dedupe.file": "ফাইল",
-  "home.eyebrow": "Timeprint TeamSpace",
-  "home.title": "Timeprint Camera",
+  "home.eyebrow": "__টিপি০__",
+  "home.title": "__টিপি০__",
   "home.subtitle": "পৰীক্ষাযোগ্য ক্ষেত্ৰ ফটোৰ বাবে সময় আৰু স্থানৰ জলচিহ্ন, দল, প্ৰকল্প, সদস্য, আৰু দিনৰ দ্বাৰা সংগঠিত।",
   "home.description": "সঠিক সময়, GPS অৱস্থান, আৰু ৱাটাৰমাৰ্ক প্ৰসংগৰ সৈতে কৰ্ম ফটোসমূহ কেপচাৰ কৰক, তাৰ পিছত মূল ছবিখন হেৰুৱাই TeamSpace ত পুনৰীক্ষণ কৰক।",
-  "home.product": "Timeprint Camera",
+  "home.product": "__টিপি০__",
   "home.screenshotAlt": "Timeprint Camera এপ স্ক্ৰীণশ্বট",
   "home.feature.authentic.title": "পৰীক্ষাযোগ্য ফটো",
   "home.feature.authentic.desc": "সময়, অৱস্থান, আৰু ৱাটাৰমাৰ্ক তথ্যই অন-ছাইট ৰেকৰ্ডসমূহক বিশ্বাস কৰাটো সহজ কৰি তোলে।",
@@ -21362,8 +22068,8 @@ Object.assign(dictionaries["as"], {
   "download.title": "ডাউনলোড Timeprint Camera",
   "download.subtitle": "iOS আৰু Android ডিভাইচসমূহত উপলব্ধ",
   "download.downloadApk": "ডাউনলোড Android",
-  "download.appStore": "App Store",
-  "download.googlePlay": "Google Play",
+  "download.appStore": "__টিপি০__",
+  "download.googlePlay": "__টিপি০__",
   "download.scanQR": "অথবা QR ক'ড স্কেন কৰক",
   "language.searchPlaceholder": "ভাষা সন্ধান কৰক",
   "language.noResults": "কোনো ভাষা পোৱা নগ'ল",
@@ -21376,8 +22082,11 @@ Object.assign(dictionaries["as"], {
   "login.freeStart": "বিনামূলীয়াকৈ আৰম্ভ কৰক",
   "login.or": "অথবা",
   "login.continue": "অব্যাহত ৰাখক",
+  "login.emailLogin": "ইমেইল সত্যাপন ক'ড লগইন",
+  "login.sendingEmailCode": "ইমেইল সত্যাপন কোড পাঠান...",
   "login.googleLoading": "Google ৰ সৈতে চাইন ইন কৰা হৈছে...",
   "login.googleUnavailable": "Google চাইন-ইন বিন্যাস কৰা হোৱা নাই",
+  "login.googleFailed": "Google চাইন-ইন ব্যৰ্থ",
 })
 
 Object.assign(dictionaries["az"], {
@@ -21423,6 +22132,8 @@ Object.assign(dictionaries["bn"], {
   "common.verifyFailed": "যাচাইকরণ ব্যর্থ হয়েছে৷",
   "common.loading": "লোড হচ্ছে...",
   "mail.verification.subject": "Timeprint যাচাইকরণ কোড",
+  "mail.verification.text": "আপনার Timeprint যাচাইকরণ কোড হল {code}। এই কোডটি পরবর্তী 5 মিনিটের জন্য বৈধ এবং শুধুমাত্র একবার ব্যবহার করা যেতে পারে।",
+  "mail.verification.valid": "এই কোডটি পরবর্তী 5 মিনিটের জন্য বৈধ এবং শুধুমাত্র একবার ব্যবহার করা যেতে পারে।",
   "mail.verification.ignore": "আপনি যদি এই কোডের অনুরোধ না করে থাকেন, তাহলে অনুগ্রহ করে এই ইমেলটি উপেক্ষা করুন৷",
   "mail.verification.team": "Timeprint টিম",
   "mail.invite.subject": "{inviterName} আপনাকে {groupName} এ যোগ করেছে",
@@ -21452,7 +22163,9 @@ Object.assign(dictionaries["bn"], {
   "login.titleEmail": "লগ ইন/সাইন আপ করুন",
   "login.titleCode": "যাচাইকরণ কোড লিখুন",
   "login.descEmail": "আপনার ইমেল লিখুন এবং আমরা একটি 6-সংখ্যার কোড পাঠাব",
+  "login.descCode": "{email} এ কোড পাঠানো হয়েছে",
   "login.emailLabel": "ইমেইল ঠিকানা",
+  "login.sendCode": "কোড পাঠান",
   "login.verifying": "যাচাই করা হচ্ছে...",
   "login.resend": "কোড আবার পাঠান",
   "login.resendAfter": "{seconds} সেকেন্ডে আবার পাঠান",
@@ -21608,8 +22321,11 @@ Object.assign(dictionaries["bn"], {
   "login.freeStart": "বিনামূল্যে শুরু করুন",
   "login.or": "বা",
   "login.continue": "চালিয়ে যান",
+  "login.emailLogin": "ইমেল যাচাইকরণ কোড লগইন",
+  "login.sendingEmailCode": "ইমেল যাচাইকরণ কোড পাঠানো হচ্ছে...",
   "login.googleLoading": "Google দিয়ে সাইন ইন করা হচ্ছে...",
   "login.googleUnavailable": "Google সাইন-ইন কনফিগার করা নেই",
+  "login.googleFailed": "Google সাইন-ইন ব্যর্থ হয়েছে৷",
 })
 
 Object.assign(dictionaries["bs"], {
@@ -21670,6 +22386,7 @@ Object.assign(dictionaries["ceb"], {
   "language.region.northAmerica": "North America",
   "language.region.southAmerica": "South America",
   "language.region.oceania": "Oceania",
+  "login.emailLogin": "Email verification code login",
 })
 
 Object.assign(dictionaries["cs"], {
@@ -21743,8 +22460,10 @@ Object.assign(dictionaries["dv"], {
   "common.verifyFailed": "ވެރިފިކޭޝަން ފެއިލްވެއްޖެއެވެ",
   "common.loading": "ލޯޑިންގ...",
   "mail.verification.subject": "Timeprint ވެރިފިކޭޝަން ކޯޑް",
+  "mail.verification.text": "ތިބާގެ Timeprint ވެރިފިކޭޝަން ކޯޑަކީ {code} އެވެ. މި ކޯޑަކީ ކުރިއަށް އޮތް 5 މިނެޓަށް ސައްހަ ކޯޑަކަށް ވާއިރު، ބޭނުންކުރެވޭނީ އެންމެ ފަހަރަކުއެވެ.",
+  "mail.verification.valid": "މި ކޯޑަކީ ކުރިއަށް އޮތް 5 މިނެޓަށް ސައްހަ ކޯޑަކަށް ވާއިރު، ބޭނުންކުރެވޭނީ އެންމެ ފަހަރަކުއެވެ.",
   "mail.verification.ignore": "މި ކޯޑަށް އެދިފައި ނުވާނަމަ މި އީމެއިލް އަށް އަޅާނުލާށެވެ.",
-  "mail.verification.team": "އެ Timeprint ޓީމެވެ",
+  "mail.verification.team": "އެ __ޓީޕީ0__ ޓީމެވެ",
   "mail.invite.subject": "{inviterName} އިން ތިބާ {groupName} އަށް އިތުރުކޮށްފިއެވެ.",
   "mail.invite.text": "{inviterName} އިން ޓައިމްޕްރިންޓްގައި {groupName} ޓީމަށް އިތުރުކުރިއެވެ. މިތަނުން ބައްލަވާ: {link}",
   "mail.invite.headline": "{inviterName} އިން ތިބާ {groupName} އަށް އިތުރުކޮށްފިއެވެ.",
@@ -21772,7 +22491,9 @@ Object.assign(dictionaries["dv"], {
   "login.titleEmail": "ލޮގްއިން / ސައިން އަޕް",
   "login.titleCode": "ވެރިފިކޭޝަން ކޯޑް ލިޔެލާށެވެ",
   "login.descEmail": "އީމެއިލް ޖަހައިގެން އަޅުގަނޑުމެން 6 އަދަދުގެ ކޯޑެއް ފޮނުވާނަމެވެ",
+  "login.descCode": "{email} އަށް ފޮނުވާ ކޯޑް",
   "login.emailLabel": "އީމެއިލް އެޑްރެސް",
+  "login.sendCode": "ކޯޑް ފޮނުވުން",
   "login.verifying": "ވަރިހަމަ ކުރަމުން...",
   "login.resend": "ކޯޑް އަލުން ފޮނުވުން",
   "login.resendAfter": "{seconds}s ގައި އަލުން ފޮނުވުން",
@@ -21896,11 +22617,11 @@ Object.assign(dictionaries["dv"], {
   "dedupe.takenAt": "ނަގާފައިވަނީ އެޓް",
   "dedupe.user": "ޔޫޒަރ",
   "dedupe.file": "ފައިލް",
-  "home.eyebrow": "Timeprint TeamSpace",
-  "home.title": "Timeprint Camera",
+  "home.eyebrow": "__ޓީޕީ0__",
+  "home.title": "__ޓީޕީ0__",
   "home.subtitle": "ޓީމުތަކާއި، ޕްރޮޖެކްޓްތަކާއި، މެމްބަރުންނާއި، ދުވަސްތަކުން އިންތިޒާމުކޮށްފައިވާ، ޔަގީންކުރެވޭ ފީލްޑް ފޮޓޯތަކަށް ވަގުތާއި ތަން ވޯޓަރމާކްސް.",
   "home.description": "ޞައްޙަ ވަގުތާއި، ޖީޕީއެސް ލޮކޭޝަނާއި، ވޯޓަރމާކް ކޮންޓެކްސްޓާއެކު މަސައްކަތުގެ ފޮޓޯތައް ނަގައި، ދެން އަސްލު ތަސްވީރު ގެއްލިގެން ނުގޮސް TeamSpace ގައި ރިވިއުކުރުން.",
-  "home.product": "Timeprint Camera",
+  "home.product": "__ޓީޕީ0__",
   "home.screenshotAlt": "Timeprint Camera އެޕް ސްކްރީންޝޮޓް",
   "home.feature.authentic.title": "ޔަގީންކުރެވޭ ފޮޓޯތައް",
   "home.feature.authentic.desc": "ވަގުތާއި، ތަނާއި، ވޯޓަރމާކް ޑޭޓާގެ ސަބަބުން އޮންސައިޓް ރެކޯޑްތަކަށް އިތުބާރު ކުރަން ފަސޭހަވެއެވެ.",
@@ -21911,11 +22632,11 @@ Object.assign(dictionaries["dv"], {
   "home.orbit.location": "ސަރަހައްދު",
   "home.orbit.time": "ވަގުތު",
   "home.orbit.team": "ޓީމު",
-  "download.title": "ޑައުންލޯޑް Timeprint",
+  "download.title": "ޑައުންލޯޑް __ޓީޕީ0__",
   "download.subtitle": "iOS އަދި Android ޑިވައިސްތަކުން ލިބެން ހުރެއެވެ",
-  "download.downloadApk": "ޑައުންލޯޑް Android",
-  "download.appStore": "App Store",
-  "download.googlePlay": "Google Play",
+  "download.downloadApk": "ޑައުންލޯޑް __ޓީޕީ0__",
+  "download.appStore": "__ޓީޕީ0__",
+  "download.googlePlay": "__ޓީޕީ0__",
   "download.scanQR": "ނުވަތަ QR ކޯޑް ސްކޭން ކުރާށެވެ",
   "language.searchPlaceholder": "ބަސްތައް ހޯދުން",
   "language.noResults": "އެއްވެސް ބަހެއް ނުފެނެއެވެ",
@@ -21928,8 +22649,11 @@ Object.assign(dictionaries["dv"], {
   "login.freeStart": "ހިލޭ ފަށާށެވެ",
   "login.or": "ނުވަތަ",
   "login.continue": "ކުރިއަށްގެންދިޔުން",
+  "login.emailLogin": "އީމެއިލް ވެރިފިކޭޝަން ކޯޑް ލޮގިން",
+  "login.sendingEmailCode": "އީމެއިލް ވެރިފިކޭޝަން ކޯޑް ފޮނުވަނީ...",
   "login.googleLoading": "Google އިން ސައިން އިން ކުރަނީ...",
   "login.googleUnavailable": "Google ސައިން-އިން ކޮންފިގްރޭޓް ކުރެވިފައެއް ނުވެއެވެ",
+  "login.googleFailed": "Google ސައިން-އިން ފޭލްވެއްޖެއެވެ",
 })
 
 Object.assign(dictionaries["el"], {
@@ -22066,6 +22790,8 @@ Object.assign(dictionaries["es-ES"], {
   "common.verifyFailed": "La verificación falló",
   "common.loading": "Cargando...",
   "mail.verification.subject": "Timeprint Código de verificación",
+  "mail.verification.text": "Su código de verificación Timeprint es {code}. Este código es válido durante los próximos 5 minutos y solo se puede utilizar una vez.",
+  "mail.verification.valid": "Este código es válido durante los próximos 5 minutos y solo se puede utilizar una vez.",
   "mail.verification.ignore": "Si no solicitó este código, ignore este correo electrónico.",
   "mail.verification.team": "El equipo Timeprint",
   "mail.invite.subject": "{inviterName} te agregó a {groupName}",
@@ -22095,7 +22821,9 @@ Object.assign(dictionaries["es-ES"], {
   "login.titleEmail": "Iniciar sesión / Registrarse",
   "login.titleCode": "Ingrese el código de verificación",
   "login.descEmail": "Introduce tu email y te enviaremos un código de 6 dígitos",
+  "login.descCode": "Código enviado a {email}",
   "login.emailLabel": "Dirección de correo electrónico",
+  "login.sendCode": "Enviar código",
   "login.verifying": "Verificando...",
   "login.resend": "Reenviar código",
   "login.resendAfter": "Reenviar en {seconds}s",
@@ -22251,8 +22979,11 @@ Object.assign(dictionaries["es-ES"], {
   "login.freeStart": "Empieza gratis",
   "login.or": "o",
   "login.continue": "Continuar",
+  "login.emailLogin": "Inicio de sesión con código de verificación de correo electrónico",
+  "login.sendingEmailCode": "Enviando código de verificación por correo electrónico...",
   "login.googleLoading": "Iniciando sesión con Google...",
   "login.googleUnavailable": "El inicio de sesión Google no está configurado",
+  "login.googleFailed": "Google error de inicio de sesión",
 })
 
 Object.assign(dictionaries["et"], {
@@ -22318,6 +23049,7 @@ Object.assign(dictionaries["fil"], {
   "download.googlePlay": "Google Play",
   "language.region.africa": "Africa",
   "language.region.oceania": "Oceania",
+  "login.emailLogin": "Email verification code login",
 })
 
 Object.assign(dictionaries["fil-PH"], {
@@ -22342,6 +23074,7 @@ Object.assign(dictionaries["fil-PH"], {
   "download.googlePlay": "Google Play",
   "language.region.africa": "Africa",
   "language.region.oceania": "Oceania",
+  "login.emailLogin": "Email verification code login",
 })
 
 Object.assign(dictionaries["fr"], {
@@ -22410,6 +23143,8 @@ Object.assign(dictionaries["ha"], {
   "common.verifyFailed": "Tabbatarwa ya kasa",
   "common.loading": "Ana lodawa...",
   "mail.verification.subject": "Timeprint Lambar Tabbatarwa",
+  "mail.verification.text": "Lambar tabbatarwa ta Timeprint ita ce {code}. Wannan lambar tana aiki na mintuna 5 masu zuwa kuma ana iya amfani da ita sau ɗaya kawai.",
+  "mail.verification.valid": "Wannan lambar tana aiki na mintuna 5 masu zuwa kuma ana iya amfani da ita sau ɗaya kawai.",
   "mail.verification.ignore": "Idan baku nemi wannan lambar ba, da fatan za a yi watsi da wannan imel ɗin.",
   "mail.verification.team": "Ƙungiyar Timeprint",
   "mail.invite.subject": "{inviterName} ya kara ku zuwa {groupName}",
@@ -22439,7 +23174,9 @@ Object.assign(dictionaries["ha"], {
   "login.titleEmail": "Shiga / Yi rajista",
   "login.titleCode": "Shigar da lambar tabbatarwa",
   "login.descEmail": "Shigar da imel ɗin ku kuma za mu aika lamba 6 mai lamba",
+  "login.descCode": "An aika lambar zuwa {email}",
   "login.emailLabel": "Adireshin i-mel",
+  "login.sendCode": "Aika lamba",
   "login.verifying": "Tabbatarwa...",
   "login.resend": "Sake aika lamba",
   "login.resendAfter": "A sake aikawa cikin {seconds}s",
@@ -22595,8 +23332,11 @@ Object.assign(dictionaries["ha"], {
   "login.freeStart": "Fara kyauta",
   "login.or": "ko",
   "login.continue": "Ci gaba",
+  "login.emailLogin": "Shigar lambar tabbatarwa ta imel",
+  "login.sendingEmailCode": "Ana aika lambar tabbatarwa ta imel...",
   "login.googleLoading": "Shiga tare da Google...",
   "login.googleUnavailable": "Google ba a saita shiga ba",
+  "login.googleFailed": "An kasa shiga Google",
 })
 
 Object.assign(dictionaries["he"], {
@@ -22754,6 +23494,8 @@ Object.assign(dictionaries["ig"], {
   "common.verifyFailed": "Nnwapụta dara",
   "common.loading": "Na-ebu...",
   "mail.verification.subject": "Timeprint Koodu nkwenye",
+  "mail.verification.text": "Koodu nkwenye Timeprint gị bụ {code}. Koodu a bara uru maka nkeji 5 na-abịa, enwere ike iji naanị otu ugboro.",
+  "mail.verification.valid": "Koodu a bara uru maka nkeji 5 na-abịa, enwere ike iji naanị otu ugboro.",
   "mail.verification.ignore": "Ọ bụrụ na ị rịọghị koodu a, biko leghara email a anya.",
   "mail.verification.team": "Otu Timeprint",
   "mail.invite.subject": "{inviterName} gbakwunyere gị na {groupName}",
@@ -22783,7 +23525,9 @@ Object.assign(dictionaries["ig"], {
   "login.titleEmail": "Banye / debanye aha",
   "login.titleCode": "Tinye koodu nkwenye",
   "login.descEmail": "Tinye email gị, anyị ga-ezite koodu ọnụọgụ isii",
+  "login.descCode": "E zigara koodu na {email}",
   "login.emailLabel": "Adreesị ozi ịntanetị",
+  "login.sendCode": "Zipu koodu",
   "login.verifying": "Na-enyocha...",
   "login.resend": "Nyegharịa koodu",
   "login.resendAfter": "Ziga na {seconds}s",
@@ -22939,8 +23683,11 @@ Object.assign(dictionaries["ig"], {
   "login.freeStart": "Malite n'efu",
   "login.or": "ma ọ bụ",
   "login.continue": "Gaa n'ihu",
+  "login.emailLogin": "Nbanye koodu nkwenye email",
+  "login.sendingEmailCode": "Na-eziga koodu nkwenye email...",
   "login.googleLoading": "Iji Google abanye...",
   "login.googleUnavailable": "ahazighị nbanye Google",
+  "login.googleFailed": "Nbanye Google dara",
 })
 
 Object.assign(dictionaries["is"], {
@@ -23345,6 +24092,8 @@ Object.assign(dictionaries["om"], {
   "common.verifyFailed": "Mirkaneessuun hin milkoofne",
   "common.loading": "Fe'amaa jira...",
   "mail.verification.subject": "Timeprint Koodii Mirkaneessaa",
+  "mail.verification.text": "Koodiin mirkaneessaa Timeprint kee {code} dha. Koodiin kun daqiiqaa 5 itti aanan kan hojjetu yoo ta'u yeroo tokko qofa fayyadamuu ni danda'ama.",
+  "mail.verification.valid": "Koodiin kun daqiiqaa 5 itti aanan kan hojjetu yoo ta'u yeroo tokko qofa fayyadamuu ni danda'ama.",
   "mail.verification.ignore": "Yoo koodii kana hin gaafanne ta'e, maaloo email kana bira darbi.",
   "mail.verification.team": "Gareen Timeprint",
   "mail.invite.subject": "{inviterName} si dabale {groupName}.",
@@ -23374,7 +24123,9 @@ Object.assign(dictionaries["om"], {
   "login.titleEmail": "Galmaa / Galmaa'i",
   "login.titleCode": "Koodii mirkaneessuu galchi",
   "login.descEmail": "Email keessan galchaa koodii dijiitii 6 ergina",
+  "login.descCode": "Koodii gara {email} ergame.",
   "login.emailLabel": "Teessoo imeelii",
+  "login.sendCode": "Koodii erguu",
   "login.verifying": "Mirkaneessaa jira...",
   "login.resend": "Koodii irra deebi'ii erguu",
   "login.resendAfter": "{seconds}s keessatti irra deebi'ii ergi",
@@ -23530,8 +24281,11 @@ Object.assign(dictionaries["om"], {
   "login.freeStart": "Tolaan jalqabi",
   "login.or": "yookaan",
   "login.continue": "Itti fufuu",
+  "login.emailLogin": "Galmee koodii mirkaneessa iimeelii",
+  "login.sendingEmailCode": "Koodii mirkaneessa email erguu...",
   "login.googleLoading": "Google waliin galmaa'uu...",
   "login.googleUnavailable": "Google galmeen hin qindaa'in",
+  "login.googleFailed": "Google galmeen hin milkoofne",
 })
 
 Object.assign(dictionaries["or"], {
@@ -23547,6 +24301,8 @@ Object.assign(dictionaries["or"], {
   "common.verifyFailed": "ଯାଞ୍ଚ ବିଫଳ ହେଲା |",
   "common.loading": "ଲୋଡିଂ...",
   "mail.verification.subject": "Timeprint ଯାଞ୍ଚ କୋଡ୍ |",
+  "mail.verification.text": "ତୁମର Timeprint ଯାଞ୍ଚ କୋଡ୍ ହେଉଛି {code} | ଏହି କୋଡ୍ ପରବର୍ତ୍ତୀ 5 ମିନିଟ୍ ପାଇଁ ବ valid ଧ ଏବଂ କେବଳ ଥରେ ବ୍ୟବହାର କରାଯାଇପାରିବ |",
+  "mail.verification.valid": "ଏହି କୋଡ୍ ପରବର୍ତ୍ତୀ 5 ମିନିଟ୍ ପାଇଁ ବ valid ଧ ଏବଂ କେବଳ ଥରେ ବ୍ୟବହାର କରାଯାଇପାରିବ |",
   "mail.verification.ignore": "ଯଦି ଆପଣ ଏହି କୋଡ୍ ଅନୁରୋଧ କରିନାହାଁନ୍ତି, ଦୟାକରି ଏହି ଇମେଲକୁ ଅଣଦେଖା କରନ୍ତୁ |",
   "mail.verification.team": "Timeprint ଦଳ |",
   "mail.invite.subject": "{inviterName} ଆପଣଙ୍କୁ {groupName} ରେ ଯୋଡିଛି |",
@@ -23576,7 +24332,9 @@ Object.assign(dictionaries["or"], {
   "login.titleEmail": "ଲଗ୍ ଇନ୍ / ସାଇନ୍ ଅପ୍ କରନ୍ତୁ |",
   "login.titleCode": "ଯାଞ୍ଚ କୋଡ୍ ପ୍ରବେଶ କରନ୍ତୁ |",
   "login.descEmail": "ଆପଣଙ୍କର ଇମେଲ୍ ପ୍ରବେଶ କରନ୍ତୁ ଏବଂ ଆମେ ଏକ 6 ଅଙ୍କ ବିଶିଷ୍ଟ କୋଡ୍ ପଠାଇବୁ |",
+  "login.descCode": "କୋଡ୍ {email} କୁ ପଠାଯାଇଛି |",
   "login.emailLabel": "ଇମେଲ୍ ଠିକଣା",
+  "login.sendCode": "କୋଡ୍ ପଠାନ୍ତୁ |",
   "login.verifying": "ଯାଞ୍ଚ...",
   "login.resend": "କୋଡ୍ ପଠାନ୍ତୁ |",
   "login.resendAfter": "{seconds}s ରେ ପଠାନ୍ତୁ |",
@@ -23732,8 +24490,11 @@ Object.assign(dictionaries["or"], {
   "login.freeStart": "ମାଗଣାରେ ଆରମ୍ଭ କରନ୍ତୁ |",
   "login.or": "କିମ୍ବା",
   "login.continue": "ଜାରି ରଖ |",
+  "login.emailLogin": "ଇମେଲ୍ ଯାଞ୍ଚ କୋଡ୍ ଲଗଇନ୍ |",
+  "login.sendingEmailCode": "ଇମେଲ୍ ଯାଞ୍ଚ କୋଡ୍ ପଠାଉଛି...",
   "login.googleLoading": "Google.. ସହିତ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ |",
   "login.googleUnavailable": "Google ସାଇନ୍-ଇନ୍ ବିନ୍ୟାସ ହୋଇନାହିଁ |",
+  "login.googleFailed": "Google ସାଇନ୍-ଇନ୍ ବିଫଳ ହେଲା |",
 })
 
 Object.assign(dictionaries["pa"], {
@@ -23825,6 +24586,8 @@ Object.assign(dictionaries["rw"], {
   "common.verifyFailed": "Kugenzura byarananiranye",
   "common.loading": "Kuremera...",
   "mail.verification.subject": "Kode yo kugenzura",
+  "mail.verification.text": "Kode yawe ya Timeprint ni {code}. Iyi code ifite agaciro muminota 5 iri imbere kandi irashobora gukoreshwa rimwe gusa.",
+  "mail.verification.valid": "Iyi code ifite agaciro muminota 5 iri imbere kandi irashobora gukoreshwa rimwe gusa.",
   "mail.verification.ignore": "Niba utasabye iyi code, nyamuneka wirengagize iyi imeri.",
   "mail.verification.team": "Ikipe ya Timeprint",
   "mail.invite.subject": "{inviterName} yakwongereye kuri {groupName}",
@@ -23854,7 +24617,9 @@ Object.assign(dictionaries["rw"], {
   "login.titleEmail": "Injira / Iyandikishe",
   "login.titleCode": "Injira kode yo kugenzura",
   "login.descEmail": "Injira imeri yawe hanyuma twohereze kode 6",
+  "login.descCode": "Kode yoherejwe kuri {email}",
   "login.emailLabel": "Aderesi imeri",
+  "login.sendCode": "Kohereza kode",
   "login.verifying": "Kugenzura...",
   "login.resend": "Kohereza kode",
   "login.resendAfter": "Ohereza muri {seconds}s",
@@ -24010,8 +24775,11 @@ Object.assign(dictionaries["rw"], {
   "login.freeStart": "Tangira kubuntu",
   "login.or": "cyangwa",
   "login.continue": "Komeza",
+  "login.emailLogin": "Imeri yo kugenzura imeri yinjira",
+  "login.sendingEmailCode": "Kohereza imeri yo kugenzura imeri...",
   "login.googleLoading": "Kwinjira hamwe na Google...",
   "login.googleUnavailable": "Google kwinjira ntabwo byashyizweho",
+  "login.googleFailed": "Google kwinjira byatsinzwe",
 })
 
 Object.assign(dictionaries["si"], {
@@ -24061,6 +24829,7 @@ Object.assign(dictionaries["sn"], {
   "web.teamLabel": "Team",
   "login.titleEmail": "Log in / Sign up",
   "login.emailLabel": "Chikero chetsamba yemumhepo",
+  "login.sendCode": "Send code",
   "dashboard.admin": "Super Admin",
   "dashboard.manage": "Admin Dashboard",
   "dashboard.refresh": "Refresh",
@@ -24106,6 +24875,7 @@ Object.assign(dictionaries["sn"], {
   "language.region.northAmerica": "North America",
   "language.region.southAmerica": "South America",
   "language.region.oceania": "Oceania",
+  "login.emailLogin": "Email verification code login",
 })
 
 Object.assign(dictionaries["so"], {
@@ -24146,9 +24916,11 @@ Object.assign(dictionaries["sr"], {
   "common.networkError": "Мрежна грешка. Покушајте поново касније",
   "common.verifyFailed": "Верификација није успела",
   "common.loading": "Учитавање...",
-  "mail.verification.subject": "Timeprint Верификациони код",
+  "mail.verification.subject": "__ТП0__ Верификациони код",
+  "mail.verification.text": "Ваш __ТП1__ верификациони код је __ТП0__. Овај код важи наредних 5 минута и може се користити само једном.",
+  "mail.verification.valid": "Овај код важи наредних 5 минута и може се користити само једном.",
   "mail.verification.ignore": "Ако нисте тражили овај код, занемарите ову е-поруку.",
-  "mail.verification.team": "Тим Timeprint",
+  "mail.verification.team": "Тим __ТП0__",
   "mail.invite.subject": "__ТП0__ вас је додао/ла у __ТП1__",
   "mail.invite.text": "__ТП0__ вас је додао у __ТП1__ тим на временском штампању. Погледајте овде: __ТП2__",
   "mail.invite.headline": "__ТП0__ вас је додао/ла у __ТП1__",
@@ -24176,10 +24948,12 @@ Object.assign(dictionaries["sr"], {
   "login.titleEmail": "Пријавите се / Региструјте се",
   "login.titleCode": "Унесите верификациони код",
   "login.descEmail": "Унесите своју е-пошту и послаћемо вам шестоцифрени код",
+  "login.descCode": "Код је послан на __ТП0__",
   "login.emailLabel": "Адреса е-поште",
+  "login.sendCode": "Пошаљи код",
   "login.verifying": "Верификација...",
   "login.resend": "Поново пошаљи код",
-  "login.resendAfter": "Поново пошаљи за {seconds} с",
+  "login.resendAfter": "Поново пошаљите за __ТП0__с",
   "dashboard.admin": "Супер Админ",
   "dashboard.owner": "Власник тима Админ",
   "dashboard.manage": "Админ Дасхбоард",
@@ -24300,12 +25074,12 @@ Object.assign(dictionaries["sr"], {
   "dedupe.takenAt": "Такен ат",
   "dedupe.user": "Корисник",
   "dedupe.file": "Филе",
-  "home.eyebrow": "Timeprint TeamSpace",
-  "home.title": "Timeprint Camera",
+  "home.eyebrow": "__ТП0__",
+  "home.title": "__ТП0__",
   "home.subtitle": "Водени жигови времена и локације за проверљиве фотографије са терена, организоване по тимовима, пројектима, члановима и данима.",
-  "home.description": "Снимите радне фотографије са тачним временом, ГПС локацијом и контекстом воденог жига, а затим их прегледајте у Timeprint TeamSpace без губитка оригиналне слике.",
-  "home.product": "Timeprint Camera",
-  "home.screenshotAlt": "Timeprint Camera снимак екрана апликације",
+  "home.description": "Снимите радне фотографије са тачним временом, ГПС локацијом и контекстом воденог жига, а затим их прегледајте у __ТП0__ без губитка оригиналне слике.",
+  "home.product": "__ТП0__",
+  "home.screenshotAlt": "__ТП0__ снимак екрана апликације",
   "home.feature.authentic.title": "Проверљиве фотографије",
   "home.feature.authentic.desc": "Подаци о времену, локацији и воденом жигу чине записима на лицу места лакшим за веровање.",
   "home.feature.gps.title": "Марке ГПС карте",
@@ -24315,12 +25089,12 @@ Object.assign(dictionaries["sr"], {
   "home.orbit.location": "Локација",
   "home.orbit.time": "Време",
   "home.orbit.team": "Тим",
-  "download.title": "Преузми Timeprint",
-  "download.subtitle": "Доступно на уређајима са системом iOS или Android",
-  "download.downloadApk": "Преузми Android",
-  "download.appStore": "App Store",
-  "download.googlePlay": "Google Play",
-  "download.scanQR": "Или скенирајте QR код",
+  "download.title": "Преузми __ТП0__",
+  "download.subtitle": "Доступно на __ТП1__ и __ТП0__ уређајима",
+  "download.downloadApk": "Преузми __ТП0__",
+  "download.appStore": "__ТП0__",
+  "download.googlePlay": "__ТП0__",
+  "download.scanQR": "Или скенирајте __ТП0__ код",
   "language.searchPlaceholder": "Тражи језике",
   "language.noResults": "Ниједан језик није пронађен",
   "language.region.asia": "Азија",
@@ -24332,8 +25106,11 @@ Object.assign(dictionaries["sr"], {
   "login.freeStart": "Почните бесплатно",
   "login.or": "или",
   "login.continue": "Настави",
-  "login.googleLoading": "Пријављивање са Google...",
-  "login.googleUnavailable": "Google пријављивање није конфигурисано",
+  "login.emailLogin": "Е-маил код за пријаву",
+  "login.sendingEmailCode": "Шаље се верификациони код е-поште...",
+  "login.googleLoading": "Пријављивање са __ТП0__...",
+  "login.googleUnavailable": "__ТП0__ пријављивање није конфигурисано",
+  "login.googleFailed": "__ТП0__ пријављивање није успело",
 })
 
 Object.assign(dictionaries["st"], {
@@ -24457,6 +25234,8 @@ Object.assign(dictionaries["tk"], {
   "common.verifyFailed": "Barlamak şowsuz",
   "common.loading": "Adingüklenýär...",
   "mail.verification.subject": "Timeprint Barlag kody",
+  "mail.verification.text": "Siziň Timeprint tassyklama kody {code}. Bu kod indiki 5 minutda ulanylýar we diňe bir gezek ulanylyp bilner.",
+  "mail.verification.valid": "Bu kod indiki 5 minutda ulanylýar we diňe bir gezek ulanylyp bilner.",
   "mail.verification.ignore": "Bu kody talap etmedik bolsaňyz, bu e-poçta üns bermäň.",
   "mail.verification.team": "Timeprint topary",
   "mail.invite.subject": "{inviterName} sizi {groupName} goşdy",
@@ -24486,7 +25265,9 @@ Object.assign(dictionaries["tk"], {
   "login.titleEmail": "Giriş / Hasaba girmek",
   "login.titleCode": "Barlag koduny giriziň",
   "login.descEmail": "E-poçtaňyzy giriziň we 6 sanly kod ibereris",
+  "login.descCode": "Kod {email} iberildi",
   "login.emailLabel": "E-poçta salgysy",
+  "login.sendCode": "Kod iber",
   "login.verifying": "Barlamak...",
   "login.resend": "Kod iber",
   "login.resendAfter": "{seconds}-lerde iberiň",
@@ -24642,8 +25423,11 @@ Object.assign(dictionaries["tk"], {
   "login.freeStart": "Mugt başlaň",
   "login.or": "ýa-da",
   "login.continue": "Dowam et",
+  "login.emailLogin": "E-poçta tassyklama kody giriş",
+  "login.sendingEmailCode": "E-poçta tassyklama kody ibermek...",
   "login.googleLoading": "Google.. bilen girmek.",
   "login.googleUnavailable": "Google giriş düzülmedi",
+  "login.googleFailed": "Google giriş şowsuz",
 })
 
 Object.assign(dictionaries["tr"], {
@@ -24793,6 +25577,7 @@ Object.assign(dictionaries.ceb, {
   "language.region.northAmerica": "Amihanang Amerika",
   "language.region.southAmerica": "Habagatang Amerika",
   "language.region.oceania": "Oceania",
+  "login.emailLogin": "Sulod gamit ang kodigo sa email",
 })
 
 Object.assign(dictionaries.ku, {
@@ -24836,6 +25621,7 @@ Object.assign(dictionaries.sn, {
   "web.bannerOpen": "vhura",
   "web.teamLabel": "Chikwata",
   "login.titleEmail": "Pinda / Nyoresa",
+  "login.sendCode": "Tumira kodhi",
   "dashboard.admin": "Mutariri mukuru",
   "dashboard.manage": "Dashboard yekutonga",
   "dashboard.refresh": "Vandudza",
@@ -24881,6 +25667,7 @@ Object.assign(dictionaries.sn, {
   "language.region.northAmerica": "North America",
   "language.region.southAmerica": "South America",
   "language.region.oceania": "Oceania",
+  "login.emailLogin": "Pinda nekodhi yeemail",
 })
 
 // BEGIN GENERATED MY TEAM PHOTO COUNT LABEL
@@ -25005,8 +25792,29 @@ for (const locale of supportedLocales) {
   dictionaries[locale]["dashboard.nextPhoto"] = dictionaries[locale]["dashboard.nextPage"]
 }
 
-const dashboardDeletionMessages: Record<string, Messages> = {
+const deleteAccountMessages: Record<string, Messages> = {
   en: {
+    "deleteAccount.badge": "Account and data deletion",
+    "deleteAccount.title": "Request deletion of your Timeprint account",
+    "deleteAccount.subtitle": "Timeprint provides this web resource so users can request deletion of their app account and associated data.",
+    "deleteAccount.appNameTitle": "App / developer",
+    "deleteAccount.appNameBody": "App name: Timeprint. Developer contact: support@timeprint.net.",
+    "deleteAccount.inAppPathTitle": "In-app deletion path",
+    "deleteAccount.inAppPathBody": "You can also delete your account in the app from Team Settings -> Account -> Delete account at the bottom of the page.",
+    "deleteAccount.deletedDataTitle": "Data we delete",
+    "deleteAccount.deletedDataBody": "We delete account information, team data connected to your account, photos, upload records, sessions, and related TeamSpace content where deletion is technically and legally possible.",
+    "deleteAccount.retentionTitle": "Data we may retain",
+    "deleteAccount.retentionBody": "Some records may be retained for legal, security, fraud-prevention, dispute, audit, or accounting reasons. Security and audit records may be retained for up to 90 days; billing or legally required records may be retained for the period required by law.",
+    "deleteAccount.contact": "Questions or follow-up requests:",
+    "deleteAccount.formTitle": "Submit a deletion request",
+    "deleteAccount.formDesc": "Enter the email address used for your Timeprint account. We will record your request and review it.",
+    "deleteAccount.emailLabel": "Account email",
+    "deleteAccount.submit": "Request deletion",
+    "deleteAccount.submitting": "Submitting...",
+    "deleteAccount.formFootnote": "Submitting this form creates a deletion request. We may contact you by email to verify account ownership before completing deletion.",
+    "deleteAccount.submitSuccess": "Your deletion request has been received. We will review it and contact you if verification is needed.",
+    "deleteAccount.submitError": "Failed to submit the deletion request",
+    "deleteAccount.invalidEmail": "Please enter a valid account email address",
     "dashboard.deleteRequests": "Delete requests",
     "dashboard.deleteRequestsDesc": "Account deletion requests submitted from the public delete account page.",
     "dashboard.deleteRequestStatus": "Status",
@@ -25020,6 +25828,27 @@ const dashboardDeletionMessages: Record<string, Messages> = {
     "dashboard.deleteRequestStatus.rejected": "Rejected",
   },
   "zh-Hans": {
+    "deleteAccount.badge": "账号和数据删除",
+    "deleteAccount.title": "请求删除你的 Timeprint 账号",
+    "deleteAccount.subtitle": "Timeprint 提供此网页资源，方便用户请求删除应用账号及相关数据。",
+    "deleteAccount.appNameTitle": "应用 / 开发者",
+    "deleteAccount.appNameBody": "应用名称：Timeprint。开发者联系邮箱：support@timeprint.net。",
+    "deleteAccount.inAppPathTitle": "App 内删除路径",
+    "deleteAccount.inAppPathBody": "你也可以在 App 内通过 团队设置 -> 账户 -> 页面底部删除账户 来删除账号。",
+    "deleteAccount.deletedDataTitle": "我们会删除的数据",
+    "deleteAccount.deletedDataBody": "我们会删除账号信息、与你账号关联的团队数据、照片、上传记录、登录会话以及相关 TeamSpace 内容，但以技术和法律允许删除为限。",
+    "deleteAccount.retentionTitle": "可能保留的数据",
+    "deleteAccount.retentionBody": "出于法律、安全、反欺诈、争议处理、审计或账务原因，部分记录可能会保留。安全和审计记录最多保留 90 天；账务或法律要求的数据会按法律要求期限保留。",
+    "deleteAccount.contact": "问题或后续请求：",
+    "deleteAccount.formTitle": "提交删除请求",
+    "deleteAccount.formDesc": "请输入你用于 Timeprint 账号的邮箱。系统会记录你的请求并进行审核。",
+    "deleteAccount.emailLabel": "账号邮箱",
+    "deleteAccount.submit": "请求删除",
+    "deleteAccount.submitting": "提交中...",
+    "deleteAccount.formFootnote": "提交此表单会创建一条删除请求。完成删除前，我们可能会通过邮件联系你以验证账号归属。",
+    "deleteAccount.submitSuccess": "你的删除请求已收到。我们会审核请求，如需验证会通过邮件联系你。",
+    "deleteAccount.submitError": "提交删除请求失败",
+    "deleteAccount.invalidEmail": "请输入有效的账号邮箱地址",
     "dashboard.deleteRequests": "删除用户请求",
     "dashboard.deleteRequestsDesc": "用户从公开删除账号页面提交的账号删除请求。",
     "dashboard.deleteRequestStatus": "状态",
@@ -25033,6 +25862,27 @@ const dashboardDeletionMessages: Record<string, Messages> = {
     "dashboard.deleteRequestStatus.rejected": "已拒绝",
   },
   "zh-Hant": {
+    "deleteAccount.badge": "帳號和資料刪除",
+    "deleteAccount.title": "要求刪除你的 Timeprint 帳號",
+    "deleteAccount.subtitle": "Timeprint 提供此網頁資源，方便使用者要求刪除應用程式帳號及相關資料。",
+    "deleteAccount.appNameTitle": "應用程式 / 開發者",
+    "deleteAccount.appNameBody": "應用程式名稱：Timeprint。開發者聯絡信箱：support@timeprint.net。",
+    "deleteAccount.inAppPathTitle": "App 內刪除路徑",
+    "deleteAccount.inAppPathBody": "你也可以在 App 內透過 團隊設定 -> 帳戶 -> 頁面底部刪除帳戶 來刪除帳號。",
+    "deleteAccount.deletedDataTitle": "我們會刪除的資料",
+    "deleteAccount.deletedDataBody": "我們會刪除帳號資訊、與你帳號相關的團隊資料、照片、上傳記錄、登入工作階段以及相關 TeamSpace 內容，但以技術和法律允許刪除為限。",
+    "deleteAccount.retentionTitle": "可能保留的資料",
+    "deleteAccount.retentionBody": "基於法律、安全、反詐欺、爭議處理、稽核或帳務原因，部分記錄可能會保留。安全和稽核記錄最多保留 90 天；帳務或法律要求資料會依法律要求期限保留。",
+    "deleteAccount.contact": "問題或後續要求：",
+    "deleteAccount.formTitle": "提交刪除要求",
+    "deleteAccount.formDesc": "請輸入你用於 Timeprint 帳號的電子郵件。系統會記錄你的要求並進行審核。",
+    "deleteAccount.emailLabel": "帳號電子郵件",
+    "deleteAccount.submit": "要求刪除",
+    "deleteAccount.submitting": "提交中...",
+    "deleteAccount.formFootnote": "提交此表單會建立一筆刪除要求。完成刪除前，我們可能會透過電子郵件聯絡你以驗證帳號歸屬。",
+    "deleteAccount.submitSuccess": "你的刪除要求已收到。我們會審核，如需驗證會透過電子郵件聯絡你。",
+    "deleteAccount.submitError": "提交刪除要求失敗",
+    "deleteAccount.invalidEmail": "請輸入有效的帳號電子郵件地址",
     "dashboard.deleteRequests": "刪除使用者要求",
     "dashboard.deleteRequestsDesc": "使用者從公開刪除帳號頁面提交的帳號刪除要求。",
     "dashboard.deleteRequestStatus": "狀態",
@@ -25047,72 +25897,129 @@ const dashboardDeletionMessages: Record<string, Messages> = {
   },
 }
 
-const dashboardDeletionTranslations: Record<string, Partial<Messages>> = {
+const deleteAccountPartialTranslations: Record<string, Partial<Messages>> = {
   ja: {
+    "deleteAccount.title": "Timeprint アカウントの削除をリクエスト",
+    "deleteAccount.submit": "削除をリクエスト",
+    "deleteAccount.submitSuccess": "削除リクエストを受け付けました。",
     "dashboard.deleteRequests": "削除リクエスト",
   },
   ko: {
+    "deleteAccount.title": "Timeprint 계정 삭제 요청",
+    "deleteAccount.submit": "삭제 요청",
+    "deleteAccount.submitSuccess": "삭제 요청이 접수되었습니다.",
     "dashboard.deleteRequests": "삭제 요청",
   },
   ar: {
+    "deleteAccount.title": "طلب حذف حساب Timeprint",
+    "deleteAccount.submit": "طلب الحذف",
+    "deleteAccount.submitSuccess": "تم استلام طلب الحذف.",
     "dashboard.deleteRequests": "طلبات الحذف",
   },
   de: {
+    "deleteAccount.title": "Löschung deines Timeprint-Kontos anfordern",
+    "deleteAccount.submit": "Löschung anfordern",
+    "deleteAccount.submitSuccess": "Deine Löschanfrage wurde empfangen.",
     "dashboard.deleteRequests": "Löschanfragen",
   },
   fr: {
+    "deleteAccount.title": "Demander la suppression de votre compte Timeprint",
+    "deleteAccount.submit": "Demander la suppression",
+    "deleteAccount.submitSuccess": "Votre demande de suppression a été reçue.",
     "dashboard.deleteRequests": "Demandes de suppression",
   },
   it: {
+    "deleteAccount.title": "Richiedi l'eliminazione del tuo account Timeprint",
+    "deleteAccount.submit": "Richiedi eliminazione",
+    "deleteAccount.submitSuccess": "La richiesta di eliminazione è stata ricevuta.",
     "dashboard.deleteRequests": "Richieste di eliminazione",
   },
   es: {
+    "deleteAccount.title": "Solicitar la eliminación de tu cuenta de Timeprint",
+    "deleteAccount.submit": "Solicitar eliminación",
+    "deleteAccount.submitSuccess": "Hemos recibido tu solicitud de eliminación.",
     "dashboard.deleteRequests": "Solicitudes de eliminación",
   },
   pt: {
+    "deleteAccount.title": "Solicitar exclusão da sua conta Timeprint",
+    "deleteAccount.submit": "Solicitar exclusão",
+    "deleteAccount.submitSuccess": "Sua solicitação de exclusão foi recebida.",
     "dashboard.deleteRequests": "Solicitações de exclusão",
   },
   ru: {
+    "deleteAccount.title": "Запросить удаление аккаунта Timeprint",
+    "deleteAccount.submit": "Запросить удаление",
+    "deleteAccount.submitSuccess": "Запрос на удаление получен.",
     "dashboard.deleteRequests": "Запросы на удаление",
   },
   fa: {
+    "deleteAccount.title": "درخواست حذف حساب Timeprint",
+    "deleteAccount.submit": "درخواست حذف",
+    "deleteAccount.submitSuccess": "درخواست حذف شما دریافت شد.",
     "dashboard.deleteRequests": "درخواست‌های حذف",
   },
   hi: {
+    "deleteAccount.title": "अपना Timeprint खाता हटाने का अनुरोध करें",
+    "deleteAccount.submit": "हटाने का अनुरोध",
+    "deleteAccount.submitSuccess": "आपका हटाने का अनुरोध प्राप्त हो गया है.",
     "dashboard.deleteRequests": "हटाने के अनुरोध",
   },
   vi: {
+    "deleteAccount.title": "Yêu cầu xóa tài khoản Timeprint",
+    "deleteAccount.submit": "Yêu cầu xóa",
+    "deleteAccount.submitSuccess": "Chúng tôi đã nhận được yêu cầu xóa của bạn.",
     "dashboard.deleteRequests": "Yêu cầu xóa",
   },
   th: {
+    "deleteAccount.title": "ขอลบบัญชี Timeprint ของคุณ",
+    "deleteAccount.submit": "ขอลบ",
+    "deleteAccount.submitSuccess": "ได้รับคำขอลบของคุณแล้ว",
     "dashboard.deleteRequests": "คำขอลบ",
   },
   id: {
+    "deleteAccount.title": "Minta penghapusan akun Timeprint Anda",
+    "deleteAccount.submit": "Minta penghapusan",
+    "deleteAccount.submitSuccess": "Permintaan penghapusan Anda telah diterima.",
     "dashboard.deleteRequests": "Permintaan penghapusan",
   },
   ms: {
+    "deleteAccount.title": "Minta pemadaman akaun Timeprint anda",
+    "deleteAccount.submit": "Minta pemadaman",
+    "deleteAccount.submitSuccess": "Permintaan pemadaman anda telah diterima.",
     "dashboard.deleteRequests": "Permintaan pemadaman",
   },
   nl: {
+    "deleteAccount.title": "Verwijdering van je Timeprint-account aanvragen",
+    "deleteAccount.submit": "Verwijdering aanvragen",
+    "deleteAccount.submitSuccess": "Je verwijderingsverzoek is ontvangen.",
     "dashboard.deleteRequests": "Verwijderingsverzoeken",
   },
   ro: {
+    "deleteAccount.title": "Solicită ștergerea contului Timeprint",
+    "deleteAccount.submit": "Solicită ștergerea",
+    "deleteAccount.submitSuccess": "Solicitarea ta de ștergere a fost primită.",
     "dashboard.deleteRequests": "Solicitări de ștergere",
   },
   uk: {
+    "deleteAccount.title": "Запит на видалення облікового запису Timeprint",
+    "deleteAccount.submit": "Запит на видалення",
+    "deleteAccount.submitSuccess": "Ваш запит на видалення отримано.",
     "dashboard.deleteRequests": "Запити на видалення",
   },
   zu: {
+    "deleteAccount.title": "Cela ukususa i-akhawunti yakho ye-Timeprint",
+    "deleteAccount.submit": "Cela ukususa",
+    "deleteAccount.submitSuccess": "Isicelo sakho sokususa samukelwe.",
     "dashboard.deleteRequests": "Izicelo zokususa",
   },
 }
 
 for (const locale of supportedLocales) {
-  Object.assign(dictionaries[locale], dashboardDeletionMessages.en, dashboardDeletionTranslations[locale] || {})
+  Object.assign(dictionaries[locale], deleteAccountMessages.en, deleteAccountPartialTranslations[locale] || {})
 }
-Object.assign(dictionaries["zh-Hans"], dashboardDeletionMessages["zh-Hans"])
-Object.assign(dictionaries["zh-Hant"], dashboardDeletionMessages["zh-Hant"])
-Object.assign(dictionaries["zh-HK"], dashboardDeletionMessages["zh-Hant"])
+Object.assign(dictionaries["zh-Hans"], deleteAccountMessages["zh-Hans"])
+Object.assign(dictionaries["zh-Hant"], deleteAccountMessages["zh-Hant"])
+Object.assign(dictionaries["zh-HK"], deleteAccountMessages["zh-Hant"])
 
 const adminUserMessages: Record<string, Messages> = {
   en: {
@@ -25193,60 +26100,6 @@ Object.assign(dictionaries["zh-Hans"], adminUserMessages["zh-Hans"])
 Object.assign(dictionaries["zh-Hant"], adminUserMessages["zh-Hant"])
 Object.assign(dictionaries["zh-HK"], adminUserMessages["zh-Hant"])
 
-// These labels are shared by the public forms, the two mail formats and the app API.
-Object.assign(dictionaries.uk, {
-  "mail.verification.subject": "Код підтвердження Timeprint",
-  "mail.verification.team": "Команда Timeprint",
-  "mail.verification.ignore": "Якщо ви не запитували код, проігноруйте цей лист.",
-})
-Object.assign(dictionaries.nn, {
-  "role.owner": "Eigar", "role.member": "Medlem",
-  "common.invalidEmail": "Skriv inn ei gyldig e-postadresse.",
-  "common.tooFrequent": "Du har bede om for mange kodar. Prøv igjen seinare.",
-  "common.sentCode": "Stadfestingskoden er send.",
-  "common.serverError": "Tenesta er ikkje tilgjengeleg. Prøv igjen seinare.",
-  "common.sendFailed": "Klarte ikkje å sende. Prøv igjen.",
-  "common.networkError": "Sjekk nettsambandet og prøv igjen.",
-  "common.verifyFailed": "Klarte ikkje å stadfeste koden.", "common.loading": "Lastar inn…",
-  "mail.verification.subject": "Stadfestingskode for Timeprint",
-  "mail.verification.ignore": "Dersom du ikkje bad om koden, kan du sjå bort frå denne e-posten.",
-  "login.titleEmail": "Logg inn eller registrer deg", "login.titleCode": "Skriv inn stadfestingskoden",
-  "login.descEmail": "Skriv inn e-postadressa di, så sender vi ein kode med seks siffer.",
-  "login.emailLabel": "E-postadresse", "login.verifying": "Stadfestar…", "login.resend": "Send koden på nytt",
-  "login.resendAfter": "Send på nytt om {seconds} s", "login.continue": "Hald fram",
-  "login.googleLoading": "Loggar inn med Google…", "login.googleUnavailable": "Google-innlogging er ikkje tilgjengeleg.",
-})
-Object.assign(dictionaries["zh-HK"], {
-  "login.titleCode": "輸入驗證碼", "login.resend": "重新發送驗證碼", "login.emailLabel": "電郵地址",
-  "login.descEmail": "輸入電郵地址，我們會發送 6 位數字驗證碼。",
-  "mail.verification.ignore": "如你沒有要求接收驗證碼，請忽略此電郵。",
-  "mail.verification.team": "Timeprint 團隊",
-})
-Object.assign(dictionaries.sr, {
-  "mail.verification.subject": "Timeprint код за верификацију", "login.googleLoading": "Пријављивање преко Google налога…",
-  "login.googleUnavailable": "Пријављивање преко Google налога није доступно.",
-})
-Object.assign(dictionaries.ti, { "download.title": "Timeprint ኣውርድ", "download.downloadApk": "ንAndroid ኣውርድ" })
-Object.assign(dictionaries.rw, { "mail.verification.subject": "Kode yo kwemeza ya Timeprint" })
-
-for (const locale of supportedLocales) {
-  const messages = dictionaries[locale]
-  Object.assign(messages, publicCopy[locale])
-  if (locale === "or") {
-    for (const key of Object.keys(messages)) {
-      if (key === "home.feature.gps.desc" || key === "login.descCode" || key === "login.emailLogin") continue
-      if (/^(mail\.verification|home|login|download|common)\./.test(key)) messages[key] = messages[key].replace(/\s*\|$/, "")
-    }
-  }
-  messages["download.appStore"] = "App Store"
-  messages["download.googlePlay"] = "Google Play"
-  const downloadLabel = messages["web.download"]
-  messages["download.downloadApk"] = `${locale === "or" ? downloadLabel.replace(/\s*\|$/, "") : downloadLabel} · Android APK`
-  messages["mail.verification.text"] = [messages["mail.verification.subject"], "{code}", messages["mail.verification.valid"], messages["mail.verification.ignore"], messages["mail.verification.team"]].join("\n\n")
-  messages["deleteAccount.invalidEmail"] = messages["common.invalidEmail"]
-  messages["deleteAccount.submitError"] = messages["common.sendFailed"]
-}
-
 function normalizeLocaleToken(value: string) {
   return value.trim().split(";")[0]?.toLowerCase().replace("_", "-") || ""
 }
@@ -25255,11 +26108,11 @@ export function resolveLocale(input?: unknown): AppLocale {
   if (typeof input !== "string" || !input.trim()) return "zh-Hans"
   const tokens = input.split(",").map(normalizeLocaleToken).filter(Boolean)
   for (const token of tokens) {
-    if (Object.hasOwn(localeCodeLookup, token)) return localeCodeLookup[token]
-    if (Object.hasOwn(localeAliases, token)) return localeAliases[token]
+    if (localeCodeLookup[token]) return localeCodeLookup[token]
+    if (localeAliases[token]) return localeAliases[token]
     const base = token.split("-")[0]
-    if (base && Object.hasOwn(localeCodeLookup, base)) return localeCodeLookup[base]
-    if (base && Object.hasOwn(localeAliases, base)) return localeAliases[base]
+    if (base && localeCodeLookup[base]) return localeCodeLookup[base]
+    if (base && localeAliases[base]) return localeAliases[base]
   }
   return "zh-Hans"
 }

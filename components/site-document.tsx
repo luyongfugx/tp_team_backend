@@ -1,6 +1,3 @@
-import { headers } from 'next/headers'
-import { resolveLocale } from '@/lib/i18n'
-import { isRTLTeamspaceLocale } from '@/lib/teamspace/translations'
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import '@/app/globals.css'
@@ -22,19 +19,15 @@ export const siteMetadata: Metadata = {
   },
 }
 
-export async function SiteDocument({
+export function SiteDocument({
   children,
   analytics,
 }: Readonly<{
   children: React.ReactNode
   analytics?: React.ReactNode
 }>) {
-  const request = await headers()
-  const publicLocale = request.get("x-timeprint-page-locale")
-  const preferred = publicLocale || request.get("accept-language") || "en"
-  const locale = publicLocale === null ? "en" : resolveLocale(preferred)
   return (
-    <html lang={locale} dir={publicLocale === null ? undefined : isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"} className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         {analytics}

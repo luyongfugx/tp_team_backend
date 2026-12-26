@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import { CODE_TTL_MS, generateCode } from "@/lib/auth"
+import { generateCode } from "@/lib/auth"
 import { localeFromRequest } from "@/lib/i18n"
 import { sendTeamInviteEmail, sendVerificationEmail } from "@/lib/mail"
 import { badFor, EMAIL_RE, normalizeEmail, ok, readBody, requireUser, serverError } from "@/app/api/_utils/api"
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const type = typeof body.type === "string" ? body.type : ""
     if (type === "verification") {
       const code = typeof body.code === "string" && /^\d{6}$/.test(body.code) ? body.code : generateCode()
-      const result = await sendVerificationEmail(email, code, locale, new Date(Date.now() + CODE_TTL_MS))
+      const result = await sendVerificationEmail(email, code, locale)
       return ok({ type, email, code, result })
     }
 
