@@ -1174,6 +1174,8 @@ export function WebPhotoGallery({
         </div>
         <footer className="share-footer">
           <Camera size={16} />
+          <span>Timeprint</span>
+          <span>·</span>
           <span>{t("shared")}</span>
         </footer>
       </div>

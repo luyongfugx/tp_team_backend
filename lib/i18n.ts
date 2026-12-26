@@ -24320,21 +24320,13 @@ Object.assign(dictionaries.nn, {
   "web.noPhotos": "Ingen bilete", "web.noPhotosHint": "Opplasta bilete blir grupperte etter dato her.",
   "web.viewLarge": "Sjå stort bilete", "web.teamPhoto": "Teambilete", "web.downloadImage": "Last ned bilete",
   "web.close": "Lukk", "web.largeImage": "Stort bilete", "web.bannerOpen": "Opne",
-  "web.bannerSubtitle": "Fleire bilete i Timeprint", "web.teamAllPhotos": "Alle teambilete",
+  "web.teamAllPhotos": "Alle teambilete",
   "web.userAllPhotos": "Alle bileta til brukaren", "web.noLocation": "Ingen stad",
   "login.titleEmail": "Logg inn eller registrer deg", "login.titleCode": "Skriv inn stadfestingskoden",
   "login.descEmail": "Skriv inn e-postadressa di, så sender vi ein kode med seks siffer.",
   "login.emailLabel": "E-postadresse", "login.verifying": "Stadfestar…", "login.resend": "Send koden på nytt",
   "login.resendAfter": "Send på nytt om {seconds} s", "login.continue": "Hald fram",
   "login.googleLoading": "Loggar inn med Google…", "login.googleUnavailable": "Google-innlogging er ikkje tilgjengeleg.",
-  "home.feature.team.title": "Arbeidsområde for teamet",
-  "home.feature.team.desc": "Sjå bilete etter team, prosjekt, medlem og dato.",
-  "home.feature.gps.title": "GPS-merke på kartet", "home.orbit.location": "Stad",
-  "home.subtitle": "Bilete frå arbeidet med tid og stad, sorterte etter team, prosjekt, medlem og dag.",
-  "home.description": "Ta bilete med tid og stad og sjå dei i Team Space.",
-  "home.screenshotAlt": "Skjermbilete frå Timeprint", "home.feature.authentic.title": "Bilete som kan stadfestast",
-  "home.feature.authentic.desc": "Tid, stad og vassmerke gjer det lettare å kontrollere bileta.",
-  "download.subtitle": "For iOS og Android",
 })
 Object.assign(dictionaries["zh-HK"], {
   "login.titleCode": "輸入驗證碼", "login.resend": "重新發送驗證碼", "login.emailLabel": "電郵地址",
@@ -24349,9 +24341,6 @@ Object.assign(dictionaries.sr, {
 Object.assign(dictionaries.ti, { "download.title": "Timeprint ኣውርድ", "download.downloadApk": "ንAndroid ኣውርድ" })
 Object.assign(dictionaries.rw, { "mail.verification.subject": "Kode yo kwemeza ya Timeprint" })
 Object.assign(dictionaries.ko, { "mail.invite.headline": "{inviterName}님이 회원님을 {groupName} 팀에 추가했습니다." })
-Object.assign(dictionaries["pt-PT"], { "mail.invite.headline": "{inviterName} adicionou-o à equipa {groupName}" })
-Object.assign(dictionaries["zh-Hans"], { "mail.invite.headline": "{inviterName} 已将你加入「{groupName}」团队" })
-Object.assign(dictionaries["zh-Hant"], { "mail.invite.headline": "{inviterName} 已將你加入「{groupName}」團隊" })
 
 for (const locale of supportedLocales) {
   const messages = dictionaries[locale]

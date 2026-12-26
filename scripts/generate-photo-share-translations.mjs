@@ -14,7 +14,7 @@ const fields = {
   language: "i_swith_language",
   passedTitle: "tp_photo_verification_report_authentic",
   passedBody: "tp_photo_verification_passed_body",
-  warningTitle: "tp_photo_verification_mismatch_v2",
+  warningTitle: "tp_photo_verification_mismatch",
   warningBody: "tp_photo_verification_warning_body",
   unableTitle: "tp_photo_verification_report_unable_compact",
   clearPhotoHint: "tp_photo_verification_report_clear_photo_hint",
@@ -74,7 +74,7 @@ const fields = {
   recordNotFound: "tp_photo_verification_record_not_found",
   uploadedPhoto: "tp_photo_verification_photo_content",
   verified: "tp_photo_verification_verified",
-  inconsistent: "tp_photo_verification_mismatch_v2",
+  inconsistent: "tp_photo_verification_mismatch",
   location: "tp_photo_verification_capture_location",
   navigate: "tp_team_feed_map_google",
   gps: "tp_photo_verification_gps",
@@ -85,7 +85,7 @@ const fields = {
   allVerified: "tp_photo_verification_all_verified",
   partiallyVerified: "tp_vr_partialTitle",
   match: "tp_photo_verification_match",
-  mismatch: "tp_photo_verification_mismatch_v2",
+  mismatch: "tp_photo_verification_mismatch",
   none: "tp_photo_verification_none",
   photoCode: "tp_photo_verification_record_code",
   captureTime: "tp_photo_verification_record_time",
@@ -94,7 +94,7 @@ const fields = {
   captureLocation: "tp_photo_verification_record_location",
   photoContent: "tp_photo_verification_photo_content",
   contentMatched: "tp_photo_verification_content_match",
-  contentMismatched: "tp_photo_verification_mismatch_v2",
+  contentMismatched: "tp_photo_verification_mismatch",
   timezone: "tp_photo_verification_timezone",
   deviceModel: "tp_photo_verification_device_model",
   systemVersion: "tp_photo_verification_system_version",
@@ -103,7 +103,7 @@ const fields = {
   project: "tp_photo_verification_project",
   conclusion: "tp_photo_verification_verification_conclusion",
   workReference: "tp_photo_verification_work_reference_v2",
-  reviewRequired: "tp_photo_verification_mismatch_v2",
+  reviewRequired: "tp_photo_verification_mismatch",
   captureRecord: "tp_photo_verification_photo_record",
   photographer: "fix_pdf_author",
   deviceSource: "tp_photo_verification_record_device",
@@ -157,11 +157,11 @@ const translations = {}
 // shipped in the app. Only explicitly shared keys track the native catalog.
 const previous = JSON.parse(fs.readFileSync(process.argv.includes("--extend-existing")
   ? output : new URL("../lib/photoShareTranslations.generated.json", import.meta.url), "utf8"))
-const sharedKeys = new Set(["tp_vr_partialTitle", "tp_photo_verification_mismatch_v2",
+const sharedKeys = new Set(["tp_vr_partialTitle",
   "tp_photo_verification_work_reference_v2", "tp_photo_verification_invalid_photo_code_v2"])
 for (const [locale, source] of Object.entries(sourceByLocale)) {
   translations[locale] = Object.fromEntries(Object.entries(fields).map(([field, sourceKey]) => {
-    const value = sharedKeys.has(sourceKey) ? source[sourceKey] : previous[locale]?.[field] || source[sourceKey]
+    const value = (sharedKeys.has(sourceKey) && source[sourceKey]) || previous[locale]?.[field] || source[sourceKey]
     if (!value) throw new Error(`Missing translation: ${locale}/${sourceKey}`)
     return [field, value]
   }))
