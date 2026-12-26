@@ -1,0 +1,149 @@
+{
+  "schema_version": 2,
+  "batch_id": "728ffc3f-b5bf-4427-b0c9-745749d6b19e",
+  "source": "mobile",
+  "project": "timeprint",
+  "env": "staging",
+  "sent_at": "2026-12-26T10:02:01.000Z",
+  "events": [
+    {
+      "event_id": "82db2a6f-3a04-4701-a973-670ca55f2aeb",
+      "op_id": "d355a1ef-39c6-46bb-85ee-cfcd9a1e0553",
+      "type_id": 1003,
+      "rev": 2,
+      "occurred_at": "2026-12-26T10:00:00.700Z",
+      "context": {
+        "platform": "ios",
+        "os_version": "26.2",
+        "version": "4.4.0",
+        "build": "4400",
+        "manufacturer": "Apple",
+        "model": "iPhone18,3",
+        "install_key": "157b3cc2-8bc2-4d14-96d3-6403e6ff93dc"
+      },
+      "result": "ok",
+      "duration_ms": 700,
+      "props": {
+        "scope": "ready"
+      }
+    },
+    {
+      "event_id": "4ddca9cb-555f-4b8d-a18a-cbeec536b230",
+      "op_id": "786ac24c-c7b2-4297-8da4-e2cc199c84d3",
+      "type_id": 1102,
+      "rev": 2,
+      "occurred_at": "2026-12-26T10:00:01.050Z",
+      "context": {
+        "platform": "ios",
+        "os_version": "26.2",
+        "version": "4.4.0",
+        "build": "4400",
+        "manufacturer": "Apple",
+        "model": "iPhone18,3",
+        "install_key": "157b3cc2-8bc2-4d14-96d3-6403e6ff93dc"
+      },
+      "result": "ok",
+      "duration_ms": 1050,
+      "props": {
+        "entry": "direct",
+        "path": "ios_gl",
+        "opened_at": "2026-12-26T10:00:00.310Z",
+        "scope": "ready"
+      }
+    },
+    {
+      "event_id": "6dd50c72-0fba-4195-af46-cb4493acd22b",
+      "op_id": "786ac24c-c7b2-4297-8da4-e2cc199c84d3",
+      "type_id": 1103,
+      "rev": 2,
+      "occurred_at": "2026-12-26T10:00:01.050Z",
+      "context": {
+        "platform": "ios",
+        "os_version": "26.2",
+        "version": "4.4.0",
+        "build": "4400",
+        "manufacturer": "Apple",
+        "model": "iPhone18,3",
+        "install_key": "157b3cc2-8bc2-4d14-96d3-6403e6ff93dc"
+      },
+      "result": "ok",
+      "duration_ms": 740,
+      "props": {
+        "entry": "direct",
+        "path": "ios_gl",
+        "opened_at": "2026-12-26T10:00:00.310Z",
+        "scope": "ready"
+      }
+    },
+    {
+      "event_id": "fd858ce0-4281-4cc0-ba88-e1868ac0e41f",
+      "op_id": "786ac24c-c7b2-4297-8da4-e2cc199c84d3",
+      "type_id": 1105,
+      "rev": 2,
+      "occurred_at": "2026-12-26T10:00:08.100Z",
+      "context": {
+        "platform": "ios",
+        "os_version": "26.2",
+        "version": "4.4.0",
+        "build": "4400",
+        "manufacturer": "Apple",
+        "model": "iPhone18,3",
+        "install_key": "157b3cc2-8bc2-4d14-96d3-6403e6ff93dc"
+      },
+      "result": "fail",
+      "duration_ms": 6000,
+      "error_code": "preview_stall",
+      "props": {
+        "stage": "no_present",
+        "entry": "direct",
+        "path": "ios_gl",
+        "opened_at": "2026-12-26T10:00:00.310Z",
+        "scope": "ready"
+      }
+    },
+    {
+      "event_id": "c7fa5b15-01be-4968-be03-1606076845fc",
+      "op_id": "d9f7d2c2-784f-400b-ba67-ddf777541e6c",
+      "type_id": 1202,
+      "rev": 2,
+      "occurred_at": "2026-12-26T10:00:25.000Z",
+      "context": {
+        "platform": "ios",
+        "os_version": "26.2",
+        "version": "4.4.0",
+        "build": "4400",
+        "manufacturer": "Apple",
+        "model": "iPhone18,3",
+        "install_key": "157b3cc2-8bc2-4d14-96d3-6403e6ff93dc"
+      },
+      "result": "fail",
+      "error_code": "storage_full",
+      "props": {
+        "stage": "album_write",
+        "raw_code": 28
+      }
+    },
+    {
+      "event_id": "a4cb95ed-bcfb-4b06-a44c-86fdafa9bd50",
+      "op_id": "ace0412f-0d27-42cd-8b47-ebdc9c529528",
+      "type_id": 1503,
+      "rev": 2,
+      "occurred_at": "2026-12-26T10:01:30.000Z",
+      "context": {
+        "platform": "ios",
+        "os_version": "26.2",
+        "version": "4.4.0",
+        "build": "4400",
+        "manufacturer": "Apple",
+        "model": "iPhone18,3",
+        "install_key": "157b3cc2-8bc2-4d14-96d3-6403e6ff93dc"
+      },
+      "result": "fail",
+      "error_code": "network",
+      "props": {
+        "stage": "cos",
+        "raw_code": -1009
+      }
+    }
+  ]
+}

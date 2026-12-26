@@ -1,0 +1,1668 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Timeprint client quality",
+    "version": "2.0.0",
+    "description": "UTC milliseconds, [from,to). Batch JSON accepts gzip. Refer to wire.md for binding, retention and ACK rules."
+  },
+  "servers": [
+    {
+      "url": "/client-quality"
+    },
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "checkHealth",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ok",
+                    "enabled"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed. Do not acknowledge events on a non-200 response.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds to wait when rate-limited or paused"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/tickets": {
+      "post": {
+        "operationId": "createTicket",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed. Do not acknowledge events on a non-200 response.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds to wait when rate-limited or paused"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/batches": {
+      "post": {
+        "operationId": "ingestBatch",
+        "security": [
+          {
+            "upload": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Batch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed. Do not acknowledge events on a non-200 response.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds to wait when rate-limited or paused"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quality/report": {
+      "get": {
+        "operationId": "qualityReport",
+        "security": [
+          {
+            "internal": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "enum": [
+                "ready",
+                "prompt",
+                "all"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "view",
+            "schema": {
+              "enum": [
+                "summary",
+                "models",
+                "reasons"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "in": "query",
+            "name": "platform",
+            "schema": {
+              "enum": [
+                "ios",
+                "android"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "build",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "os_version",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "model",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96
+            }
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "schema": {
+              "enum": [
+                "ios_gl",
+                "android_gl",
+                "android_stream"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed. Do not acknowledge events on a non-200 response.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds to wait when rate-limited or paused"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TicketRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project",
+          "env",
+          "platform",
+          "install_key"
+        ],
+        "properties": {
+          "project": {
+            "enum": [
+              "timeprint"
+            ]
+          },
+          "env": {
+            "enum": [
+              "dev",
+              "staging",
+              "prod"
+            ]
+          },
+          "platform": {
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "install_key": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "token",
+          "expires_at"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+          }
+        }
+      },
+      "Context": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "platform",
+          "install_key",
+          "manufacturer",
+          "model",
+          "os_version",
+          "version",
+          "build"
+        ],
+        "properties": {
+          "platform": {
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "install_key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "manufacturer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "os_version": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          },
+          "build": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+          }
+        }
+      },
+      "Event": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "op_id",
+              "rev",
+              "occurred_at",
+              "context",
+              "type_id",
+              "result",
+              "duration_ms"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "op_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rev": {
+                "enum": [
+                  2
+                ]
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+              },
+              "context": {
+                "$ref": "#/components/schemas/Context"
+              },
+              "type_id": {
+                "enum": [
+                  1003
+                ]
+              },
+              "result": {
+                "enum": [
+                  "ok"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 259200000
+              },
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "scope": {
+                    "enum": [
+                      "ready",
+                      "prompt"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "op_id",
+              "rev",
+              "occurred_at",
+              "context",
+              "type_id",
+              "result",
+              "duration_ms"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "op_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rev": {
+                "enum": [
+                  2
+                ]
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+              },
+              "context": {
+                "$ref": "#/components/schemas/Context"
+              },
+              "type_id": {
+                "enum": [
+                  1102
+                ]
+              },
+              "result": {
+                "enum": [
+                  "ok"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 259200000
+              },
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "scope": {
+                    "enum": [
+                      "ready",
+                      "prompt"
+                    ]
+                  },
+                  "entry": {
+                    "enum": [
+                      "direct"
+                    ]
+                  },
+                  "path": {
+                    "enum": [
+                      "ios_gl",
+                      "android_gl",
+                      "android_stream"
+                    ]
+                  },
+                  "opened_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "op_id",
+              "rev",
+              "occurred_at",
+              "context",
+              "type_id",
+              "result"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "op_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rev": {
+                "enum": [
+                  2
+                ]
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+              },
+              "context": {
+                "$ref": "#/components/schemas/Context"
+              },
+              "type_id": {
+                "enum": [
+                  1103
+                ]
+              },
+              "result": {
+                "enum": [
+                  "ok"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 259200000
+              },
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "scope": {
+                    "enum": [
+                      "ready",
+                      "prompt"
+                    ]
+                  },
+                  "entry": {
+                    "enum": [
+                      "direct",
+                      "navigate",
+                      "resume",
+                      "switch"
+                    ]
+                  },
+                  "path": {
+                    "enum": [
+                      "ios_gl",
+                      "android_gl",
+                      "android_stream"
+                    ]
+                  },
+                  "opened_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "op_id",
+              "rev",
+              "occurred_at",
+              "context",
+              "type_id",
+              "result",
+              "error_code"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "op_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rev": {
+                "enum": [
+                  2
+                ]
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+              },
+              "context": {
+                "$ref": "#/components/schemas/Context"
+              },
+              "type_id": {
+                "enum": [
+                  1103
+                ]
+              },
+              "result": {
+                "enum": [
+                  "fail"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "first_timeout",
+                  "camera_open_failed",
+                  "unknown"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 259200000
+              },
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "scope": {
+                    "enum": [
+                      "ready",
+                      "prompt"
+                    ]
+                  },
+                  "entry": {
+                    "enum": [
+                      "direct",
+                      "navigate",
+                      "resume",
+                      "switch"
+                    ]
+                  },
+                  "path": {
+                    "enum": [
+                      "ios_gl",
+                      "android_gl",
+                      "android_stream"
+                    ]
+                  },
+                  "opened_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+                  },
+                  "stage": {
+                    "enum": [
+                      "camera_busy",
+                      "interrupted",
+                      "init",
+                      "bind",
+                      "session_stopped",
+                      "no_input",
+                      "no_present",
+                      "egl",
+                      "surface",
+                      "stream_stalled",
+                      "unknown"
+                    ]
+                  },
+                  "raw_code": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "op_id",
+              "rev",
+              "occurred_at",
+              "context",
+              "type_id",
+              "result",
+              "error_code"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "op_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rev": {
+                "enum": [
+                  2
+                ]
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+              },
+              "context": {
+                "$ref": "#/components/schemas/Context"
+              },
+              "type_id": {
+                "enum": [
+                  1105
+                ]
+              },
+              "result": {
+                "enum": [
+                  "fail"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "preview_stall",
+                  "camera_busy",
+                  "interrupted",
+                  "init",
+                  "bind",
+                  "session_stopped",
+                  "no_input",
+                  "no_present",
+                  "egl",
+                  "surface",
+                  "stream_stalled",
+                  "unknown"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 259200000
+              },
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "scope": {
+                    "enum": [
+                      "ready",
+                      "prompt"
+                    ]
+                  },
+                  "entry": {
+                    "enum": [
+                      "direct",
+                      "navigate",
+                      "resume",
+                      "switch"
+                    ]
+                  },
+                  "path": {
+                    "enum": [
+                      "ios_gl",
+                      "android_gl",
+                      "android_stream"
+                    ]
+                  },
+                  "opened_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+                  },
+                  "stage": {
+                    "enum": [
+                      "camera_busy",
+                      "interrupted",
+                      "init",
+                      "bind",
+                      "session_stopped",
+                      "no_input",
+                      "no_present",
+                      "egl",
+                      "surface",
+                      "stream_stalled",
+                      "unknown"
+                    ]
+                  },
+                  "raw_code": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "op_id",
+              "rev",
+              "occurred_at",
+              "context",
+              "type_id",
+              "result",
+              "error_code"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "op_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rev": {
+                "enum": [
+                  2
+                ]
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+              },
+              "context": {
+                "$ref": "#/components/schemas/Context"
+              },
+              "type_id": {
+                "enum": [
+                  1202
+                ]
+              },
+              "result": {
+                "enum": [
+                  "fail"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "capture",
+                  "render",
+                  "watermark",
+                  "encode",
+                  "storage_full",
+                  "album_permission",
+                  "album_write",
+                  "queue_write",
+                  "timeout",
+                  "unknown"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 259200000
+              },
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "stage": {
+                    "enum": [
+                      "capture",
+                      "render",
+                      "watermark",
+                      "encode",
+                      "storage_full",
+                      "album_permission",
+                      "album_write",
+                      "queue_write",
+                      "timeout",
+                      "unknown"
+                    ]
+                  },
+                  "raw_code": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "op_id",
+              "rev",
+              "occurred_at",
+              "context",
+              "type_id",
+              "result",
+              "error_code"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "op_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rev": {
+                "enum": [
+                  2
+                ]
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+              },
+              "context": {
+                "$ref": "#/components/schemas/Context"
+              },
+              "type_id": {
+                "enum": [
+                  1503
+                ]
+              },
+              "result": {
+                "enum": [
+                  "fail"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "file_missing",
+                  "membership",
+                  "auth",
+                  "sts",
+                  "cos",
+                  "network",
+                  "timeout",
+                  "register",
+                  "reconcile",
+                  "unknown"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 259200000
+              },
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "stage": {
+                    "enum": [
+                      "file_missing",
+                      "membership",
+                      "auth",
+                      "sts",
+                      "cos",
+                      "network",
+                      "timeout",
+                      "register",
+                      "reconcile",
+                      "unknown"
+                    ]
+                  },
+                  "raw_code": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Batch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "source",
+          "project",
+          "env",
+          "batch_id",
+          "sent_at",
+          "events"
+        ],
+        "properties": {
+          "schema_version": {
+            "enum": [
+              2
+            ]
+          },
+          "source": {
+            "enum": [
+              "mobile"
+            ]
+          },
+          "project": {
+            "enum": [
+              "timeprint"
+            ]
+          },
+          "env": {
+            "enum": [
+              "dev",
+              "staging",
+              "prod"
+            ]
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batch_id",
+          "results"
+        ],
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "status"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "status": {
+                  "enum": [
+                    "accepted",
+                    "duplicate",
+                    "rejected",
+                    "retry"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "retry_after_s": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "Speed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "samples",
+          "avg_ms",
+          "p50_ms",
+          "p90_ms"
+        ],
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "avg_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "p50_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "p90_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "Report": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "scope",
+              "as_of",
+              "truncated",
+              "view",
+              "app_ready",
+              "camera_frame",
+              "camera",
+              "photo_fail",
+              "team_fail"
+            ],
+            "properties": {
+              "from": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scope": {
+                "enum": [
+                  "ready",
+                  "prompt",
+                  "all"
+                ]
+              },
+              "as_of": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "view": {
+                "enum": [
+                  "summary"
+                ]
+              },
+              "app_ready": {
+                "$ref": "#/components/schemas/Speed"
+              },
+              "camera_frame": {
+                "$ref": "#/components/schemas/Speed"
+              },
+              "camera": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "opens",
+                  "first_timeout",
+                  "stalls",
+                  "affected",
+                  "affected_installs",
+                  "open_failures",
+                  "unpaired_stalls",
+                  "black_rate"
+                ],
+                "properties": {
+                  "opens": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "first_timeout": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "stalls": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "affected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "affected_installs": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "open_failures": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unpaired_stalls": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "black_rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              },
+              "photo_fail": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "failures",
+                  "affected_installs"
+                ],
+                "properties": {
+                  "failures": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "affected_installs": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "team_fail": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "failures",
+                  "affected_installs"
+                ],
+                "properties": {
+                  "failures": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "affected_installs": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "scope",
+              "as_of",
+              "truncated",
+              "offset",
+              "limit",
+              "view",
+              "total",
+              "rows"
+            ],
+            "properties": {
+              "from": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scope": {
+                "enum": [
+                  "ready",
+                  "prompt",
+                  "all"
+                ]
+              },
+              "as_of": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "view": {
+                "enum": [
+                  "models"
+                ]
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "platform",
+                    "manufacturer",
+                    "model",
+                    "version",
+                    "build",
+                    "os_version",
+                    "path",
+                    "opens",
+                    "first_timeout",
+                    "stalls",
+                    "affected",
+                    "affected_installs",
+                    "open_failures",
+                    "unpaired_stalls",
+                    "black_rate",
+                    "last_seen_ms"
+                  ],
+                  "properties": {
+                    "platform": {
+                      "enum": [
+                        "ios",
+                        "android"
+                      ]
+                    },
+                    "manufacturer": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 96
+                    },
+                    "version": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                    },
+                    "build": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                    },
+                    "os_version": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9._+-]{1,40}$"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "opens": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "first_timeout": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "stalls": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "affected": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "affected_installs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "open_failures": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unpaired_stalls": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "black_rate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "last_seen_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "scope",
+              "as_of",
+              "truncated",
+              "offset",
+              "limit",
+              "view",
+              "total",
+              "rows"
+            ],
+            "properties": {
+              "from": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scope": {
+                "enum": [
+                  "ready",
+                  "prompt",
+                  "all"
+                ]
+              },
+              "as_of": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "view": {
+                "enum": [
+                  "reasons"
+                ]
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type_id",
+                    "state",
+                    "error_code",
+                    "stage",
+                    "raw_code",
+                    "failures",
+                    "affected_installs",
+                    "last_seen_ms",
+                    "share"
+                  ],
+                  "properties": {
+                    "type_id": {
+                      "enum": [
+                        1103,
+                        1105,
+                        1202,
+                        1503
+                      ]
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "stage": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "raw_code": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "failures": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "affected_installs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "last_seen_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "share": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "upload": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "internal": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
