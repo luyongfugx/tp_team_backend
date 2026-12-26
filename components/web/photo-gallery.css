@@ -596,12 +596,11 @@
   color: #303949;
 }
 .share-export-body {
-  overflow-wrap: anywhere;
   padding: 2px 24px 12px;
 }
 .share-export-body > p {
   font-size: 13px;
-  color: #4b5563;
+  color: #7c8491;
   line-height: 1.8;
   margin: 8px 0 22px;
 }
@@ -612,7 +611,6 @@
   font-size: 13px;
 }
 .share-export-body select {
-  min-width: 0;
   padding: 10px !important;
   border: 1px solid #dfe3ea !important;
   border-radius: 6px !important;

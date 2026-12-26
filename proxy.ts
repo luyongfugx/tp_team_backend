@@ -17,7 +17,7 @@ export function proxy(req: NextRequest) {
   if (!pathname.startsWith("/api/")) {
     const headers = new Headers(req.headers)
     const params = req.nextUrl.searchParams
-    const tag = params.get("lang") || (pathname.startsWith("/web/") && (params.get("locale") || params.get("language"))) || ""
+    const tag = params.get("lang") || ""
     headers.set("x-timeprint-page-locale", /^[a-z]{2,3}(?:[-_][a-z0-9]{1,8}){0,4}$/i.test(tag) ? tag : "")
     return NextResponse.next({ request: { headers } })
   }

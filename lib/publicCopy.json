@@ -15,14 +15,7 @@
     "login.descCode": "Kode gestuur na {email}",
     "login.emailLogin": "E-pos verifikasie kode aanmelding",
     "login.googleFailed": "Google-aanmelding het misluk",
-    "mail.invite.button": "Uitsig",
-    "mail.invite.stats": "Foto's: {photoCount} · Lede: {memberCount}",
-    "mail.invite.description": "Versamel en organiseer werkfoto's outomaties met Timeprint spanspasie",
-    "mail.verification.valid": "Gebruik dié kode een keer voor {expiresAt}.",
-    "home.feature.gps.desc": "Presiese breedtegraad, lengtegraad en adreskonteksreis met elke foto.",
-    "gallery.selectionLimit": "Kies hoogstens {limit} items op ’n slag.",
-    "web.photoCount": "Foto's en video's: {count}",
-    "web.memberCount": "Lede: {count}"
+    "mail.verification.valid": "Gebruik dié kode een keer voor {expiresAt}."
   },
   "ak": {
     "deleteAccount.title": "Bisa sɛ wɔmpopa w’akontaabu",
@@ -40,14 +33,7 @@
     "login.descCode": "Kood a wɔde kɔmaa {email}.",
     "login.emailLogin": "Email nokwaredi koodu login",
     "login.googleFailed": "Google sign-in no adi nkogu",
-    "mail.invite.button": "Hwɛ",
-    "mail.invite.stats": "Mfonini: {photoCount} · Ekuwfoɔ: {memberCount}",
-    "mail.invite.description": "Boaboa na hyehyɛ adwuma mfonini ahorow no ara kwa denam Timeprint teamspace so",
-    "mail.verification.valid": "Fa koodu yi yɛ adwuma pɛnkoro ansa na {expiresAt} adu.",
-    "home.feature.gps.desc": "Latitude, longitude, ne address context akwantu pɛpɛɛpɛ ne mfonini biara.",
-    "gallery.selectionLimit": "Paw nneɛma a ɛntra {limit} bere biara.",
-    "web.photoCount": "Mfonini ne video: {count}",
-    "web.memberCount": "Ekuwfoɔ: {count}"
+    "mail.verification.valid": "Fa koodu yi yɛ adwuma pɛnkoro ansa na {expiresAt} adu."
   },
   "am": {
     "deleteAccount.title": "መለያዎ እንዲሰረዝ ይጠይቁ",
@@ -65,14 +51,7 @@
     "login.descCode": "ኮድ ወደ {email} ተልኳል",
     "login.emailLogin": "የኢሜል ማረጋገጫ ኮድ መግቢያ",
     "login.googleFailed": "Google መግባት አልተሳካም።",
-    "mail.invite.button": "ይመልከቱ",
-    "mail.invite.stats": "ፎቶዎች: {photoCount} · አባላት: {memberCount}",
-    "mail.invite.description": "የስራ ፎቶዎችን በራስ ሰር በTimeprint የቡድን ቦታ ሰብስብ እና አደራጅ",
-    "mail.verification.valid": "ይህን ኮድ ከ{expiresAt} በፊት አንድ ጊዜ ይጠቀሙ።",
-    "home.feature.gps.desc": "ትክክለኛ ኬክሮስ፣ ኬንትሮስ እና የአድራሻ አውድ ጉዞ ከእያንዳንዱ ፎቶ ጋር።",
-    "gallery.selectionLimit": "በአንድ ጊዜ እስከ {limit} ንጥሎች ይምረጡ።",
-    "web.photoCount": "ፎቶዎችና ቪዲዮዎች: {count}",
-    "web.memberCount": "አባላት: {count}"
+    "mail.verification.valid": "ይህን ኮድ ከ{expiresAt} በፊት አንድ ጊዜ ይጠቀሙ።"
   },
   "ar": {
     "deleteAccount.title": "طلب حذف الحساب",
@@ -90,14 +69,7 @@
     "login.descCode": "تم إرسال الرمز إلى {email}",
     "login.emailLogin": "تسجيل الدخول برمز البريد",
     "login.googleFailed": "فشل تسجيل الدخول عبر Google",
-    "mail.invite.button": "عرض",
-    "mail.invite.stats": "الصور: {photoCount} · الأعضاء: {memberCount}",
-    "mail.invite.description": "اجمع ونظّم صور العمل تلقائيًا باستخدام Timeprint teamspace",
-    "mail.verification.valid": "استخدم الرمز مرة واحدة قبل {expiresAt}.",
-    "home.feature.gps.desc": "يتم حفظ خط العرض وخط الطول والعنوان الدقيق مع كل صورة.",
-    "gallery.selectionLimit": "اختر حتى {limit} عنصرًا في كل مرة.",
-    "web.photoCount": "الصور والفيديوهات: {count}",
-    "web.memberCount": "الأعضاء: {count}"
+    "mail.verification.valid": "استخدم الرمز مرة واحدة قبل {expiresAt}."
   },
   "arz": {
     "deleteAccount.title": "طلب حذف الحساب",
@@ -115,14 +87,7 @@
     "login.descCode": "تم إرسال الرمز إلى {email}",
     "login.emailLogin": "تسجيل الدخول برمز التحقق من البريد الإلكتروني",
     "login.googleFailed": "فشل تسجيل الدخول Google",
-    "mail.invite.button": "عرض",
-    "mail.invite.stats": "الصور: {photoCount} · الأعضاء: {memberCount}",
-    "mail.invite.description": "قم بتجميع صور العمل وتنظيمها تلقائيًا باستخدام مساحة الفريق Timeprint",
-    "mail.verification.valid": "استخدم الكود مرة واحدة قبل {expiresAt}.",
-    "home.feature.gps.desc": "خطوط الطول والعرض الدقيقة وسياق العنوان يسافر مع كل صورة.",
-    "gallery.selectionLimit": "اختار لحد {limit} عنصر في المرة.",
-    "web.photoCount": "الصور والفيديوهات: {count}",
-    "web.memberCount": "الأعضاء: {count}"
+    "mail.verification.valid": "استخدم الكود مرة واحدة قبل {expiresAt}."
   },
   "as": {
     "deleteAccount.title": "একাউণ্ট মচিবলৈ অনুৰোধ কৰক",
@@ -140,14 +105,7 @@
     "login.descCode": "{email} লৈ প্ৰেৰণ কৰা ক'ড",
     "login.emailLogin": "ইমেইল সত্যাপন ক'ড লগইন",
     "login.googleFailed": "Google চাইন-ইন ব্যৰ্থ",
-    "mail.invite.button": "দৰ্শন",
-    "mail.invite.stats": "ফটো: {photoCount} · সদস্য: {memberCount}",
-    "mail.invite.description": "Timeprint দলীয় স্থানৰ সৈতে স্বয়ংক্ৰিয়ভাৱে কৰ্ম ফটো সংগ্ৰহ আৰু সংগঠিত কৰক",
-    "mail.verification.valid": "{expiresAt} ৰ আগতে এই ক’ড এবাৰ ব্যৱহাৰ কৰক।",
-    "home.feature.gps.desc": "প্ৰতিখন ফটোৰ সৈতে নিখুঁত অক্ষাংশ, দ্ৰাঘিমাংশ, আৰু ঠিকনাৰ প্ৰসংগ ভ্ৰমণ।",
-    "gallery.selectionLimit": "এবাৰত সৰ্বাধিক {limit}টা বস্তু বাছক।",
-    "web.photoCount": "ফটো আৰু ভিডিঅ': {count}",
-    "web.memberCount": "সদস্য: {count}"
+    "mail.verification.valid": "{expiresAt} ৰ আগতে এই ক’ড এবাৰ ব্যৱহাৰ কৰক।"
   },
   "az": {
     "deleteAccount.title": "Hesabın silinməsini istəyin",
@@ -165,14 +123,7 @@
     "login.descCode": "Kod {email} ünvanına göndərildi",
     "login.emailLogin": "E-poçt təsdiq koduna giriş",
     "login.googleFailed": "Google daxil olmaq alınmadı",
-    "mail.invite.button": "Baxın",
-    "mail.invite.stats": "Fotolar: {photoCount} · Üzvlər: {memberCount}",
-    "mail.invite.description": "Timeprint komanda məkanı ilə iş fotolarını avtomatik toplayın və təşkil edin",
-    "mail.verification.valid": "Kodu yalnız bir dəfə istifadə edin. Son vaxt {expiresAt}.",
-    "home.feature.gps.desc": "Hər bir fotoşəkillə dəqiq enlik, uzunluq və ünvan kontekstində səyahət.",
-    "gallery.selectionLimit": "Hər dəfə ən çox {limit} element seçin.",
-    "web.photoCount": "Şəkillər və videolar: {count}",
-    "web.memberCount": "Üzvlər: {count}"
+    "mail.verification.valid": "Kodu yalnız bir dəfə istifadə edin. Son vaxt {expiresAt}."
   },
   "be": {
     "deleteAccount.title": "Запыт на выдаленне ўліковага запісу",
@@ -190,14 +141,7 @@
     "login.descCode": "Код адпраўлены на {email}",
     "login.emailLogin": "Код праверкі электроннай пошты для ўваходу",
     "login.googleFailed": "Не ўдалося ўвайсці ў сістэму Google",
-    "mail.invite.button": "Выгляд",
-    "mail.invite.stats": "Фота: {photoCount} · Удзельнікі: {memberCount}",
-    "mail.invite.description": "Аўтаматычна збірайце і ўпарадкоўвайце працоўныя фатаграфіі з дапамогай Timeprint teamspace",
-    "mail.verification.valid": "Скарыстайцеся кодам адзін раз да {expiresAt}.",
-    "home.feature.gps.desc": "Дакладная шырыня, даўгата і кантэкст адраса рухаюцца з кожнай фатаграфіяй.",
-    "gallery.selectionLimit": "Выберыце не больш за {limit} элементаў за раз.",
-    "web.photoCount": "Фота і відэа: {count}",
-    "web.memberCount": "Удзельнікі: {count}"
+    "mail.verification.valid": "Скарыстайцеся кодам адзін раз да {expiresAt}."
   },
   "bg": {
     "deleteAccount.title": "Заявка за изтриване на акаунта",
@@ -215,14 +159,7 @@
     "login.descCode": "Кодът е изпратен до {email}",
     "login.emailLogin": "Вход с код за потвърждение на имейл",
     "login.googleFailed": "Неуспешно влизане в Google",
-    "mail.invite.button": "Преглед",
-    "mail.invite.stats": "Снимки: {photoCount} · Членове: {memberCount}",
-    "mail.invite.description": "Събирайте и организирайте работни снимки автоматично с Timeprint teamspace",
-    "mail.verification.valid": "Използвайте кода веднъж преди {expiresAt}.",
-    "home.feature.gps.desc": "Точната географска ширина, дължина и контекстът на адреса пътуват с всяка снимка.",
-    "gallery.selectionLimit": "Изберете до {limit} елемента наведнъж.",
-    "web.photoCount": "Снимки и видеоклипове: {count}",
-    "web.memberCount": "Членове: {count}"
+    "mail.verification.valid": "Използвайте кода веднъж преди {expiresAt}."
   },
   "bn": {
     "deleteAccount.title": "অ্যাকাউন্ট মোছার অনুরোধ করুন",
@@ -240,14 +177,7 @@
     "login.descCode": "{email} এ কোড পাঠানো হয়েছে",
     "login.emailLogin": "ইমেল যাচাইকরণ কোড লগইন",
     "login.googleFailed": "Google সাইন-ইন ব্যর্থ হয়েছে৷",
-    "mail.invite.button": "দেখুন",
-    "mail.invite.stats": "ছবি: {photoCount} · সদস্য: {memberCount}",
-    "mail.invite.description": "Timeprint টিমস্পেস দিয়ে স্বয়ংক্রিয়ভাবে কাজের ফটো সংগ্রহ ও সংগঠিত করুন",
-    "mail.verification.valid": "{expiresAt}-এর আগে এই কোড একবার ব্যবহার করুন।",
-    "home.feature.gps.desc": "প্রতিটি ছবির সাথে সুনির্দিষ্ট অক্ষাংশ, দ্রাঘিমাংশ এবং ঠিকানা প্রসঙ্গ ভ্রমণ।",
-    "gallery.selectionLimit": "একবারে সর্বোচ্চ {limit}টি আইটেম বেছে নিন।",
-    "web.photoCount": "ছবি ও ভিডিও: {count}",
-    "web.memberCount": "সদস্য: {count}"
+    "mail.verification.valid": "{expiresAt}-এর আগে এই কোড একবার ব্যবহার করুন।"
   },
   "bs": {
     "deleteAccount.title": "Zahtjev za brisanje računa",
@@ -265,14 +195,7 @@
     "login.descCode": "Kôd poslan na {email}",
     "login.emailLogin": "E-mail kod za prijavu",
     "login.googleFailed": "Google prijava nije uspjela",
-    "mail.invite.button": "Pogled",
-    "mail.invite.stats": "Fotografije: {photoCount} · Članovi: {memberCount}",
-    "mail.invite.description": "Automatski prikupljajte i organizirajte radne fotografije s timskim prostorom Timeprint",
-    "mail.verification.valid": "Iskoristite kod jednom prije {expiresAt}.",
-    "home.feature.gps.desc": "Sa svakom fotografijom putuju precizna geografska širina, dužina i adresa konteksta.",
-    "gallery.selectionLimit": "Odaberite do {limit} stavki odjednom.",
-    "web.photoCount": "Fotografije i videozapisi: {count}",
-    "web.memberCount": "Članovi: {count}"
+    "mail.verification.valid": "Iskoristite kod jednom prije {expiresAt}."
   },
   "ca": {
     "deleteAccount.title": "Sol·licita la supressió del compte",
@@ -290,14 +213,7 @@
     "login.descCode": "Codi enviat a {email}",
     "login.emailLogin": "Inici de sessió del codi de verificació del correu electrònic",
     "login.googleFailed": "Google no s'ha pogut iniciar la sessió",
-    "mail.invite.button": "Veure",
-    "mail.invite.stats": "Fotos: {photoCount} · Membres: {memberCount}",
-    "mail.invite.description": "Recull i organitza fotos de la feina automàticament amb Timeprint teamspace",
-    "mail.verification.valid": "Fes servir el codi un sol cop abans de {expiresAt}.",
-    "home.feature.gps.desc": "La latitud, la longitud i el context d'adreça precises viatgen amb cada foto.",
-    "gallery.selectionLimit": "Selecciona fins a {limit} elements cada vegada.",
-    "web.photoCount": "Fotos i vídeos: {count}",
-    "web.memberCount": "Membres: {count}"
+    "mail.verification.valid": "Fes servir el codi un sol cop abans de {expiresAt}."
   },
   "ceb": {
     "deleteAccount.title": "Hangyoa nga tangtangon ang imong account",
@@ -315,14 +231,7 @@
     "login.descCode": "Gipadala ang code ngadto sa {email}",
     "login.emailLogin": "Sulod gamit ang kodigo sa email",
     "login.googleFailed": "Google pag-sign-in napakyas",
-    "mail.invite.button": "Panglantaw",
-    "mail.invite.stats": "Mga Litrato: {photoCount} · Mga Miyembro: {memberCount}",
-    "mail.invite.description": "Awtomatiko nga pagkolekta ug pag-organisar sa mga litrato sa trabaho gamit ang Timeprint teamspace",
-    "mail.verification.valid": "Gamita ang code kausa sa dili pa ang {expiresAt}.",
-    "home.feature.gps.desc": "Tukma nga latitude, longitude, ug adres sa konteksto nga pagbiyahe sa matag litrato.",
-    "gallery.selectionLimit": "Pagpili og hangtod sa {limit} ka butang matag higayon.",
-    "web.photoCount": "Mga litrato ug video: {count}",
-    "web.memberCount": "Mga Miyembro: {count}"
+    "mail.verification.valid": "Gamita ang code kausa sa dili pa ang {expiresAt}."
   },
   "cs": {
     "deleteAccount.title": "Žádost o smazání účtu",
@@ -340,14 +249,7 @@
     "login.descCode": "Kód byl odeslán na adresu {email}",
     "login.emailLogin": "Přihlašovací e-mail s ověřovacím kódem",
     "login.googleFailed": "Google přihlášení se nezdařilo",
-    "mail.invite.button": "Zobrazit",
-    "mail.invite.stats": "Fotografie: {photoCount} · Členové: {memberCount}",
-    "mail.invite.description": "Sbírejte a organizujte pracovní fotografie automaticky pomocí Timeprint týmového prostoru",
-    "mail.verification.valid": "Kód použijte jednou před {expiresAt}.",
-    "home.feature.gps.desc": "Přesný kontext zeměpisné šířky, délky a adresy se pohybuje u každé fotografie.",
-    "gallery.selectionLimit": "Vyberte nejvýše {limit} položek najednou.",
-    "web.photoCount": "Fotografie a videa: {count}",
-    "web.memberCount": "Členové: {count}"
+    "mail.verification.valid": "Kód použijte jednou před {expiresAt}."
   },
   "cy": {
     "deleteAccount.title": "Gofyn am ddileu cyfrif",
@@ -365,14 +267,7 @@
     "login.descCode": "Anfonwyd y cod i {email}",
     "login.emailLogin": "Mewngofnodi cod dilysu e-bost",
     "login.googleFailed": "Google Methodd mewngofnodi",
-    "mail.invite.button": "Golwg",
-    "mail.invite.stats": "Lluniau: {photoCount} · Aelodau: {memberCount}",
-    "mail.invite.description": "Casglu a threfnu lluniau gwaith yn awtomatig gyda gofod tîm Timeprint",
-    "mail.verification.valid": "Defnyddiwch y cod unwaith cyn {expiresAt}.",
-    "home.feature.gps.desc": "Lledred manwl gywir, hydred, a mynd i'r afael â theithio cyd-destun gyda phob llun.",
-    "gallery.selectionLimit": "Dewiswch hyd at {limit} eitem ar y tro.",
-    "web.photoCount": "Lluniau a fideos: {count}",
-    "web.memberCount": "Aelodau: {count}"
+    "mail.verification.valid": "Defnyddiwch y cod unwaith cyn {expiresAt}."
   },
   "da": {
     "deleteAccount.title": "Anmod om at få slettet din konto",
@@ -390,14 +285,7 @@
     "login.descCode": "Kode sendt til {email}",
     "login.emailLogin": "Login med e-mailbekræftelseskode",
     "login.googleFailed": "Google-logon mislykkedes",
-    "mail.invite.button": "Visning",
-    "mail.invite.stats": "Fotos: {photoCount} · Medlemmer: {memberCount}",
-    "mail.invite.description": "Saml og organiser arbejdsbilleder automatisk med Timeprint teamspace",
-    "mail.verification.valid": "Brug koden én gang inden {expiresAt}.",
-    "home.feature.gps.desc": "Præcis breddegrad, længdegrad og adressekontekst rejser med hvert billede.",
-    "gallery.selectionLimit": "Vælg højst {limit} elementer ad gangen.",
-    "web.photoCount": "Billeder og videoer: {count}",
-    "web.memberCount": "Medlemmer: {count}"
+    "mail.verification.valid": "Brug koden én gang inden {expiresAt}."
   },
   "de": {
     "deleteAccount.title": "Kontolöschung beantragen",
@@ -415,14 +303,7 @@
     "login.descCode": "Code an {email} gesendet",
     "login.emailLogin": "Login mit E-Mail-Code",
     "login.googleFailed": "Google-Anmeldung fehlgeschlagen",
-    "mail.invite.button": "Ansehen",
-    "mail.invite.stats": "Fotos: {photoCount} · Mitglieder: {memberCount}",
-    "mail.invite.description": "Arbeitsfotos automatisch mit Timeprint teamspace sammeln und organisieren",
-    "mail.verification.valid": "Verwenden Sie den Code einmal vor {expiresAt}.",
-    "home.feature.gps.desc": "Genaue Breite, Länge und Adresse werden mit jedem Foto gespeichert.",
-    "gallery.selectionLimit": "Wählen Sie höchstens {limit} Einträge auf einmal aus.",
-    "web.photoCount": "Fotos und Videos: {count}",
-    "web.memberCount": "Mitglieder: {count}"
+    "mail.verification.valid": "Verwenden Sie den Code einmal vor {expiresAt}."
   },
   "dv": {
     "deleteAccount.title": "އެކައުންޓް ފުހެލުމަށް އެދުން",
@@ -440,14 +321,7 @@
     "login.descCode": "{email} އަށް ފޮނުވާ ކޯޑް",
     "login.emailLogin": "އީމެއިލް ވެރިފިކޭޝަން ކޯޑް ލޮގިން",
     "login.googleFailed": "Google ސައިން-އިން ފޭލްވެއްޖެއެވެ",
-    "mail.invite.button": "މަންޒަރު",
-    "mail.invite.stats": "ފޮޓޯތައް: {photoCount} · މެމްބަރުން: {memberCount}",
-    "mail.invite.description": "Timeprint ޓީމްސްޕޭސް އިން އޮޓޮމެޓިކުން މަސައްކަތުގެ ފޮޓޯތައް އެއްކޮށް އިންތިޒާމުކުރުން",
-    "mail.verification.valid": "{expiresAt} ގެ ކުރިން މި ކޯޑު އެއްފަހަރު ބޭނުން ކުރާށެވެ.",
-    "home.feature.gps.desc": "ކޮންމެ ފޮޓޯއަކާއެކު ސީދާ ލެޓިޓިއުޑް، ލޮންޖިޓިއުޑް، އަދި އެޑްރެސް ކޮންޓެކްސްޓް ދަތުރުކުރުން.",
-    "gallery.selectionLimit": "އެއްފަހަރަކު {limit} އަށް ވުރެ ގިނަ އައިޓަމް ނުނަގާށެވެ.",
-    "web.photoCount": "ފޮޓޯއާއި ވީޑިއޯ: {count}",
-    "web.memberCount": "މެމްބަރުން: {count}"
+    "mail.verification.valid": "{expiresAt} ގެ ކުރިން މި ކޯޑު އެއްފަހަރު ބޭނުން ކުރާށެވެ."
   },
   "el": {
     "deleteAccount.title": "Αίτημα διαγραφής λογαριασμού",
@@ -465,14 +339,7 @@
     "login.descCode": "Ο κωδικός στάλθηκε στο {email}",
     "login.emailLogin": "Είσοδος με κωδικό επαλήθευσης email",
     "login.googleFailed": "Η σύνδεση Google απέτυχε",
-    "mail.invite.button": "Προβολή",
-    "mail.invite.stats": "Φωτογραφίες: {photoCount} · Μέλη: {memberCount}",
-    "mail.invite.description": "Συλλέξτε και οργανώστε αυτόματα φωτογραφίες εργασίας με Timeprint teamspace",
-    "mail.verification.valid": "Χρησιμοποιήστε τον κωδικό μία φορά πριν από {expiresAt}.",
-    "home.feature.gps.desc": "Ακριβής διαδρομή γεωγραφικού πλάτους, γεωγραφικού μήκους και διεύθυνσης με κάθε φωτογραφία.",
-    "gallery.selectionLimit": "Επιλέξτε έως {limit} στοιχεία κάθε φορά.",
-    "web.photoCount": "Φωτογραφίες και βίντεο: {count}",
-    "web.memberCount": "Μέλη: {count}"
+    "mail.verification.valid": "Χρησιμοποιήστε τον κωδικό μία φορά πριν από {expiresAt}."
   },
   "en": {
     "deleteAccount.title": "Request account deletion",
@@ -490,14 +357,7 @@
     "login.descCode": "Code sent to {email}",
     "login.emailLogin": "Email verification code login",
     "login.googleFailed": "Google sign-in failed",
-    "mail.invite.button": "View",
-    "mail.invite.stats": "Photos: {photoCount} · Members: {memberCount}",
-    "mail.invite.description": "Collect and organize work photos automatically with Timeprint teamspace",
-    "mail.verification.valid": "Use this code once before {expiresAt}.",
-    "home.feature.gps.desc": "Precise latitude, longitude, and address context travel with each photo.",
-    "gallery.selectionLimit": "Select up to {limit} items at a time.",
-    "web.photoCount": "Photos and videos: {count}",
-    "web.memberCount": "Members: {count}"
+    "mail.verification.valid": "Use this code once before {expiresAt}."
   },
   "es": {
     "deleteAccount.title": "Solicitar la eliminación de la cuenta",
@@ -515,14 +375,7 @@
     "login.descCode": "Código enviado a {email}",
     "login.emailLogin": "Iniciar con código por email",
     "login.googleFailed": "Error al iniciar sesión con Google",
-    "mail.invite.button": "Ver",
-    "mail.invite.stats": "Fotos: {photoCount} · Miembros: {memberCount}",
-    "mail.invite.description": "Recopila y organiza fotos de trabajo automáticamente con Timeprint teamspace",
-    "mail.verification.valid": "Usa el código una sola vez antes de {expiresAt}.",
-    "home.feature.gps.desc": "La latitud, longitud y dirección precisas se guardan con cada foto.",
-    "gallery.selectionLimit": "Selecciona hasta {limit} elementos a la vez.",
-    "web.photoCount": "Fotos y vídeos: {count}",
-    "web.memberCount": "Miembros: {count}"
+    "mail.verification.valid": "Usa el código una sola vez antes de {expiresAt}."
   },
   "es-ES": {
     "deleteAccount.title": "Solicitar la eliminación de la cuenta",
@@ -540,14 +393,7 @@
     "login.descCode": "Código enviado a {email}",
     "login.emailLogin": "Inicio de sesión con código de verificación de correo electrónico",
     "login.googleFailed": "Google error de inicio de sesión",
-    "mail.invite.button": "Vista",
-    "mail.invite.stats": "Fotos: {photoCount} · Miembros: {memberCount}",
-    "mail.invite.description": "Recopile y organice fotos de trabajo automáticamente con Timeprint teamspace",
-    "mail.verification.valid": "Usa el código una sola vez antes de {expiresAt}.",
-    "home.feature.gps.desc": "La latitud, longitud y contexto de dirección precisos viajan con cada foto.",
-    "gallery.selectionLimit": "Selecciona hasta {limit} elementos a la vez.",
-    "web.photoCount": "Fotos y vídeos: {count}",
-    "web.memberCount": "Miembros: {count}"
+    "mail.verification.valid": "Usa el código una sola vez antes de {expiresAt}."
   },
   "et": {
     "deleteAccount.title": "Taotle konto kustutamist",
@@ -565,14 +411,7 @@
     "login.descCode": "Kood saadeti aadressile {email}",
     "login.emailLogin": "E-posti kinnituskoodi sisselogimine",
     "login.googleFailed": "Google sisselogimine ebaõnnestus",
-    "mail.invite.button": "Vaade",
-    "mail.invite.stats": "Fotod: {photoCount} · Liikmed: {memberCount}",
-    "mail.invite.description": "Koguge ja korraldage tööfotosid automaatselt Timeprint meeskonnaruumiga",
-    "mail.verification.valid": "Kasuta koodi üks kord enne {expiresAt}.",
-    "home.feature.gps.desc": "Täpne laius-, pikkuskraad ja aadressi kontekstis reisimine iga fotoga.",
-    "gallery.selectionLimit": "Vali korraga kuni {limit} üksust.",
-    "web.photoCount": "Fotod ja videod: {count}",
-    "web.memberCount": "Liikmed: {count}"
+    "mail.verification.valid": "Kasuta koodi üks kord enne {expiresAt}."
   },
   "eu": {
     "deleteAccount.title": "Eskatu kontua ezabatzeko",
@@ -590,14 +429,7 @@
     "login.descCode": "{email} helbidera bidalitako kodea",
     "login.emailLogin": "Posta elektronikoa egiaztatzeko kodea saioa hasteko",
     "login.googleFailed": "Google saioa hasi zen",
-    "mail.invite.button": "Ikusi",
-    "mail.invite.stats": "Argazkiak: {photoCount} · Kideak: {memberCount}",
-    "mail.invite.description": "Bildu eta antolatu automatikoki laneko argazkiak Timeprint teamspace-rekin",
-    "mail.verification.valid": "Erabili kodea behin, {expiresAt} baino lehen.",
-    "home.feature.gps.desc": "Latitude, longitude eta helbidearen testuinguru zehatzak bidaiatu argazki bakoitzarekin.",
-    "gallery.selectionLimit": "Hautatu gehienez {limit} elementu aldi bakoitzean.",
-    "web.photoCount": "Argazkiak eta bideoak: {count}",
-    "web.memberCount": "Kideak: {count}"
+    "mail.verification.valid": "Erabili kodea behin, {expiresAt} baino lehen."
   },
   "fa": {
     "deleteAccount.title": "درخواست حذف حساب",
@@ -615,14 +447,7 @@
     "login.descCode": "کد به {email} ارسال شد",
     "login.emailLogin": "ورود با کد ایمیل",
     "login.googleFailed": "ورود با Google ناموفق بود",
-    "mail.invite.button": "مشاهده",
-    "mail.invite.stats": "عکس‌ها: {photoCount} · اعضا: {memberCount}",
-    "mail.invite.description": "با Timeprint teamspace عکس‌های کاری را خودکار جمع‌آوری و سازمان‌دهی کنید",
-    "mail.verification.valid": "پیش از {expiresAt} یک بار از این کد استفاده کنید.",
-    "home.feature.gps.desc": "طول و عرض جغرافیایی و نشانی همراه عکس ذخیره می‌شود.",
-    "gallery.selectionLimit": "هر بار حداکثر {limit} مورد انتخاب کنید.",
-    "web.photoCount": "عکس‌ها و ویدیوها: {count}",
-    "web.memberCount": "اعضا: {count}"
+    "mail.verification.valid": "پیش از {expiresAt} یک بار از این کد استفاده کنید."
   },
   "fi": {
     "deleteAccount.title": "Pyydä tilin poistamista",
@@ -640,14 +465,7 @@
     "login.descCode": "Koodi lähetetty osoitteeseen {email}",
     "login.emailLogin": "Sähköpostivahvistuskoodin kirjautuminen",
     "login.googleFailed": "Google kirjautuminen epäonnistui",
-    "mail.invite.button": "Näytä",
-    "mail.invite.stats": "Kuvat: {photoCount} · Jäsenet: {memberCount}",
-    "mail.invite.description": "Kerää ja järjestä työkuvia automaattisesti Timeprint tiimitilan avulla",
-    "mail.verification.valid": "Käytä koodia kerran ennen ajankohtaa {expiresAt}.",
-    "home.feature.gps.desc": "Tarkka leveys-, pituusaste ja osoitekontekstimatka jokaisen valokuvan kanssa.",
-    "gallery.selectionLimit": "Valitse enintään {limit} kohdetta kerralla.",
-    "web.photoCount": "Kuvat ja videot: {count}",
-    "web.memberCount": "Jäsenet: {count}"
+    "mail.verification.valid": "Käytä koodia kerran ennen ajankohtaa {expiresAt}."
   },
   "fil": {
     "deleteAccount.title": "Humiling na burahin ang account",
@@ -665,14 +483,7 @@
     "login.descCode": "Ipinadala ang code sa {email}",
     "login.emailLogin": "Email verification code login",
     "login.googleFailed": "Nabigo ang pag-sign in ng Google",
-    "mail.invite.button": "Tingnan",
-    "mail.invite.stats": "Mga larawan: {photoCount} · Mga miyembro: {memberCount}",
-    "mail.invite.description": "Awtomatikong mangolekta at ayusin ang mga larawan sa trabaho gamit ang Timeprint teamspace",
-    "mail.verification.valid": "Gamitin ang code nang isang beses bago ang {expiresAt}.",
-    "home.feature.gps.desc": "Tumpak na latitude, longitude, at address na paglalakbay sa konteksto kasama ang bawat larawan.",
-    "gallery.selectionLimit": "Pumili ng hanggang {limit} item sa bawat pagkakataon.",
-    "web.photoCount": "Mga larawan at video: {count}",
-    "web.memberCount": "Mga miyembro: {count}"
+    "mail.verification.valid": "Gamitin ang code nang isang beses bago ang {expiresAt}."
   },
   "fil-PH": {
     "deleteAccount.title": "Humiling na burahin ang account",
@@ -690,14 +501,7 @@
     "login.descCode": "Ipinadala ang code sa {email}",
     "login.emailLogin": "Email verification code login",
     "login.googleFailed": "Nabigo ang pag-sign in ng Google",
-    "mail.invite.button": "Tingnan",
-    "mail.invite.stats": "Mga larawan: {photoCount} · Mga miyembro: {memberCount}",
-    "mail.invite.description": "Awtomatikong mangolekta at ayusin ang mga larawan sa trabaho gamit ang Timeprint teamspace",
-    "mail.verification.valid": "Gamitin ang code nang isang beses bago ang {expiresAt}.",
-    "home.feature.gps.desc": "Tumpak na latitude, longitude, at address na paglalakbay sa konteksto kasama ang bawat larawan.",
-    "gallery.selectionLimit": "Pumili ng hanggang {limit} item sa bawat pagkakataon.",
-    "web.photoCount": "Mga larawan at video: {count}",
-    "web.memberCount": "Mga miyembro: {count}"
+    "mail.verification.valid": "Gamitin ang code nang isang beses bago ang {expiresAt}."
   },
   "fr": {
     "deleteAccount.title": "Demander la suppression du compte",
@@ -715,14 +519,7 @@
     "login.descCode": "Code envoyé à {email}",
     "login.emailLogin": "Connexion par code e-mail",
     "login.googleFailed": "Échec de la connexion Google",
-    "mail.invite.button": "Voir",
-    "mail.invite.stats": "Photos: {photoCount} · Membres: {memberCount}",
-    "mail.invite.description": "Collectez et organisez automatiquement les photos de travail avec Timeprint teamspace",
-    "mail.verification.valid": "Utilisez ce code une seule fois avant le {expiresAt}.",
-    "home.feature.gps.desc": "Latitude, longitude et adresse précises sont enregistrées avec chaque photo.",
-    "gallery.selectionLimit": "Sélectionnez jusqu’à {limit} éléments à la fois.",
-    "web.photoCount": "Photos et vidéos: {count}",
-    "web.memberCount": "Membres: {count}"
+    "mail.verification.valid": "Utilisez ce code une seule fois avant le {expiresAt}."
   },
   "ga": {
     "deleteAccount.title": "Iarr ar do chuntas a scriosadh",
@@ -740,14 +537,7 @@
     "login.descCode": "Cód seolta chuig {email}",
     "login.emailLogin": "Logáil isteach cód fíoraithe ríomhphoist",
     "login.googleFailed": "Google Theip ar an síniú isteach",
-    "mail.invite.button": "Amharc",
-    "mail.invite.stats": "Grianghraif: {photoCount} · Baill: {memberCount}",
-    "mail.invite.description": "Bailigh agus eagraigh grianghraif oibre go huathoibríoch le spás foirne Timeprint",
-    "mail.verification.valid": "Úsáid an cód uair amháin roimh {expiresAt}.",
-    "home.feature.gps.desc": "Beacht domhanleithead, domhanfhad, agus taisteal comhthéacs aghaidh le gach grianghraf.",
-    "gallery.selectionLimit": "Roghnaigh suas le {limit} mír ag an am.",
-    "web.photoCount": "Grianghraif agus físeáin: {count}",
-    "web.memberCount": "Baill: {count}"
+    "mail.verification.valid": "Úsáid an cód uair amháin roimh {expiresAt}."
   },
   "gd": {
     "deleteAccount.title": "Iarr gun tèid do chunntas a sguabadh às",
@@ -765,14 +555,7 @@
     "login.descCode": "Còd air a chur gu {email}",
     "login.emailLogin": "Log a-steach còd dearbhaidh post-d",
     "login.googleFailed": "Google Dh'fhàillig an clàradh a-steach",
-    "mail.invite.button": "Sealladh",
-    "mail.invite.stats": "Dealbhan: {photoCount} · Buill: {memberCount}",
-    "mail.invite.description": "Cruinnich agus cuir air dòigh dealbhan obrach gu fèin-ghluasadach le Timeprint teamspace",
-    "mail.verification.valid": "Cleachd an còd aon turas ro {expiresAt}.",
-    "home.feature.gps.desc": "Cruinne-leud, domhan-leud, agus seòladh seòladh co-theacsa le gach dealbh.",
-    "gallery.selectionLimit": "Tagh suas ri {limit} nì aig aon àm.",
-    "web.photoCount": "Dealbhan is bhidiothan: {count}",
-    "web.memberCount": "Buill: {count}"
+    "mail.verification.valid": "Cleachd an còd aon turas ro {expiresAt}."
   },
   "gl": {
     "deleteAccount.title": "Solicitar a eliminación da conta",
@@ -790,14 +573,7 @@
     "login.descCode": "Código enviado a {email}",
     "login.emailLogin": "Código de verificación de correo electrónico de inicio de sesión",
     "login.googleFailed": "Fallou o inicio de sesión Google",
-    "mail.invite.button": "Ver",
-    "mail.invite.stats": "Fotos: {photoCount} · Membros: {memberCount}",
-    "mail.invite.description": "Recolle e organiza fotos do traballo automaticamente con Timeprint teamspace",
-    "mail.verification.valid": "Usa o código unha soa vez antes de {expiresAt}.",
-    "home.feature.gps.desc": "A latitude, a lonxitude e o contexto de enderezo precisos viaxan con cada foto.",
-    "gallery.selectionLimit": "Selecciona ata {limit} elementos á vez.",
-    "web.photoCount": "Fotos e vídeos: {count}",
-    "web.memberCount": "Membros: {count}"
+    "mail.verification.valid": "Usa o código unha soa vez antes de {expiresAt}."
   },
   "gu": {
     "deleteAccount.title": "એકાઉન્ટ કાઢી નાખવાની વિનંતી કરો",
@@ -815,14 +591,7 @@
     "login.descCode": "કોડ {email} ને મોકલ્યો",
     "login.emailLogin": "ઇમેઇલ ચકાસણી કોડ લોગિન",
     "login.googleFailed": "Google સાઇન-ઇન નિષ્ફળ થયું",
-    "mail.invite.button": "જુઓ",
-    "mail.invite.stats": "ફોટા: {photoCount} · સભ્યો: {memberCount}",
-    "mail.invite.description": "Timeprint ટીમસ્પેસ સાથે આપમેળે કાર્યના ફોટા એકત્રિત અને ગોઠવો",
-    "mail.verification.valid": "{expiresAt} પહેલાં આ કોડનો એક વાર ઉપયોગ કરો.",
-    "home.feature.gps.desc": "દરેક ફોટા સાથે ચોક્કસ અક્ષાંશ, રેખાંશ અને સરનામા સંદર્ભની મુસાફરી.",
-    "gallery.selectionLimit": "એક વારમાં વધુમાં વધુ {limit} આઇટમ પસંદ કરો.",
-    "web.photoCount": "ફોટા અને વિડિયો: {count}",
-    "web.memberCount": "સભ્યો: {count}"
+    "mail.verification.valid": "{expiresAt} પહેલાં આ કોડનો એક વાર ઉપયોગ કરો."
   },
   "ha": {
     "deleteAccount.title": "Nemi a goge asusunka",
@@ -840,14 +609,7 @@
     "login.descCode": "An aika lambar zuwa {email}",
     "login.emailLogin": "Shigar lambar tabbatarwa ta imel",
     "login.googleFailed": "An kasa shiga Google",
-    "mail.invite.button": "Duba",
-    "mail.invite.stats": "Hotuna: {photoCount} · Mambobi: {memberCount}",
-    "mail.invite.description": "Tattara ku tsara hotunan aiki ta atomatik tare da Timeprint sarari ƙungiya",
-    "mail.verification.valid": "Yi amfani da lambar sau ɗaya kafin {expiresAt}.",
-    "home.feature.gps.desc": "Madaidaicin latitude, longitude, da mahallin adireshi suna tafiya tare da kowane hoto.",
-    "gallery.selectionLimit": "Zaɓi abubuwa har {limit} a lokaci ɗaya.",
-    "web.photoCount": "Hotuna da bidiyoyi: {count}",
-    "web.memberCount": "Mambobi: {count}"
+    "mail.verification.valid": "Yi amfani da lambar sau ɗaya kafin {expiresAt}."
   },
   "he": {
     "deleteAccount.title": "בקשה למחיקת החשבון",
@@ -865,14 +627,7 @@
     "login.descCode": "הקוד נשלח אל {email}",
     "login.emailLogin": "התחברות לקוד אימות בדוא\"ל",
     "login.googleFailed": "הכניסה Google נכשלה",
-    "mail.invite.button": "הצג",
-    "mail.invite.stats": "תמונות: {photoCount} · חברים: {memberCount}",
-    "mail.invite.description": "אסוף וארגן תמונות עבודה באופן אוטומטי עם Timeprint teamspace",
-    "mail.verification.valid": "אפשר להשתמש בקוד פעם אחת לפני {expiresAt}.",
-    "home.feature.gps.desc": "נסיעות בהקשר של קו רוחב, אורך וכתובת מדויקים עם כל תמונה.",
-    "gallery.selectionLimit": "אפשר לבחור עד {limit} פריטים בכל פעם.",
-    "web.photoCount": "תמונות וסרטונים: {count}",
-    "web.memberCount": "חברים: {count}"
+    "mail.verification.valid": "אפשר להשתמש בקוד פעם אחת לפני {expiresAt}."
   },
   "hi": {
     "deleteAccount.title": "अकाउंट मिटाने का अनुरोध करें",
@@ -890,14 +645,7 @@
     "login.descCode": "कोड {email} पर भेजा गया",
     "login.emailLogin": "ईमेल कोड लॉगिन",
     "login.googleFailed": "Google लॉगिन विफल रहा",
-    "mail.invite.button": "देखें",
-    "mail.invite.stats": "फ़ोटो: {photoCount} · सदस्य: {memberCount}",
-    "mail.invite.description": "Timeprint teamspace से काम की फ़ोटो अपने आप इकट्ठी और व्यवस्थित करें",
-    "mail.verification.valid": "{expiresAt} से पहले इस कोड का एक बार इस्तेमाल करें।",
-    "home.feature.gps.desc": "अक्षांश, देशांतर और पता फ़ोटो के साथ सहेजे जाते हैं।",
-    "gallery.selectionLimit": "एक बार में ज़्यादा से ज़्यादा {limit} आइटम चुनें।",
-    "web.photoCount": "फ़ोटो और वीडियो: {count}",
-    "web.memberCount": "सदस्य: {count}"
+    "mail.verification.valid": "{expiresAt} से पहले इस कोड का एक बार इस्तेमाल करें।"
   },
   "hr": {
     "deleteAccount.title": "Zahtjev za brisanje računa",
@@ -915,14 +663,7 @@
     "login.descCode": "Kod poslan na {email}",
     "login.emailLogin": "Prijava koda za provjeru e-pošte",
     "login.googleFailed": "Google prijava nije uspjela",
-    "mail.invite.button": "pogled",
-    "mail.invite.stats": "Fotografije: {photoCount} · Članovi: {memberCount}",
-    "mail.invite.description": "Prikupite i organizirajte fotografije s posla automatski uz Timeprint teamspace",
-    "mail.verification.valid": "Upotrijebite kod jednom prije {expiresAt}.",
-    "home.feature.gps.desc": "Precizna zemljopisna širina, dužina i kontekst adrese putuju sa svakom fotografijom.",
-    "gallery.selectionLimit": "Odaberite do {limit} stavki odjednom.",
-    "web.photoCount": "Fotografije i videozapisi: {count}",
-    "web.memberCount": "Članovi: {count}"
+    "mail.verification.valid": "Upotrijebite kod jednom prije {expiresAt}."
   },
   "ht": {
     "deleteAccount.title": "Mande pou efase kont lan",
@@ -940,14 +681,7 @@
     "login.descCode": "Kòd voye bay {email}",
     "login.emailLogin": "Imèl kòd verifikasyon konekte",
     "login.googleFailed": "Google enskripsyon echwe",
-    "mail.invite.button": "View",
-    "mail.invite.stats": "Foto: {photoCount} · Manm: {memberCount}",
-    "mail.invite.description": "Kolekte epi òganize foto travay otomatikman ak Timeprint teamspace",
-    "mail.verification.valid": "Sèvi ak kòd sa a yon sèl fwa anvan {expiresAt}.",
-    "home.feature.gps.desc": "Vwayaj egzak latitid, lonjitid, ak kontèks adrès ak chak foto.",
-    "gallery.selectionLimit": "Chwazi jiska {limit} eleman alafwa.",
-    "web.photoCount": "Foto ak videyo: {count}",
-    "web.memberCount": "Manm: {count}"
+    "mail.verification.valid": "Sèvi ak kòd sa a yon sèl fwa anvan {expiresAt}."
   },
   "hu": {
     "deleteAccount.title": "A fiók törlésének kérése",
@@ -965,14 +699,7 @@
     "login.descCode": "A kód elküldve a következő címre: {email}",
     "login.emailLogin": "E-mail ellenőrző kód bejelentkezés",
     "login.googleFailed": "Google bejelentkezés sikertelen",
-    "mail.invite.button": "Megtekintés",
-    "mail.invite.stats": "Fotók: {photoCount} · Tagok: {memberCount}",
-    "mail.invite.description": "A Timeprint teamspace segítségével automatikusan összegyűjtheti és rendszerezheti a munkahelyi fotókat",
-    "mail.verification.valid": "A kód egyszer használható, eddig az időpontig {expiresAt}.",
-    "home.feature.gps.desc": "Pontos szélességi, hosszúsági és cím-kontextusbeli utazások mindegyik fotóval.",
-    "gallery.selectionLimit": "Egyszerre legfeljebb {limit} elemet válassz.",
-    "web.photoCount": "Fényképek és videók: {count}",
-    "web.memberCount": "Tagok: {count}"
+    "mail.verification.valid": "A kód egyszer használható, eddig az időpontig {expiresAt}."
   },
   "hy": {
     "deleteAccount.title": "Հաշիվը ջնջելու հարցում",
@@ -990,14 +717,7 @@
     "login.descCode": "Կոդն ուղարկվել է՝ {email}",
     "login.emailLogin": "Էլփոստի հաստատման կոդը մուտք գործելու համար",
     "login.googleFailed": "Google մուտքը ձախողվեց",
-    "mail.invite.button": "Դիտել",
-    "mail.invite.stats": "Լուսանկարներ: {photoCount} · Անդամներ: {memberCount}",
-    "mail.invite.description": "Հավաքեք և կազմակերպեք աշխատանքային լուսանկարները ավտոմատ կերպով Timeprint թիմային տարածքի միջոցով",
-    "mail.verification.valid": "Կոդը մեկ անգամ օգտագործեք մինչև {expiresAt}։",
-    "home.feature.gps.desc": "Ճշգրիտ լայնություն, երկայնություն և հասցեի համատեքստի ճամփորդություն յուրաքանչյուր լուսանկարով:",
-    "gallery.selectionLimit": "Միանգամից ընտրեք առավելագույնը {limit} տարր։",
-    "web.photoCount": "Լուսանկարներ և տեսանյութեր: {count}",
-    "web.memberCount": "Անդամներ: {count}"
+    "mail.verification.valid": "Կոդը մեկ անգամ օգտագործեք մինչև {expiresAt}։"
   },
   "id": {
     "deleteAccount.title": "Ajukan penghapusan akun",
@@ -1015,14 +735,7 @@
     "login.descCode": "Kode dikirim ke {email}",
     "login.emailLogin": "Login kode email",
     "login.googleFailed": "Login Google gagal",
-    "mail.invite.button": "Lihat",
-    "mail.invite.stats": "Foto: {photoCount} · Anggota: {memberCount}",
-    "mail.invite.description": "Kumpulkan dan atur foto kerja otomatis dengan Timeprint teamspace",
-    "mail.verification.valid": "Gunakan kode ini satu kali sebelum {expiresAt}.",
-    "home.feature.gps.desc": "Lintang, bujur, dan konteks alamat yang tepat tersimpan bersama setiap foto.",
-    "gallery.selectionLimit": "Pilih maksimal {limit} item sekaligus.",
-    "web.photoCount": "Foto dan video: {count}",
-    "web.memberCount": "Anggota: {count}"
+    "mail.verification.valid": "Gunakan kode ini satu kali sebelum {expiresAt}."
   },
   "ig": {
     "deleteAccount.title": "Rịọ ka ehichapụ akaụntụ",
@@ -1040,14 +753,7 @@
     "login.descCode": "E zigara koodu na {email}",
     "login.emailLogin": "Nbanye koodu nkwenye email",
     "login.googleFailed": "Nbanye Google dara",
-    "mail.invite.button": "Lelee",
-    "mail.invite.stats": "Foto: {photoCount} · Ndị otu: {memberCount}",
-    "mail.invite.description": "Jiri oghere otu Timeprint nakọta ma hazie foto ọrụ na-akpaghị aka",
-    "mail.verification.valid": "Jiri koodu a otu ugboro tupu {expiresAt}.",
-    "home.feature.gps.desc": "Kpọmkwem latitude, longitude na ọnọdụ adreesị na-eji foto ọ bụla eme njem.",
-    "gallery.selectionLimit": "Họrọ ihe na-erughị ma ọ bụ ha nhata {limit} n’otu oge.",
-    "web.photoCount": "Foto na vidiyo: {count}",
-    "web.memberCount": "Ndị otu: {count}"
+    "mail.verification.valid": "Jiri koodu a otu ugboro tupu {expiresAt}."
   },
   "is": {
     "deleteAccount.title": "Óska eftir eyðingu reiknings",
@@ -1065,14 +771,7 @@
     "login.descCode": "Kóði sendur til {email}",
     "login.emailLogin": "Innskráning á staðfestingarkóða tölvupósts",
     "login.googleFailed": "Google innskráning mistókst",
-    "mail.invite.button": "Skoða",
-    "mail.invite.stats": "Ljósmyndir: {photoCount} · Meðlimir: {memberCount}",
-    "mail.invite.description": "Safnaðu og skipulagðu vinnumyndir sjálfkrafa með Timeprint hóprými",
-    "mail.verification.valid": "Notaðu kóðann einu sinni fyrir {expiresAt}.",
-    "home.feature.gps.desc": "Nákvæmar breiddar-, lengdar- og samhengisferðir með hverri mynd.",
-    "gallery.selectionLimit": "Veldu allt að {limit} atriði í einu.",
-    "web.photoCount": "Myndir og myndskeið: {count}",
-    "web.memberCount": "Meðlimir: {count}"
+    "mail.verification.valid": "Notaðu kóðann einu sinni fyrir {expiresAt}."
   },
   "it": {
     "deleteAccount.title": "Richiedi l’eliminazione dell’account",
@@ -1090,14 +789,7 @@
     "login.descCode": "Codice inviato a {email}",
     "login.emailLogin": "Accesso con codice email",
     "login.googleFailed": "Accesso Google non riuscito",
-    "mail.invite.button": "Visualizza",
-    "mail.invite.stats": "Foto: {photoCount} · Membri: {memberCount}",
-    "mail.invite.description": "Raccogli e organizza automaticamente le foto di lavoro con Timeprint teamspace",
-    "mail.verification.valid": "Usa il codice una sola volta prima di {expiresAt}.",
-    "home.feature.gps.desc": "Latitudine, longitudine e indirizzo precisi vengono salvati con ogni foto.",
-    "gallery.selectionLimit": "Seleziona fino a {limit} elementi alla volta.",
-    "web.photoCount": "Foto e video: {count}",
-    "web.memberCount": "Membri: {count}"
+    "mail.verification.valid": "Usa il codice una sola volta prima di {expiresAt}."
   },
   "ja": {
     "deleteAccount.title": "アカウントの削除を申請",
@@ -1115,14 +807,7 @@
     "login.descCode": "{email} にコードを送信しました",
     "login.emailLogin": "メール認証コードでログイン",
     "login.googleFailed": "Googleログインに失敗しました",
-    "mail.invite.button": "表示",
-    "mail.invite.stats": "写真: {photoCount} · メンバー: {memberCount}",
-    "mail.invite.description": "Timeprint teamspace で作業写真を自動的に収集・整理します",
-    "mail.verification.valid": "このコードは {expiresAt} までに 1 回だけ使用できます。",
-    "home.feature.gps.desc": "正確な緯度、経度、住所情報を写真と一緒に保存します。",
-    "gallery.selectionLimit": "一度に選択できるのは {limit} 件までです。",
-    "web.photoCount": "写真と動画: {count}",
-    "web.memberCount": "メンバー: {count}"
+    "mail.verification.valid": "このコードは {expiresAt} までに 1 回だけ使用できます。"
   },
   "jv": {
     "deleteAccount.title": "Nyuwun supaya akun dibusak",
@@ -1140,14 +825,7 @@
     "login.descCode": "Kode dikirim menyang {email}",
     "login.emailLogin": "Login kode verifikasi email",
     "login.googleFailed": "Google mlebu gagal",
-    "mail.invite.button": "Ndeleng",
-    "mail.invite.stats": "Foto: {photoCount} · Anggota: {memberCount}",
-    "mail.invite.description": "Nglumpukake lan atur foto kerja kanthi otomatis nganggo ruang tim Timeprint",
-    "mail.verification.valid": "Gunakna kode iki sepisan sadurungé {expiresAt}.",
-    "home.feature.gps.desc": "Lintang, bujur, lan alamat perjalanan konteks sing tepat karo saben foto.",
-    "gallery.selectionLimit": "Pilih paling akèh {limit} item saben wektu.",
-    "web.photoCount": "Foto lan video: {count}",
-    "web.memberCount": "Anggota: {count}"
+    "mail.verification.valid": "Gunakna kode iki sepisan sadurungé {expiresAt}."
   },
   "ka": {
     "deleteAccount.title": "ანგარიშის წაშლის მოთხოვნა",
@@ -1165,14 +843,7 @@
     "login.descCode": "კოდი გაიგზავნა {email}-ზე",
     "login.emailLogin": "ელ.ფოსტის დამადასტურებელი კოდის შესვლა",
     "login.googleFailed": "Google შესვლა ვერ მოხერხდა",
-    "mail.invite.button": "ხედი",
-    "mail.invite.stats": "ფოტოები: {photoCount} · წევრები: {memberCount}",
-    "mail.invite.description": "სამუშაო ფოტოების ავტომატურად შეგროვება და ორგანიზება Timeprint გუნდური სივრცით",
-    "mail.verification.valid": "კოდი ერთჯერადია. გამოიყენეთ {expiresAt}-მდე.",
-    "home.feature.gps.desc": "ზუსტი გრძედი, გრძედი და მისამართის კონტექსტური მოგზაურობა თითოეულ ფოტოზე.",
-    "gallery.selectionLimit": "ერთ ჯერზე აირჩიეთ მაქსიმუმ {limit} ელემენტი.",
-    "web.photoCount": "ფოტოები და ვიდეოები: {count}",
-    "web.memberCount": "წევრები: {count}"
+    "mail.verification.valid": "კოდი ერთჯერადია. გამოიყენეთ {expiresAt}-მდე."
   },
   "kk-KZ": {
     "deleteAccount.title": "Тіркелгіні жоюға өтініш беру",
@@ -1190,14 +861,7 @@
     "login.descCode": "Код {email} мекенжайына жіберілді",
     "login.emailLogin": "Электрондық поштаны растау коды кіру",
     "login.googleFailed": "Google кіру сәтсіз аяқталды",
-    "mail.invite.button": "Көру",
-    "mail.invite.stats": "Фотолар: {photoCount} · Мүшелер: {memberCount}",
-    "mail.invite.description": "Timeprint командалық кеңістік арқылы жұмыс фотосуреттерін автоматты түрде жинап, реттеңіз",
-    "mail.verification.valid": "Кодты {expiresAt} дейін бір рет пайдаланыңыз.",
-    "home.feature.gps.desc": "Әрбір фотосуретпен дәл ендік, бойлық және мекенжай мәтінмәні бойынша саяхат.",
-    "gallery.selectionLimit": "Бір жолы {limit} элементке дейін таңдаңыз.",
-    "web.photoCount": "Фотолар мен бейнелер: {count}",
-    "web.memberCount": "Мүшелер: {count}"
+    "mail.verification.valid": "Кодты {expiresAt} дейін бір рет пайдаланыңыз."
   },
   "km-KH": {
     "deleteAccount.title": "ស្នើសុំលុបគណនី",
@@ -1215,14 +879,7 @@
     "login.descCode": "លេខកូដបានផ្ញើទៅ {email}",
     "login.emailLogin": "ការចូលលេខកូដផ្ទៀងផ្ទាត់តាមអ៊ីមែល",
     "login.googleFailed": "Google ការចូលបានបរាជ័យ",
-    "mail.invite.button": "មើល",
-    "mail.invite.stats": "រូបថត: {photoCount} · សមាជិក: {memberCount}",
-    "mail.invite.description": "ប្រមូល និងរៀបចំរូបថតការងារដោយស្វ័យប្រវត្តិជាមួយ Timeprint teamspace",
-    "mail.verification.valid": "ប្រើកូដនេះម្តងមុន {expiresAt}។",
-    "home.feature.gps.desc": "រយៈទទឹង រយៈបណ្តោយ និង​បរិបទ​អាសយដ្ឋាន​ច្បាស់លាស់​ធ្វើដំណើរ​ជាមួយ​រូបថតនីមួយៗ។",
-    "gallery.selectionLimit": "ជ្រើសរើសបានរហូតដល់ {limit} ធាតុក្នុងមួយលើក។",
-    "web.photoCount": "រូបថត និងវីដេអូ: {count}",
-    "web.memberCount": "សមាជិក: {count}"
+    "mail.verification.valid": "ប្រើកូដនេះម្តងមុន {expiresAt}។"
   },
   "kn": {
     "deleteAccount.title": "ಖಾತೆ ಅಳಿಸಲು ವಿನಂತಿಸಿ",
@@ -1240,14 +897,7 @@
     "login.descCode": "{email} ಗೆ ಕೋಡ್ ಕಳುಹಿಸಲಾಗಿದೆ",
     "login.emailLogin": "ಇಮೇಲ್ ಪರಿಶೀಲನೆ ಕೋಡ್ ಲಾಗಿನ್",
     "login.googleFailed": "Google ಸೈನ್-ಇನ್ ವಿಫಲವಾಗಿದೆ",
-    "mail.invite.button": "ವೀಕ್ಷಿಸಿ",
-    "mail.invite.stats": "ಫೋಟೋಗಳು: {photoCount} · ಸದಸ್ಯರು: {memberCount}",
-    "mail.invite.description": "Timeprint ಟೀಮ್‌ಸ್ಪೇಸ್‌ನೊಂದಿಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕೆಲಸದ ಫೋಟೋಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ ಮತ್ತು ಸಂಘಟಿಸಿ",
-    "mail.verification.valid": "{expiresAt} ಕ್ಕಿಂತ ಮೊದಲು ಈ ಕೋಡ್ ಒಮ್ಮೆ ಬಳಸಿ.",
-    "home.feature.gps.desc": "ಪ್ರತಿ ಫೋಟೋದೊಂದಿಗೆ ನಿಖರವಾದ ಅಕ್ಷಾಂಶ, ರೇಖಾಂಶ ಮತ್ತು ವಿಳಾಸ ಸಂದರ್ಭ ಪ್ರಯಾಣ.",
-    "gallery.selectionLimit": "ಒಮ್ಮೆ ಗರಿಷ್ಠ {limit} ಐಟಂಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
-    "web.photoCount": "ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳು: {count}",
-    "web.memberCount": "ಸದಸ್ಯರು: {count}"
+    "mail.verification.valid": "{expiresAt} ಕ್ಕಿಂತ ಮೊದಲು ಈ ಕೋಡ್ ಒಮ್ಮೆ ಬಳಸಿ."
   },
   "ko": {
     "deleteAccount.title": "계정 삭제 요청",
@@ -1265,14 +915,7 @@
     "login.descCode": "{email}로 코드가 전송되었습니다",
     "login.emailLogin": "이메일 인증 코드 로그인",
     "login.googleFailed": "Google 로그인 실패",
-    "mail.invite.button": "보기",
-    "mail.invite.stats": "사진: {photoCount} · 구성원: {memberCount}",
-    "mail.invite.description": "Timeprint teamspace로 작업 사진을 자동 수집하고 정리하세요",
-    "mail.verification.valid": "{expiresAt} 전에 이 코드를 한 번만 사용하세요.",
-    "home.feature.gps.desc": "정확한 위도, 경도, 주소 정보를 사진과 함께 저장합니다.",
-    "gallery.selectionLimit": "한 번에 최대 {limit}개까지 선택하세요.",
-    "web.photoCount": "사진 및 동영상: {count}",
-    "web.memberCount": "구성원: {count}"
+    "mail.verification.valid": "{expiresAt} 전에 이 코드를 한 번만 사용하세요."
   },
   "ku": {
     "deleteAccount.title": "Daxwaza jêbirina hesabê",
@@ -1290,14 +933,7 @@
     "login.descCode": "Kod ji {email} re hat şandin",
     "login.emailLogin": "Têketina koda verastkirina e-nameyê",
     "login.googleFailed": "Google têketina têkçû",
-    "mail.invite.button": "Dîtin",
-    "mail.invite.stats": "Wêne: {photoCount} · Endam: {memberCount}",
-    "mail.invite.description": "Bi qada tîmê Timeprint re wêneyên xebatê bixweber berhev bikin û birêxistin bikin",
-    "mail.verification.valid": "Vê kodê berî {expiresAt} carekê bi kar bîne.",
-    "home.feature.gps.desc": "Bi her wêneyê re rêwîtiyek rast, dirêjahî û navnîşana navnîşan.",
-    "gallery.selectionLimit": "Her carê herî zêde {limit} tiştan hilbijêre.",
-    "web.photoCount": "Wêne û vîdyo: {count}",
-    "web.memberCount": "Endam: {count}"
+    "mail.verification.valid": "Vê kodê berî {expiresAt} carekê bi kar bîne."
   },
   "ky": {
     "deleteAccount.title": "Каттоо эсебин өчүрүүнү өтүнүү",
@@ -1315,14 +951,7 @@
     "login.descCode": "Код {email} жөнөтүлдү",
     "login.emailLogin": "Электрондук почта текшерүү коду кирүү",
     "login.googleFailed": "Google кирүү ишке ашкан жок",
-    "mail.invite.button": "Көрүү",
-    "mail.invite.stats": "Сүрөттөр: {photoCount} · Мүчөлөр: {memberCount}",
-    "mail.invite.description": "Timeprint teamspace менен жумуш сүрөттөрүн автоматтык түрдө чогултуп, иреттеңиз",
-    "mail.verification.valid": "Кодду {expiresAt} чейин бир жолу колдонуңуз.",
-    "home.feature.gps.desc": "Ар бир сүрөт менен так кеңдик, узундук жана дарек контекстинде саякат.",
-    "gallery.selectionLimit": "Бир жолуда эң көп {limit} нерсе тандаңыз.",
-    "web.photoCount": "Сүрөттөр жана видеолор: {count}",
-    "web.memberCount": "Мүчөлөр: {count}"
+    "mail.verification.valid": "Кодду {expiresAt} чейин бир жолу колдонуңуз."
   },
   "lb": {
     "deleteAccount.title": "D’Läsche vum Kont ufroen",
@@ -1340,14 +969,7 @@
     "login.descCode": "Code geschéckt un {email}",
     "login.emailLogin": "E-Mail Verifikatiounscode Login",
     "login.googleFailed": "Google Umeldung gescheitert",
-    "mail.invite.button": "Vue",
-    "mail.invite.stats": "Fotoen: {photoCount} · Memberen: {memberCount}",
-    "mail.invite.description": "Sammelt an organiséiert Aarbechtsfotoen automatesch mat Timeprint Teamspace",
-    "mail.verification.valid": "Benotzt de Code eng Kéier virun {expiresAt}.",
-    "home.feature.gps.desc": "Genau Breet, Längt, an Adress Kontext reesen mat all Foto.",
-    "gallery.selectionLimit": "Wielt maximal {limit} Elementer gläichzäiteg aus.",
-    "web.photoCount": "Fotoen a Videoen: {count}",
-    "web.memberCount": "Memberen: {count}"
+    "mail.verification.valid": "Benotzt de Code eng Kéier virun {expiresAt}."
   },
   "lo-LA": {
     "deleteAccount.title": "ຂໍລຶບບັນຊີ",
@@ -1365,14 +987,7 @@
     "login.descCode": "ລະຫັດຖືກສົ່ງໄປຫາ {email}",
     "login.emailLogin": "ລະຫັດຢືນຢັນອີເມວເຂົ້າສູ່ລະບົບ",
     "login.googleFailed": "Google ເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ",
-    "mail.invite.button": "ເບິ່ງ",
-    "mail.invite.stats": "ຮູບພາບ: {photoCount} · ສະມາຊິກ: {memberCount}",
-    "mail.invite.description": "ເກັບກຳ ແລະຈັດລະບຽບຮູບວຽກໂດຍອັດຕະໂນມັດດ້ວຍ teamspace Timeprint",
-    "mail.verification.valid": "ໃຊ້ລະຫັດນີ້ໄດ້ຄັ້ງດຽວກ່ອນ {expiresAt}.",
-    "home.feature.gps.desc": "ເສັ້ນຂະໜານ, ເສັ້ນແວງ ແລະທີ່ຢູ່ທີ່ຊັດເຈນເດີນທາງກັບແຕ່ລະຮູບ.",
-    "gallery.selectionLimit": "ເລືອກໄດ້ສູງສຸດ {limit} ລາຍການຕໍ່ຄັ້ງ.",
-    "web.photoCount": "ຮູບ ແລະ ວິດີໂອ: {count}",
-    "web.memberCount": "ສະມາຊິກ: {count}"
+    "mail.verification.valid": "ໃຊ້ລະຫັດນີ້ໄດ້ຄັ້ງດຽວກ່ອນ {expiresAt}."
   },
   "lt": {
     "deleteAccount.title": "Prašyti ištrinti paskyrą",
@@ -1390,14 +1005,7 @@
     "login.descCode": "Kodas išsiųstas {email}",
     "login.emailLogin": "Pašto patvirtinimo kodo prisijungimas",
     "login.googleFailed": "Google nepavyko prisijungti",
-    "mail.invite.button": "Žiūrėti",
-    "mail.invite.stats": "Nuotraukos: {photoCount} · Nariai: {memberCount}",
-    "mail.invite.description": "Surinkite ir tvarkykite darbo nuotraukas automatiškai naudodami Timeprint komandos erdvę",
-    "mail.verification.valid": "Kodą panaudokite vieną kartą iki {expiresAt}.",
-    "home.feature.gps.desc": "Tikslios platumos, ilgumos ir adreso konteksto kelionės su kiekviena nuotrauka.",
-    "gallery.selectionLimit": "Vienu metu pasirinkite iki {limit} elementų.",
-    "web.photoCount": "Nuotraukos ir vaizdo įrašai: {count}",
-    "web.memberCount": "Nariai: {count}"
+    "mail.verification.valid": "Kodą panaudokite vieną kartą iki {expiresAt}."
   },
   "lv": {
     "deleteAccount.title": "Pieprasīt konta dzēšanu",
@@ -1415,14 +1023,7 @@
     "login.descCode": "Kods nosūtīts uz {email}",
     "login.emailLogin": "E-pasta verifikācijas koda pieteikšanās",
     "login.googleFailed": "Google pierakstīšanās neizdevās",
-    "mail.invite.button": "Skatīt",
-    "mail.invite.stats": "Fotoattēli: {photoCount} · Dalībnieki: {memberCount}",
-    "mail.invite.description": "Automātiski apkopojiet un kārtojiet darba fotoattēlus, izmantojot Timeprint komandas vietu",
-    "mail.verification.valid": "Izmantojiet kodu vienu reizi līdz {expiresAt}.",
-    "home.feature.gps.desc": "Precīzs platums, garums un adreses konteksta ceļošana ar katru fotoattēlu.",
-    "gallery.selectionLimit": "Vienlaikus izvēlieties līdz {limit} vienumiem.",
-    "web.photoCount": "Fotoattēli un video: {count}",
-    "web.memberCount": "Dalībnieki: {count}"
+    "mail.verification.valid": "Izmantojiet kodu vienu reizi līdz {expiresAt}."
   },
   "mg": {
     "deleteAccount.title": "Mangataka famafana kaonty",
@@ -1440,14 +1041,7 @@
     "login.descCode": "Kaody nalefa tany {email}",
     "login.emailLogin": "Kaody fanamarinana mailaka fidirana",
     "login.googleFailed": "Google tsy nahomby ny fidirana",
-    "mail.invite.button": "View",
-    "mail.invite.stats": "Sary: {photoCount} · Mpikambana: {memberCount}",
-    "mail.invite.description": "Angony sy alamino ho azy ny sarin'asa miaraka amin'ny Timeprint teamspace",
-    "mail.verification.valid": "Ampiasao indray mandeha alohan’ny {expiresAt} ity kaody ity.",
-    "home.feature.gps.desc": "Latitude, latitude, ary adiresin'ny dia manodidina miaraka amin'ny sary tsirairay.",
-    "gallery.selectionLimit": "Misafidiana hatramin’ny {limit} isaky ny mandeha.",
-    "web.photoCount": "Sary sy horonan-tsary: {count}",
-    "web.memberCount": "Mpikambana: {count}"
+    "mail.verification.valid": "Ampiasao indray mandeha alohan’ny {expiresAt} ity kaody ity."
   },
   "mi": {
     "deleteAccount.title": "Tono kia mukua te pūkete",
@@ -1465,14 +1059,7 @@
     "login.descCode": "I tukuna te waehere ki {email}",
     "login.emailLogin": "Takiuru waehere whakamana imeera",
     "login.googleFailed": "Google i rahua te takiuru",
-    "mail.invite.button": "Tirohanga",
-    "mail.invite.stats": "Ngā Whakaahua: {photoCount} · Ngā Mema: {memberCount}",
-    "mail.invite.description": "Kohikohi me te whakarite aunoa i nga whakaahua mahi ma te Timeprint teamspace",
-    "mail.verification.valid": "Whakamahia tēnei waehere kia kotahi i mua i te {expiresAt}.",
-    "home.feature.gps.desc": "Me tika te ahopae, te ahopou, me te haerenga horopaki me ia whakaahua.",
-    "gallery.selectionLimit": "Tīpakohia kia {limit} ngā tūemi mōrahi i te wā kotahi.",
-    "web.photoCount": "Ngā whakaahua me ngā ataata: {count}",
-    "web.memberCount": "Ngā Mema: {count}"
+    "mail.verification.valid": "Whakamahia tēnei waehere kia kotahi i mua i te {expiresAt}."
   },
   "mk": {
     "deleteAccount.title": "Барање за бришење на сметката",
@@ -1490,14 +1077,7 @@
     "login.descCode": "Кодот е испратен на {email}",
     "login.emailLogin": "Најава за код за потврда на е-пошта",
     "login.googleFailed": "Најавувањето на Google не успеа",
-    "mail.invite.button": "Прикажи",
-    "mail.invite.stats": "Фотографии: {photoCount} · Членови: {memberCount}",
-    "mail.invite.description": "Соберете и организирајте работни фотографии автоматски со Timeprint тимскиот простор",
-    "mail.verification.valid": "Искористете го кодот еднаш пред {expiresAt}.",
-    "home.feature.gps.desc": "Прецизна географска ширина, должина и патување со контекст на адресата со секоја фотографија.",
-    "gallery.selectionLimit": "Изберете најмногу {limit} ставки одеднаш.",
-    "web.photoCount": "Фотографии и видеа: {count}",
-    "web.memberCount": "Членови: {count}"
+    "mail.verification.valid": "Искористете го кодот еднаш пред {expiresAt}."
   },
   "ml": {
     "deleteAccount.title": "അക്കൗണ്ട് ഇല്ലാതാക്കാൻ അഭ്യർഥിക്കുക",
@@ -1515,14 +1095,7 @@
     "login.descCode": "{email} എന്നതിലേക്ക് കോഡ് അയച്ചു",
     "login.emailLogin": "ഇമെയിൽ സ്ഥിരീകരണ കോഡ് ലോഗിൻ",
     "login.googleFailed": "Google സൈൻ ഇൻ പരാജയപ്പെട്ടു",
-    "mail.invite.button": "കാണുക",
-    "mail.invite.stats": "ഫോട്ടോകൾ: {photoCount} · അംഗങ്ങൾ: {memberCount}",
-    "mail.invite.description": "Timeprint ടീംസ്‌പെയ്‌സ് ഉപയോഗിച്ച് വർക്ക് ഫോട്ടോകൾ സ്വയമേവ ശേഖരിക്കുകയും ക്രമീകരിക്കുകയും ചെയ്യുക",
-    "mail.verification.valid": "{expiresAt} മുമ്പ് ഒരിക്കൽ ഈ കോഡ് ഉപയോഗിക്കുക.",
-    "home.feature.gps.desc": "ഓരോ ഫോട്ടോയ്‌ക്കൊപ്പവും കൃത്യമായ അക്ഷാംശം, രേഖാംശം, വിലാസ സന്ദർഭ യാത്ര.",
-    "gallery.selectionLimit": "ഒരേസമയം പരമാവധി {limit} ഇനങ്ങൾ തിരഞ്ഞെടുക്കുക.",
-    "web.photoCount": "ഫോട്ടോകളും വീഡിയോകളും: {count}",
-    "web.memberCount": "അംഗങ്ങൾ: {count}"
+    "mail.verification.valid": "{expiresAt} മുമ്പ് ഒരിക്കൽ ഈ കോഡ് ഉപയോഗിക്കുക."
   },
   "mn": {
     "deleteAccount.title": "Бүртгэл устгах хүсэлт",
@@ -1540,14 +1113,7 @@
     "login.descCode": "Кодыг {email} руу илгээсэн",
     "login.emailLogin": "Имэйл баталгаажуулах кодоор нэвтрэх",
     "login.googleFailed": "Google нэвтэрч чадсангүй",
-    "mail.invite.button": "Харах",
-    "mail.invite.stats": "Зургууд: {photoCount} · Гишүүд: {memberCount}",
-    "mail.invite.description": "Ажлын зургийг Timeprint багийн орон зайгаар автоматаар цуглуулж, цэгцлээрэй",
-    "mail.verification.valid": "Кодыг {expiresAt}-аас өмнө нэг удаа ашиглана уу.",
-    "home.feature.gps.desc": "Нарийвчилсан өргөрөг, уртраг, мөн хаягийн контекстийг зураг тус бүрээр аялуулна.",
-    "gallery.selectionLimit": "Нэг удаад {limit} хүртэлх зүйл сонгоно уу.",
-    "web.photoCount": "Зураг ба видео: {count}",
-    "web.memberCount": "Гишүүд: {count}"
+    "mail.verification.valid": "Кодыг {expiresAt}-аас өмнө нэг удаа ашиглана уу."
   },
   "mr": {
     "deleteAccount.title": "खाते हटवण्याची विनंती करा",
@@ -1565,14 +1131,7 @@
     "login.descCode": "{email} वर कोड पाठवला",
     "login.emailLogin": "ईमेल सत्यापन कोड लॉगिन",
     "login.googleFailed": "Google साइन-इन अयशस्वी",
-    "mail.invite.button": "पहा",
-    "mail.invite.stats": "फोटो: {photoCount} · सदस्य: {memberCount}",
-    "mail.invite.description": "Timeprint टीमस्पेससह कार्याचे फोटो स्वयंचलितपणे संकलित आणि व्यवस्थापित करा",
-    "mail.verification.valid": "{expiresAt} पूर्वी हा कोड एकदाच वापरा.",
-    "home.feature.gps.desc": "प्रत्येक फोटोसह अचूक अक्षांश, रेखांश आणि पत्ता संदर्भ प्रवास.",
-    "gallery.selectionLimit": "एकावेळी जास्तीत जास्त {limit} बाबी निवडा.",
-    "web.photoCount": "फोटो आणि व्हिडिओ: {count}",
-    "web.memberCount": "सदस्य: {count}"
+    "mail.verification.valid": "{expiresAt} पूर्वी हा कोड एकदाच वापरा."
   },
   "ms": {
     "deleteAccount.title": "Mohon pemadaman akaun",
@@ -1590,14 +1149,7 @@
     "login.descCode": "Kod dihantar ke {email}",
     "login.emailLogin": "Log masuk kod e-mel",
     "login.googleFailed": "Log masuk Google gagal",
-    "mail.invite.button": "Lihat",
-    "mail.invite.stats": "Foto: {photoCount} · Ahli: {memberCount}",
-    "mail.invite.description": "Kumpul dan susun foto kerja secara automatik dengan Timeprint teamspace",
-    "mail.verification.valid": "Gunakan kod ini sekali sebelum {expiresAt}.",
-    "home.feature.gps.desc": "Latitud, longitud dan alamat yang tepat disimpan bersama setiap foto.",
-    "gallery.selectionLimit": "Pilih sehingga {limit} item pada satu masa.",
-    "web.photoCount": "Foto dan video: {count}",
-    "web.memberCount": "Ahli: {count}"
+    "mail.verification.valid": "Gunakan kod ini sekali sebelum {expiresAt}."
   },
   "mt": {
     "deleteAccount.title": "Itlob it-tħassir tal-kont",
@@ -1615,14 +1167,7 @@
     "login.descCode": "Kodiċi mibgħut lil {email}",
     "login.emailLogin": "Login tal-kodiċi tal-verifika tal-email",
     "login.googleFailed": "Id-dħul ta' Google falla",
-    "mail.invite.button": "Ara",
-    "mail.invite.stats": "Ritratti: {photoCount} · Membri: {memberCount}",
-    "mail.invite.description": "Iġbor u organizza ritratti tax-xogħol awtomatikament bi Timeprint teamspace",
-    "mail.verification.valid": "Uża l-kodiċi darba qabel {expiresAt}.",
-    "home.feature.gps.desc": "Il-latitudni preċiża, il-lonġitudni, u l-kuntest tal-indirizz jivvjaġġaw ma 'kull ritratt.",
-    "gallery.selectionLimit": "Agħżel sa {limit} elementi kull darba.",
-    "web.photoCount": "Ritratti u vidjows: {count}",
-    "web.memberCount": "Membri: {count}"
+    "mail.verification.valid": "Uża l-kodiċi darba qabel {expiresAt}."
   },
   "my": {
     "deleteAccount.title": "အကောင့်ဖျက်ရန် တောင်းဆိုပါ",
@@ -1640,14 +1185,7 @@
     "login.descCode": "ကုဒ်ကို {email} သို့ ပို့လိုက်သည်",
     "login.emailLogin": "အီးမေးလ် အတည်ပြုကုဒ် အကောင့်ဝင်ပါ။",
     "login.googleFailed": "Google လက်မှတ်ထိုးဝင်ခြင်း မအောင်မြင်ပါ။",
-    "mail.invite.button": "အမြင်",
-    "mail.invite.stats": "ဓာတ်ပုံများ: {photoCount} · အဖွဲ့ဝင်များ: {memberCount}",
-    "mail.invite.description": "Timeprint teamspace ဖြင့် အလုပ်ဓာတ်ပုံများကို အလိုအလျောက်စုဆောင်းပြီး စုစည်းပါ။",
-    "mail.verification.valid": "ဤကုဒ်ကို {expiresAt} မတိုင်မီ တစ်ကြိမ်သာ သုံးပါ။",
-    "home.feature.gps.desc": "တိကျသော လတ္တီတွဒ်၊ လောင်ဂျီတွဒ်နှင့် လိပ်စာတို့သည် ဓာတ်ပုံတစ်ပုံစီနှင့် ဆက်စပ်နေပါသည်။",
-    "gallery.selectionLimit": "တစ်ကြိမ်လျှင် {limit} ခုအထိ ရွေးပါ။",
-    "web.photoCount": "ဓာတ်ပုံနှင့် ဗီဒီယိုများ: {count}",
-    "web.memberCount": "အဖွဲ့ဝင်များ: {count}"
+    "mail.verification.valid": "ဤကုဒ်ကို {expiresAt} မတိုင်မီ တစ်ကြိမ်သာ သုံးပါ။"
   },
   "nb": {
     "deleteAccount.title": "Be om sletting av konto",
@@ -1665,14 +1203,7 @@
     "login.descCode": "Kode sendt til {email}",
     "login.emailLogin": "Logg på e-postbekreftelseskode",
     "login.googleFailed": "Google pålogging mislyktes",
-    "mail.invite.button": "Visning",
-    "mail.invite.stats": "Bilder: {photoCount} · Medlemmer: {memberCount}",
-    "mail.invite.description": "Samle og organiser jobbbilder automatisk med Timeprint teamspace",
-    "mail.verification.valid": "Bruk koden én gang før {expiresAt}.",
-    "home.feature.gps.desc": "Nøyaktig breddegrad, lengdegrad og adressekontekstreiser med hvert bilde.",
-    "gallery.selectionLimit": "Velg opptil {limit} elementer om gangen.",
-    "web.photoCount": "Bilder og videoer: {count}",
-    "web.memberCount": "Medlemmer: {count}"
+    "mail.verification.valid": "Bruk koden én gang før {expiresAt}."
   },
   "ne": {
     "deleteAccount.title": "खाता मेटाउन अनुरोध गर्नुहोस्",
@@ -1690,14 +1221,7 @@
     "login.descCode": "कोड {email} मा पठाइयो",
     "login.emailLogin": "इमेल प्रमाणिकरण कोड लगइन",
     "login.googleFailed": "Google साइन-इन असफल भयो",
-    "mail.invite.button": "हेर्नुहोस्",
-    "mail.invite.stats": "फोटोहरू: {photoCount} · सदस्यहरू: {memberCount}",
-    "mail.invite.description": "Timeprint teamspace सँग कामका तस्बिरहरू स्वचालित रूपमा सङ्कलन र व्यवस्थित गर्नुहोस्",
-    "mail.verification.valid": "{expiresAt} अघि यो कोड एक पटक प्रयोग गर्नुहोस्।",
-    "home.feature.gps.desc": "सटीक अक्षांश, देशान्तर, र ठेगाना सन्दर्भ प्रत्येक फोटो संग यात्रा।",
-    "gallery.selectionLimit": "एक पटकमा बढीमा {limit} वस्तु छान्नुहोस्।",
-    "web.photoCount": "फोटो र भिडियो: {count}",
-    "web.memberCount": "सदस्यहरू: {count}"
+    "mail.verification.valid": "{expiresAt} अघि यो कोड एक पटक प्रयोग गर्नुहोस्।"
   },
   "nl": {
     "deleteAccount.title": "Verzoek om accountverwijdering",
@@ -1715,14 +1239,7 @@
     "login.descCode": "Code verzonden naar {email}",
     "login.emailLogin": "Inloggen met e-mailcode",
     "login.googleFailed": "Inloggen met Google mislukt",
-    "mail.invite.button": "Bekijken",
-    "mail.invite.stats": "Foto's: {photoCount} · Leden: {memberCount}",
-    "mail.invite.description": "Verzamel en organiseer werkfoto's automatisch met Timeprint teamspace",
-    "mail.verification.valid": "Gebruik de code één keer vóór {expiresAt}.",
-    "home.feature.gps.desc": "Breedtegraad, lengtegraad en adres worden met elke foto opgeslagen.",
-    "gallery.selectionLimit": "Kies maximaal {limit} items per keer.",
-    "web.photoCount": "Foto’s en video’s: {count}",
-    "web.memberCount": "Leden: {count}"
+    "mail.verification.valid": "Gebruik de code één keer vóór {expiresAt}."
   },
   "nn": {
     "deleteAccount.title": "Be om sletting av konto",
@@ -1740,14 +1257,7 @@
     "login.descCode": "Kode sendt til {email}",
     "login.emailLogin": "Logg på e-postbekreftelseskode",
     "login.googleFailed": "Google pålogging mislyktes",
-    "mail.invite.button": "Visning",
-    "mail.invite.stats": "Bilete: {photoCount} · Medlemmer: {memberCount}",
-    "mail.invite.description": "Samle og organiser jobbbilder automatisk med Timeprint teamspace",
-    "mail.verification.valid": "Bruk koden éin gong før {expiresAt}.",
-    "home.feature.gps.desc": "Nøyaktig breddegrad, lengdegrad og adressekontekstreiser med hvert bilde.",
-    "gallery.selectionLimit": "Vel opptil {limit} element om gongen.",
-    "web.photoCount": "Bilete og videoar: {count}",
-    "web.memberCount": "Medlemmer: {count}"
+    "mail.verification.valid": "Bruk koden éin gong før {expiresAt}."
   },
   "ny": {
     "deleteAccount.title": "Pemphani kuti akaunti ichotsedwe",
@@ -1765,14 +1275,7 @@
     "login.descCode": "Khodi yatumizidwa ku {email}",
     "login.emailLogin": "Lowetsani imelo yotsimikizira",
     "login.googleFailed": "Google kulowa kwalephera",
-    "mail.invite.button": "Onani",
-    "mail.invite.stats": "Zithunzi: {photoCount} · Mamembala: {memberCount}",
-    "mail.invite.description": "Sungani ndikusintha zithunzi zantchito zokha ndi Timeprint timu",
-    "mail.verification.valid": "Gwiritsani ntchito khodiyi kamodzi nthawi ya {expiresAt} isanafike.",
-    "home.feature.gps.desc": "Latitude, longitude, ndi ma adilesi amayenda ndi chithunzi chilichonse.",
-    "gallery.selectionLimit": "Sankhani zinthu zosapitirira {limit} pa nthawi imodzi.",
-    "web.photoCount": "Zithunzi ndi makanema: {count}",
-    "web.memberCount": "Mamembala: {count}"
+    "mail.verification.valid": "Gwiritsani ntchito khodiyi kamodzi nthawi ya {expiresAt} isanafike."
   },
   "om": {
     "deleteAccount.title": "Akka herregni haqamu gaafadhu",
@@ -1790,14 +1293,7 @@
     "login.descCode": "Koodii gara {email} ergame.",
     "login.emailLogin": "Galmee koodii mirkaneessa iimeelii",
     "login.googleFailed": "Google galmeen hin milkoofne",
-    "mail.invite.button": "Ilaaluu",
-    "mail.invite.stats": "Suuraawwan: {photoCount} · Miseensota: {memberCount}",
-    "mail.invite.description": "Suuraalee hojii ofumaan Timeprint teamspace waliin walitti qabuu fi qindeessuu",
-    "mail.verification.valid": "Koodii kana {expiresAt} dura al tokko fayyadami.",
-    "home.feature.gps.desc": "Latitude, longitude, fi haala teessoo teessoo tokkoon tokkoon suuraa wajjin imala sirrii.",
-    "gallery.selectionLimit": "Yeroo tokkotti hanga {limit} filadhu.",
-    "web.photoCount": "Suuraalee fi viidiyoowwan: {count}",
-    "web.memberCount": "Miseensota: {count}"
+    "mail.verification.valid": "Koodii kana {expiresAt} dura al tokko fayyadami."
   },
   "or": {
     "deleteAccount.title": "ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ପାଇଁ ଅନୁରୋଧ କରନ୍ତୁ",
@@ -1812,17 +1308,10 @@
     "legal.terms": "ସେବା ସର୍ତ୍ତାବଳୀ",
     "login.sendCode": "କୋଡ୍ ପଠାନ୍ତୁ",
     "login.sendingEmailCode": "ଇମେଲ୍ ଯାଞ୍ଚ କୋଡ୍ ପଠାଉଛି...",
-    "login.descCode": "କୋଡ୍ {email} କୁ ପଠାଯାଇଛି",
-    "login.emailLogin": "ଇମେଲ୍ ଯାଞ୍ଚ କୋଡ୍ ଲଗଇନ୍",
+    "login.descCode": "କୋଡ୍ {email} କୁ ପଠାଯାଇଛି |",
+    "login.emailLogin": "ଇମେଲ୍ ଯାଞ୍ଚ କୋଡ୍ ଲଗଇନ୍ |",
     "login.googleFailed": "Google ସାଇନ୍-ଇନ୍ ବିଫଳ ହେଲା",
-    "mail.invite.button": "ଦର୍ଶନ କରନ୍ତୁ",
-    "mail.invite.stats": "ଫଟୋ: {photoCount} · ସଦସ୍ୟ: {memberCount}",
-    "mail.invite.description": "Timeprint ଟିମ୍ ସ୍ପେସ୍ ସହିତ ସ୍ୱୟଂଚାଳିତ ଭାବରେ କାର୍ଯ୍ୟ ଫଟୋ ସଂଗ୍ରହ ଏବଂ ସଂଗଠିତ କରନ୍ତୁ",
-    "mail.verification.valid": "{expiresAt} ପୂର୍ବରୁ ଏହି କୋଡ୍ ଥରେ ବ୍ୟବହାର କରନ୍ତୁ।",
-    "home.feature.gps.desc": "ପ୍ରତ୍ୟେକ ଫଟୋ ସହିତ ସଠିକ୍ ଅକ୍ଷାଂଶ, ଦ୍ରାଘିମା, ଏବଂ ଠିକଣା ପ୍ରସଙ୍ଗ ଭ୍ରମଣ",
-    "gallery.selectionLimit": "ଥରକେ ସର୍ବାଧିକ {limit}ଟି ଆଇଟମ୍ ବାଛନ୍ତୁ।",
-    "web.photoCount": "ଫଟୋ ଓ ଭିଡିଓ: {count}",
-    "web.memberCount": "ସଦସ୍ୟ: {count}"
+    "mail.verification.valid": "{expiresAt} ପୂର୍ବରୁ ଏହି କୋଡ୍ ଥରେ ବ୍ୟବହାର କରନ୍ତୁ।"
   },
   "pa": {
     "deleteAccount.title": "ਅਕਾਊਂਟ ਮਿਟਾਉਣ ਦੀ ਬੇਨਤੀ ਕਰੋ",
@@ -1840,14 +1329,7 @@
     "login.descCode": "ਕੋਡ {email} ਨੂੰ ਭੇਜਿਆ ਗਿਆ",
     "login.emailLogin": "ਈਮੇਲ ਤਸਦੀਕ ਕੋਡ ਲਾਗਇਨ",
     "login.googleFailed": "Google ਸਾਈਨ-ਇਨ ਅਸਫਲ ਰਿਹਾ",
-    "mail.invite.button": "ਦੇਖੋ",
-    "mail.invite.stats": "ਫੋਟੋਆਂ: {photoCount} · ਮੈਂਬਰ: {memberCount}",
-    "mail.invite.description": "Timeprint ਟੀਮ ਸਪੇਸ ਦੇ ਨਾਲ ਆਪਣੇ ਆਪ ਕੰਮ ਦੀਆਂ ਫ਼ੋਟੋਆਂ ਇਕੱਠੀਆਂ ਅਤੇ ਵਿਵਸਥਿਤ ਕਰੋ",
-    "mail.verification.valid": "{expiresAt} ਤੋਂ ਪਹਿਲਾਂ ਇਹ ਕੋਡ ਇੱਕ ਵਾਰ ਵਰਤੋ।",
-    "home.feature.gps.desc": "ਹਰੇਕ ਫੋਟੋ ਦੇ ਨਾਲ ਸਹੀ ਵਿਥਕਾਰ, ਲੰਬਕਾਰ, ਅਤੇ ਪਤਾ ਸੰਦਰਭ ਯਾਤਰਾ।",
-    "gallery.selectionLimit": "ਇੱਕ ਵਾਰ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {limit} ਆਈਟਮਾਂ ਚੁਣੋ।",
-    "web.photoCount": "ਫੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ: {count}",
-    "web.memberCount": "ਮੈਂਬਰ: {count}"
+    "mail.verification.valid": "{expiresAt} ਤੋਂ ਪਹਿਲਾਂ ਇਹ ਕੋਡ ਇੱਕ ਵਾਰ ਵਰਤੋ।"
   },
   "pl": {
     "deleteAccount.title": "Poproś o usunięcie konta",
@@ -1865,14 +1347,7 @@
     "login.descCode": "Kod wysłany do {email}",
     "login.emailLogin": "Logowanie z kodem weryfikacyjnym e-mail",
     "login.googleFailed": "Google logowanie nie powiodło się",
-    "mail.invite.button": "Zobacz",
-    "mail.invite.stats": "Zdjęcia: {photoCount} · Członkowie: {memberCount}",
-    "mail.invite.description": "Zbieraj i organizuj zdjęcia służbowe automatycznie za pomocą obszaru zespołu Timeprint",
-    "mail.verification.valid": "Użyj kodu tylko raz przed {expiresAt}.",
-    "home.feature.gps.desc": "Dokładna szerokość i długość geograficzna oraz kontekst adresowy przy każdym zdjęciu.",
-    "gallery.selectionLimit": "Wybierz maksymalnie {limit} elementów naraz.",
-    "web.photoCount": "Zdjęcia i filmy: {count}",
-    "web.memberCount": "Członkowie: {count}"
+    "mail.verification.valid": "Użyj kodu tylko raz przed {expiresAt}."
   },
   "pl-PL": {
     "deleteAccount.title": "Poproś o usunięcie konta",
@@ -1890,14 +1365,7 @@
     "login.descCode": "Kod wysłany do {email}",
     "login.emailLogin": "Logowanie z kodem weryfikacyjnym e-mail",
     "login.googleFailed": "Google logowanie nie powiodło się",
-    "mail.invite.button": "Zobacz",
-    "mail.invite.stats": "Zdjęcia: {photoCount} · Członkowie: {memberCount}",
-    "mail.invite.description": "Zbieraj i organizuj zdjęcia służbowe automatycznie za pomocą obszaru zespołu Timeprint",
-    "mail.verification.valid": "Użyj kodu tylko raz przed {expiresAt}.",
-    "home.feature.gps.desc": "Dokładna szerokość i długość geograficzna oraz kontekst adresowy przy każdym zdjęciu.",
-    "gallery.selectionLimit": "Wybierz maksymalnie {limit} elementów naraz.",
-    "web.photoCount": "Zdjęcia i filmy: {count}",
-    "web.memberCount": "Członkowie: {count}"
+    "mail.verification.valid": "Użyj kodu tylko raz przed {expiresAt}."
   },
   "ps": {
     "deleteAccount.title": "د ګڼون د ړنګولو غوښتنه",
@@ -1915,14 +1383,7 @@
     "login.descCode": "کوډ {email} ته لیږل شوی",
     "login.emailLogin": "د بریښنالیک تصدیق کوډ ننوتل",
     "login.googleFailed": "Google ننوتل ناکام شول",
-    "mail.invite.button": "لید",
-    "mail.invite.stats": "عکسونه: {photoCount} · غړي: {memberCount}",
-    "mail.invite.description": "د کار عکسونه په اتوماتيک ډول د Timeprint ټیم سپیس سره راټول او تنظیم کړئ",
-    "mail.verification.valid": "دا کوډ له {expiresAt} مخکې یو ځل وکاروئ.",
-    "home.feature.gps.desc": "دقیق عرض البلد، عرض البلد، او د هر عکس سره د سفر شرایط.",
-    "gallery.selectionLimit": "په یو ځل تر {limit} پورې توکي وټاکئ.",
-    "web.photoCount": "انځورونه او ویډیوګانې: {count}",
-    "web.memberCount": "غړي: {count}"
+    "mail.verification.valid": "دا کوډ له {expiresAt} مخکې یو ځل وکاروئ."
   },
   "pt": {
     "deleteAccount.title": "Solicitar exclusão da conta",
@@ -1940,14 +1401,7 @@
     "login.descCode": "Código enviado para {email}",
     "login.emailLogin": "Login com código por e-mail",
     "login.googleFailed": "Falha no login com Google",
-    "mail.invite.button": "Ver",
-    "mail.invite.stats": "Fotos: {photoCount} · Membros: {memberCount}",
-    "mail.invite.description": "Colete e organize fotos de trabalho automaticamente com o Timeprint teamspace",
-    "mail.verification.valid": "Use o código uma única vez antes de {expiresAt}.",
-    "home.feature.gps.desc": "Latitude, longitude e endereço precisos são salvos com cada foto.",
-    "gallery.selectionLimit": "Selecione até {limit} itens por vez.",
-    "web.photoCount": "Fotos e vídeos: {count}",
-    "web.memberCount": "Membros: {count}"
+    "mail.verification.valid": "Use o código uma única vez antes de {expiresAt}."
   },
   "pt-PT": {
     "deleteAccount.title": "Pedir a eliminação da conta",
@@ -1965,14 +1419,7 @@
     "login.descCode": "Código enviado para {email}",
     "login.emailLogin": "Login com código de verificação de e-mail",
     "login.googleFailed": "Google login falhou",
-    "mail.invite.button": "Ver",
-    "mail.invite.stats": "Fotos: {photoCount} · Membros: {memberCount}",
-    "mail.invite.description": "Colete e organize fotos de trabalho automaticamente com o Timeprint teamspace",
-    "mail.verification.valid": "Utilize o código uma única vez antes de {expiresAt}.",
-    "home.feature.gps.desc": "Latitude, longitude e contexto de endereço precisos viajam com cada foto.",
-    "gallery.selectionLimit": "Selecione até {limit} itens de cada vez.",
-    "web.photoCount": "Fotos e vídeos: {count}",
-    "web.memberCount": "Membros: {count}"
+    "mail.verification.valid": "Utilize o código uma única vez antes de {expiresAt}."
   },
   "ro": {
     "deleteAccount.title": "Solicită ștergerea contului",
@@ -1990,14 +1437,7 @@
     "login.descCode": "Cod trimis la {email}",
     "login.emailLogin": "Autentificare cu cod e-mail",
     "login.googleFailed": "Autentificarea Google a eșuat",
-    "mail.invite.button": "Vezi",
-    "mail.invite.stats": "Fotografii: {photoCount} · Membri: {memberCount}",
-    "mail.invite.description": "Colectează și organizează automat fotografii de lucru cu Timeprint teamspace",
-    "mail.verification.valid": "Folosește codul o singură dată înainte de {expiresAt}.",
-    "home.feature.gps.desc": "Latitudinea, longitudinea și adresa exacte sunt salvate cu fiecare fotografie.",
-    "gallery.selectionLimit": "Selectează cel mult {limit} elemente odată.",
-    "web.photoCount": "Fotografii și videoclipuri: {count}",
-    "web.memberCount": "Membri: {count}"
+    "mail.verification.valid": "Folosește codul o singură dată înainte de {expiresAt}."
   },
   "ru": {
     "deleteAccount.title": "Запросить удаление аккаунта",
@@ -2015,14 +1455,7 @@
     "login.descCode": "Код отправлен на {email}",
     "login.emailLogin": "Вход по коду из email",
     "login.googleFailed": "Не удалось войти через Google",
-    "mail.invite.button": "Открыть",
-    "mail.invite.stats": "Фото: {photoCount} · Участники: {memberCount}",
-    "mail.invite.description": "Автоматически собирайте и упорядочивайте рабочие фотографии с Timeprint teamspace",
-    "mail.verification.valid": "Используйте код один раз до {expiresAt}.",
-    "home.feature.gps.desc": "Широта, долгота и адрес сохраняются вместе с фото.",
-    "gallery.selectionLimit": "Выбирайте не более {limit} объектов за раз.",
-    "web.photoCount": "Фото и видео: {count}",
-    "web.memberCount": "Участники: {count}"
+    "mail.verification.valid": "Используйте код один раз до {expiresAt}."
   },
   "rw": {
     "deleteAccount.title": "Saba ko konti isibwa",
@@ -2040,14 +1473,7 @@
     "login.descCode": "Kode yoherejwe kuri {email}",
     "login.emailLogin": "Imeri yo kugenzura imeri yinjira",
     "login.googleFailed": "Google kwinjira byatsinzwe",
-    "mail.invite.button": "Reba",
-    "mail.invite.stats": "Amafoto: {photoCount} · Abanyamuryango: {memberCount}",
-    "mail.invite.description": "Kusanya no gutunganya amafoto yakazi mu buryo bwikora hamwe na Timeprint ikibuga",
-    "mail.verification.valid": "Koresha iyi kode rimwe mbere ya {expiresAt}.",
-    "home.feature.gps.desc": "Uburinganire bwuzuye, uburebure, hamwe na aderesi yingendo hamwe na buri foto.",
-    "gallery.selectionLimit": "Hitamo ibintu bitarenze {limit} icyarimwe.",
-    "web.photoCount": "Amafoto na videwo: {count}",
-    "web.memberCount": "Abanyamuryango: {count}"
+    "mail.verification.valid": "Koresha iyi kode rimwe mbere ya {expiresAt}."
   },
   "si": {
     "deleteAccount.title": "ගිණුම මැකීමට ඉල්ලන්න",
@@ -2065,14 +1491,7 @@
     "login.descCode": "කේතය {email} වෙත යවන ලදී",
     "login.emailLogin": "විද්‍යුත් තැපෑල සත්‍යාපන කේත පිවිසුම",
     "login.googleFailed": "Google පුරනය වීම අසාර්ථක විය",
-    "mail.invite.button": "බලන්න",
-    "mail.invite.stats": "ඡායාරූප: {photoCount} · සාමාජිකයන්: {memberCount}",
-    "mail.invite.description": "Timeprint කණ්ඩායම් අවකාශය සමඟ ස්වයංක්‍රීයව වැඩ ඡායාරූප එකතු කර සංවිධානය කරන්න",
-    "mail.verification.valid": "මෙම කේතය {expiresAt} ට පෙර එක් වරක් භාවිත කරන්න.",
-    "home.feature.gps.desc": "සෑම ඡායාරූපයක් සමඟම නිශ්චිත අක්ෂාංශ, දේශාංශ සහ ලිපින සන්දර්භය ගමන් කරයි.",
-    "gallery.selectionLimit": "වරකට අයිතම {limit}ක් දක්වා තෝරන්න.",
-    "web.photoCount": "ඡායාරූප සහ වීඩියෝ: {count}",
-    "web.memberCount": "සාමාජිකයන්: {count}"
+    "mail.verification.valid": "මෙම කේතය {expiresAt} ට පෙර එක් වරක් භාවිත කරන්න."
   },
   "sk": {
     "deleteAccount.title": "Žiadosť o odstránenie účtu",
@@ -2090,14 +1509,7 @@
     "login.descCode": "Kód bol odoslaný na adresu {email}",
     "login.emailLogin": "Prihlasovací kód na overenie e-mailu",
     "login.googleFailed": "Google prihlásenie zlyhalo",
-    "mail.invite.button": "Zobraziť",
-    "mail.invite.stats": "Fotografie: {photoCount} · Členovia: {memberCount}",
-    "mail.invite.description": "Automaticky zbierajte a organizujte pracovné fotografie pomocou Timeprint tímového priestoru",
-    "mail.verification.valid": "Kód použite raz pred {expiresAt}.",
-    "home.feature.gps.desc": "Presný kontext zemepisnej šírky, dĺžky a adresy s každou fotografiou.",
-    "gallery.selectionLimit": "Vyberte najviac {limit} položiek naraz.",
-    "web.photoCount": "Fotografie a videá: {count}",
-    "web.memberCount": "Členovia: {count}"
+    "mail.verification.valid": "Kód použite raz pred {expiresAt}."
   },
   "sl": {
     "deleteAccount.title": "Zahtevaj izbris računa",
@@ -2115,14 +1527,7 @@
     "login.descCode": "Koda poslana na {email}",
     "login.emailLogin": "Prijava s kodo za preverjanje e-pošte",
     "login.googleFailed": "Google prijava ni uspela",
-    "mail.invite.button": "Pogled",
-    "mail.invite.stats": "Fotografije: {photoCount} · Člani: {memberCount}",
-    "mail.invite.description": "Z Timeprint teamspace samodejno zbirajte in organizirajte delovne fotografije",
-    "mail.verification.valid": "Kodo uporabite enkrat pred {expiresAt}.",
-    "home.feature.gps.desc": "Natančna zemljepisna širina, dolžina in kontekst naslova potujejo z vsako fotografijo.",
-    "gallery.selectionLimit": "Izberite največ {limit} elementov naenkrat.",
-    "web.photoCount": "Fotografije in videoposnetki: {count}",
-    "web.memberCount": "Člani: {count}"
+    "mail.verification.valid": "Kodo uporabite enkrat pred {expiresAt}."
   },
   "sn": {
     "deleteAccount.title": "Kumbira kuti akaundi idzimwe",
@@ -2140,14 +1545,7 @@
     "login.descCode": "Kodhi yakatumirwa ku{email}",
     "login.emailLogin": "Pinda nekodhi yeemail",
     "login.googleFailed": "Google kusaina kwakundikana",
-    "mail.invite.button": "Ona",
-    "mail.invite.stats": "Mifananidzo: {photoCount} · Nhengo: {memberCount}",
-    "mail.invite.description": "Unganidza nekuronga mafoto ebasa otomatiki ne Timeprint timu",
-    "mail.verification.valid": "Shandisa kodhi iyi kamwe chete nguva ya{expiresAt} isati yasvika.",
-    "home.feature.gps.desc": "Chaiyo latitude, longitudo, uye kero mamiriro famba nemufananidzo wega wega.",
-    "gallery.selectionLimit": "Sarudza zvinhu zvisingapfuuri {limit} panguva imwe chete.",
-    "web.photoCount": "Mifananidzo nemavhidhiyo: {count}",
-    "web.memberCount": "Nhengo: {count}"
+    "mail.verification.valid": "Shandisa kodhi iyi kamwe chete nguva ya{expiresAt} isati yasvika."
   },
   "so": {
     "deleteAccount.title": "Codso in akoonka la tirtiro",
@@ -2165,14 +1563,7 @@
     "login.descCode": "Koodhka loo diray {email}",
     "login.emailLogin": "Iimayl galitaanka summada xaqiijinta",
     "login.googleFailed": "Google soo gelid waa fashilantay",
-    "mail.invite.button": "Daawo",
-    "mail.invite.stats": "Sawirro: {photoCount} · Xubno: {memberCount}",
-    "mail.invite.description": "Uruuri oo u habbee sawirada shaqada si toos ah Timeprint meel kooxeed",
-    "mail.verification.valid": "Koodhkan isticmaal hal mar ka hor {expiresAt}.",
-    "home.feature.gps.desc": "Loolka saxda ah, Longitude, iyo cinwaanka macnaha guud waxay la socdaan sawir kasta.",
-    "gallery.selectionLimit": "Dooro ugu badnaan {limit} shay markiiba.",
-    "web.photoCount": "Sawirro iyo muuqaallo: {count}",
-    "web.memberCount": "Xubno: {count}"
+    "mail.verification.valid": "Koodhkan isticmaal hal mar ka hor {expiresAt}."
   },
   "sq": {
     "deleteAccount.title": "Kërko fshirjen e llogarisë",
@@ -2190,14 +1581,7 @@
     "login.descCode": "Kodi u dërgua në {email}",
     "login.emailLogin": "Identifikimi i kodit të verifikimit të emailit",
     "login.googleFailed": "Identifikimi i Google dështoi",
-    "mail.invite.button": "Shiko",
-    "mail.invite.stats": "Fotot: {photoCount} · Anëtarët: {memberCount}",
-    "mail.invite.description": "Mblidhni dhe organizoni automatikisht fotot e punës me hapësirën ekipore Timeprint",
-    "mail.verification.valid": "Përdoreni kodin një herë para {expiresAt}.",
-    "home.feature.gps.desc": "Udhëtimi i saktë i gjerësisë, gjatësisë dhe kontekstit të adresës me secilën foto.",
-    "gallery.selectionLimit": "Zgjidhni deri në {limit} artikuj njëherësh.",
-    "web.photoCount": "Foto dhe video: {count}",
-    "web.memberCount": "Anëtarët: {count}"
+    "mail.verification.valid": "Përdoreni kodin një herë para {expiresAt}."
   },
   "sr": {
     "deleteAccount.title": "Захтев за брисање налога",
@@ -2215,14 +1599,7 @@
     "login.descCode": "Код за верификацију је послат на {email}. Проверите е-пошту.",
     "login.emailLogin": "Е-маил код за пријаву",
     "login.googleFailed": "Пријава преко Google-а није успела",
-    "mail.invite.button": "Виев",
-    "mail.invite.stats": "Фотографије: {photoCount} · Чланови: {memberCount}",
-    "mail.invite.description": "Аутоматски прикупљајте и организујте радне фотографије помоћу Timeprint тимског простора",
-    "mail.verification.valid": "Искористите код једном пре {expiresAt}.",
-    "home.feature.gps.desc": "Са сваком фотографијом путује прецизна географска ширина, дужина и адреса.",
-    "gallery.selectionLimit": "Одаберите највише {limit} ставки одједном.",
-    "web.photoCount": "Фотографије и видео-снимци: {count}",
-    "web.memberCount": "Чланови: {count}"
+    "mail.verification.valid": "Искористите код једном пре {expiresAt}."
   },
   "st": {
     "deleteAccount.title": "Kopa ho hlakolwa ha ak’haonte",
@@ -2240,14 +1617,7 @@
     "login.descCode": "Khouto e rometsoe ho {email}",
     "login.emailLogin": "Ho kena ka khoutu ea netefatso ea lengolo-tsoibila",
     "login.googleFailed": "Google ho kena ho hlolehile",
-    "mail.invite.button": "Sheba",
-    "mail.invite.stats": "Dinepe: {photoCount} · Ditho: {memberCount}",
-    "mail.invite.description": "Bokella le ho hlophisa linepe tsa mosebetsi ka bo eona ka Timeprint sehlopha",
-    "mail.verification.valid": "Sebedisa khoutu ena hang feela pele ho {expiresAt}.",
-    "home.feature.gps.desc": "Maeto a nepahetseng a latitude, longitude, le aterese ka foto ka 'ngoe.",
-    "gallery.selectionLimit": "Kgetha dintho tse sa feteng {limit} ka nako.",
-    "web.photoCount": "Linepe le livideo: {count}",
-    "web.memberCount": "Ditho: {count}"
+    "mail.verification.valid": "Sebedisa khoutu ena hang feela pele ho {expiresAt}."
   },
   "sv": {
     "deleteAccount.title": "Begär att kontot tas bort",
@@ -2265,14 +1635,7 @@
     "login.descCode": "Kod skickad till {email}",
     "login.emailLogin": "Logga in med e-postverifieringskod",
     "login.googleFailed": "Google inloggning misslyckades",
-    "mail.invite.button": "Visa",
-    "mail.invite.stats": "Foton: {photoCount} · Medlemmar: {memberCount}",
-    "mail.invite.description": "Samla och organisera arbetsfoton automatiskt med Timeprint teamspace",
-    "mail.verification.valid": "Använd koden en gång före {expiresAt}.",
-    "home.feature.gps.desc": "Exakt latitud, longitud och adresskontextresor med varje foto.",
-    "gallery.selectionLimit": "Välj högst {limit} objekt åt gången.",
-    "web.photoCount": "Foton och videor: {count}",
-    "web.memberCount": "Medlemmar: {count}"
+    "mail.verification.valid": "Använd koden en gång före {expiresAt}."
   },
   "sv-SE": {
     "deleteAccount.title": "Begär att kontot tas bort",
@@ -2290,14 +1653,7 @@
     "login.descCode": "Kod skickad till {email}",
     "login.emailLogin": "Logga in med e-postverifieringskod",
     "login.googleFailed": "Google inloggning misslyckades",
-    "mail.invite.button": "Visa",
-    "mail.invite.stats": "Foton: {photoCount} · Medlemmar: {memberCount}",
-    "mail.invite.description": "Samla och organisera arbetsfoton automatiskt med Timeprint teamspace",
-    "mail.verification.valid": "Använd koden en gång före {expiresAt}.",
-    "home.feature.gps.desc": "Exakt latitud, longitud och adresskontextresor med varje foto.",
-    "gallery.selectionLimit": "Välj högst {limit} objekt åt gången.",
-    "web.photoCount": "Foton och videor: {count}",
-    "web.memberCount": "Medlemmar: {count}"
+    "mail.verification.valid": "Använd koden en gång före {expiresAt}."
   },
   "sw": {
     "deleteAccount.title": "Omba kufutwa kwa akaunti",
@@ -2315,14 +1671,7 @@
     "login.descCode": "Msimbo umetumwa kwa {email}",
     "login.emailLogin": "Kuingia kwa nambari ya uthibitishaji kwa barua pepe",
     "login.googleFailed": "Google kuingia kumeshindwa",
-    "mail.invite.button": "Tazama",
-    "mail.invite.stats": "Picha: {photoCount} · Wanachama: {memberCount}",
-    "mail.invite.description": "Kusanya na kupanga picha za kazi kiotomatiki ukitumia Timeprint nafasi ya timu",
-    "mail.verification.valid": "Tumia msimbo huu mara moja kabla ya {expiresAt}.",
-    "home.feature.gps.desc": "Usafiri sahihi wa latitudo, longitudo, na muktadha wa anwani kwa kila picha.",
-    "gallery.selectionLimit": "Chagua hadi vipengee {limit} kwa wakati mmoja.",
-    "web.photoCount": "Picha na video: {count}",
-    "web.memberCount": "Wanachama: {count}"
+    "mail.verification.valid": "Tumia msimbo huu mara moja kabla ya {expiresAt}."
   },
   "ta": {
     "deleteAccount.title": "கணக்கை நீக்கக் கோரவும்",
@@ -2340,14 +1689,7 @@
     "login.descCode": "{email} க்கு குறியீடு அனுப்பப்பட்டது",
     "login.emailLogin": "மின்னஞ்சல் சரிபார்ப்புக் குறியீடு உள்நுழைவு",
     "login.googleFailed": "Google உள்நுழைவு தோல்வியடைந்தது",
-    "mail.invite.button": "காண்க",
-    "mail.invite.stats": "புகைப்படங்கள்: {photoCount} · உறுப்பினர்கள்: {memberCount}",
-    "mail.invite.description": "Timeprint டீம்ஸ்பேஸ் மூலம் பணிப் புகைப்படங்களைத் தானாகவே சேகரித்து ஒழுங்கமைக்கவும்",
-    "mail.verification.valid": "இந்தக் குறியீட்டை {expiresAt} க்கு முன் ஒருமுறை பயன்படுத்தவும்.",
-    "home.feature.gps.desc": "ஒவ்வொரு புகைப்படத்துடனும் துல்லியமான அட்சரேகை, தீர்க்கரேகை மற்றும் முகவரி சூழல் பயணம்.",
-    "gallery.selectionLimit": "ஒரு முறைக்கு அதிகபட்சம் {limit} உருப்படிகளைத் தேர்ந்தெடுக்கவும்.",
-    "web.photoCount": "படங்கள் மற்றும் காணொளிகள்: {count}",
-    "web.memberCount": "உறுப்பினர்கள்: {count}"
+    "mail.verification.valid": "இந்தக் குறியீட்டை {expiresAt} க்கு முன் ஒருமுறை பயன்படுத்தவும்."
   },
   "te": {
     "deleteAccount.title": "ఖాతా తొలగింపును అభ్యర్థించండి",
@@ -2365,14 +1707,7 @@
     "login.descCode": "కోడ్ {email}కి పంపబడింది",
     "login.emailLogin": "ఇమెయిల్ ధృవీకరణ కోడ్ లాగిన్",
     "login.googleFailed": "Google సైన్-ఇన్ విఫలమైంది",
-    "mail.invite.button": "చూడండి",
-    "mail.invite.stats": "ఫోటోలు: {photoCount} · సభ్యులు: {memberCount}",
-    "mail.invite.description": "Timeprint టీమ్‌స్పేస్‌తో పని ఫోటోలను స్వయంచాలకంగా సేకరించి, నిర్వహించండి",
-    "mail.verification.valid": "ఈ కోడ్‌ను {expiresAt} లోపు ఒకసారి ఉపయోగించండి.",
-    "home.feature.gps.desc": "ప్రతి ఫోటోతో ఖచ్చితమైన అక్షాంశం, రేఖాంశం మరియు చిరునామా సందర్భం ప్రయాణం.",
-    "gallery.selectionLimit": "ఒకేసారి గరిష్ఠంగా {limit} అంశాలను ఎంచుకోండి.",
-    "web.photoCount": "ఫోటోలు, వీడియోలు: {count}",
-    "web.memberCount": "సభ్యులు: {count}"
+    "mail.verification.valid": "ఈ కోడ్‌ను {expiresAt} లోపు ఒకసారి ఉపయోగించండి."
   },
   "tg": {
     "deleteAccount.title": "Дархости нест кардани ҳисоб",
@@ -2390,14 +1725,7 @@
     "login.descCode": "Рамз ба {email} фиристода шуд",
     "login.emailLogin": "Воридшавӣ рамзи тасдиқи почтаи электронӣ",
     "login.googleFailed": "Google воридшавӣ ноком шуд",
-    "mail.invite.button": "Намоиш",
-    "mail.invite.stats": "Суратҳо: {photoCount} · Аъзоён: {memberCount}",
-    "mail.invite.description": "Аксҳои корро ба таври худкор бо Timeprint фазои дастаҷамъ кунед ва ташкил кунед",
-    "mail.verification.valid": "Рамзро як бор то {expiresAt} истифода баред.",
-    "home.feature.gps.desc": "Бо ҳар як акс сайри дақиқи арз, тулӣ ва суроғаи контекст.",
-    "gallery.selectionLimit": "Ҳар дафъа то {limit} мавридро интихоб кунед.",
-    "web.photoCount": "Аксҳо ва видеоҳо: {count}",
-    "web.memberCount": "Аъзоён: {count}"
+    "mail.verification.valid": "Рамзро як бор то {expiresAt} истифода баред."
   },
   "th": {
     "deleteAccount.title": "ขอลบบัญชี",
@@ -2415,14 +1743,7 @@
     "login.descCode": "ส่งรหัสไปที่ {email} แล้ว",
     "login.emailLogin": "เข้าสู่ระบบด้วยรหัสอีเมล",
     "login.googleFailed": "เข้าสู่ระบบ Google ไม่สำเร็จ",
-    "mail.invite.button": "ดู",
-    "mail.invite.stats": "รูปภาพ: {photoCount} · สมาชิก: {memberCount}",
-    "mail.invite.description": "รวบรวมและจัดระเบียบภาพถ่ายงานโดยอัตโนมัติด้วย Timeprint teamspace",
-    "mail.verification.valid": "ใช้รหัสนี้ได้ครั้งเดียวก่อน {expiresAt}",
-    "home.feature.gps.desc": "ละติจูด ลองจิจูด และที่อยู่ที่แม่นยำถูกบันทึกไปกับทุกภาพ",
-    "gallery.selectionLimit": "เลือกได้ครั้งละไม่เกิน {limit} รายการ",
-    "web.photoCount": "รูปและวิดีโอ: {count}",
-    "web.memberCount": "สมาชิก: {count}"
+    "mail.verification.valid": "ใช้รหัสนี้ได้ครั้งเดียวก่อน {expiresAt}"
   },
   "ti": {
     "deleteAccount.title": "መለያ ክድምሰስ ምሕታት",
@@ -2440,14 +1761,7 @@
     "login.descCode": "ናብ {email} ዝተላእከ ኮድ",
     "login.emailLogin": "ናይ ኢመይል ምርግጋጽ ኮድ መእተዊ",
     "login.googleFailed": "Google ምእታው ኣይተዓወተን",
-    "mail.invite.button": "ርእይቶ",
-    "mail.invite.stats": "ስእልታት: {photoCount} · ኣባላት: {memberCount}",
-    "mail.invite.description": "ናይ ስራሕ ስእልታት ብኣውቶማቲክ ብ Timeprint teamspace ኣኪብካ ምውዳብ",
-    "mail.verification.valid": "ነዚ ኮድ ቅድሚ {expiresAt} ሓንሳብ ተጠቐሙሉ።",
-    "home.feature.gps.desc": "ልክዕ ላቲቱድ፡ ሎንጊቱድን ኣድራሻ ዓውደ-ጽሑፍን ምስ ነፍሲ ወከፍ ስእሊ ይጓዓዝ።",
-    "gallery.selectionLimit": "ኣብ ሓደ እዋን ክሳብ {limit} ኣቕሑ ምረጹ።",
-    "web.photoCount": "ስእልታትን ቪድዮታትን: {count}",
-    "web.memberCount": "ኣባላት: {count}"
+    "mail.verification.valid": "ነዚ ኮድ ቅድሚ {expiresAt} ሓንሳብ ተጠቐሙሉ።"
   },
   "tk": {
     "deleteAccount.title": "Hasaby pozmagy haýyş et",
@@ -2465,14 +1779,7 @@
     "login.descCode": "Kod {email} iberildi",
     "login.emailLogin": "E-poçta tassyklama kody giriş",
     "login.googleFailed": "Google giriş şowsuz",
-    "mail.invite.button": "Gör",
-    "mail.invite.stats": "Suratlar: {photoCount} · Agzalar: {memberCount}",
-    "mail.invite.description": "Iş suratlaryny Timeprint topar meýdançasy bilen awtomatiki ýygnaň we tertipläň",
-    "mail.verification.valid": "Kody {expiresAt} çenli bir gezek ulanyň.",
-    "home.feature.gps.desc": "Her surat bilen takyk giňişlik, uzynlyk we salgy kontekst syýahaty.",
-    "gallery.selectionLimit": "Bir gezekde iň köp {limit} zat saýlaň.",
-    "web.photoCount": "Suratlar we wideolar: {count}",
-    "web.memberCount": "Agzalar: {count}"
+    "mail.verification.valid": "Kody {expiresAt} çenli bir gezek ulanyň."
   },
   "tr": {
     "deleteAccount.title": "Hesap silme talebi",
@@ -2490,14 +1797,7 @@
     "login.descCode": "Kod {email} adresine gönderildi",
     "login.emailLogin": "E-posta doğrulama kodu girişi",
     "login.googleFailed": "Google oturum açma başarısız oldu",
-    "mail.invite.button": "Görüntüle",
-    "mail.invite.stats": "Fotoğraflar: {photoCount} · Üyeler: {memberCount}",
-    "mail.invite.description": "Timeprint ekip alanıyla çalışma fotoğraflarını otomatik olarak toplayın ve düzenleyin",
-    "mail.verification.valid": "Kodu {expiresAt} öncesinde bir kez kullanın.",
-    "home.feature.gps.desc": "Her fotoğrafla birlikte hassas enlem, boylam ve adres bağlamı seyahati.",
-    "gallery.selectionLimit": "Bir seferde en fazla {limit} öğe seçin.",
-    "web.photoCount": "Fotoğraflar ve videolar: {count}",
-    "web.memberCount": "Üyeler: {count}"
+    "mail.verification.valid": "Kodu {expiresAt} öncesinde bir kez kullanın."
   },
   "uk": {
     "deleteAccount.title": "Запит на видалення облікового запису",
@@ -2515,14 +1815,7 @@
     "login.descCode": "Код надіслано на {email}",
     "login.emailLogin": "Вхід за кодом з email",
     "login.googleFailed": "Не вдалося увійти через Google",
-    "mail.invite.button": "Открыть",
-    "mail.invite.stats": "Фото: {photoCount} · Учасники: {memberCount}",
-    "mail.invite.description": "Автоматически собирайте и упорядочивайте рабочие фотографии с Timeprint teamspace",
-    "mail.verification.valid": "Скористайтеся кодом один раз до {expiresAt}.",
-    "home.feature.gps.desc": "Точні широта, довгота та адреса зберігаються разом із кожним фото.",
-    "gallery.selectionLimit": "Виберіть не більше ніж {limit} елементів за раз.",
-    "web.photoCount": "Фото та відео: {count}",
-    "web.memberCount": "Учасники: {count}"
+    "mail.verification.valid": "Скористайтеся кодом один раз до {expiresAt}."
   },
   "ur": {
     "deleteAccount.title": "اکاؤنٹ حذف کرنے کی درخواست",
@@ -2540,14 +1833,7 @@
     "login.descCode": "کوڈ {email} کو بھیجا گیا",
     "login.emailLogin": "ای میل تصدیقی کوڈ لاگ ان",
     "login.googleFailed": "Google سائن ان ناکام ہو گیا۔",
-    "mail.invite.button": "دیکھیں",
-    "mail.invite.stats": "تصاویر: {photoCount} · اراکین: {memberCount}",
-    "mail.invite.description": "Timeprint ٹیم اسپیس کے ساتھ کام کی تصاویر خود بخود جمع اور منظم کریں۔",
-    "mail.verification.valid": "{expiresAt} سے پہلے یہ کوڈ ایک بار استعمال کریں۔",
-    "home.feature.gps.desc": "ہر تصویر کے ساتھ درست عرض بلد، طول البلد، اور ایڈریس سیاق و سباق کا سفر۔",
-    "gallery.selectionLimit": "ایک وقت میں زیادہ سے زیادہ {limit} آئٹمز منتخب کریں۔",
-    "web.photoCount": "تصاویر اور ویڈیوز: {count}",
-    "web.memberCount": "اراکین: {count}"
+    "mail.verification.valid": "{expiresAt} سے پہلے یہ کوڈ ایک بار استعمال کریں۔"
   },
   "uz": {
     "deleteAccount.title": "Hisobni oʻchirishni soʻrash",
@@ -2565,14 +1851,7 @@
     "login.descCode": "Kod {email} manziliga yuborildi",
     "login.emailLogin": "E-pochta orqali kirishni tasdiqlash kodi",
     "login.googleFailed": "Google tizimga kirish amalga oshmadi",
-    "mail.invite.button": "Ko'rish",
-    "mail.invite.stats": "Fotolar: {photoCount} · A’zolar: {memberCount}",
-    "mail.invite.description": "Timeprint teamspace yordamida ish rasmlarini avtomatik ravishda yig'ing va tartibga soling",
-    "mail.verification.valid": "Kodni {expiresAt} gacha bir marta ishlating.",
-    "home.feature.gps.desc": "Har bir fotosurat bilan aniq kenglik, uzunlik va manzil kontekstida sayohat.",
-    "gallery.selectionLimit": "Bir martada koʻpi bilan {limit} ta element tanlang.",
-    "web.photoCount": "Rasmlar va videolar: {count}",
-    "web.memberCount": "A’zolar: {count}"
+    "mail.verification.valid": "Kodni {expiresAt} gacha bir marta ishlating."
   },
   "vi": {
     "deleteAccount.title": "Yêu cầu xóa tài khoản",
@@ -2590,14 +1869,7 @@
     "login.descCode": "Đã gửi mã đến {email}",
     "login.emailLogin": "Đăng nhập bằng mã email",
     "login.googleFailed": "Đăng nhập Google thất bại",
-    "mail.invite.button": "Xem",
-    "mail.invite.stats": "Ảnh: {photoCount} · Thành viên: {memberCount}",
-    "mail.invite.description": "Tự động thu thập và sắp xếp ảnh công việc với Timeprint teamspace",
-    "mail.verification.valid": "Dùng mã này một lần trước {expiresAt}.",
-    "home.feature.gps.desc": "Vĩ độ, kinh độ và địa chỉ chính xác được lưu cùng từng ảnh.",
-    "gallery.selectionLimit": "Mỗi lần chọn tối đa {limit} mục.",
-    "web.photoCount": "Ảnh và video: {count}",
-    "web.memberCount": "Thành viên: {count}"
+    "mail.verification.valid": "Dùng mã này một lần trước {expiresAt}."
   },
   "xh": {
     "deleteAccount.title": "Cela ukucinywa kweakhawunti",
@@ -2615,14 +1887,7 @@
     "login.descCode": "Ikhowudi ithunyelwe ku {email}",
     "login.emailLogin": "Ikhowudi yokungena nge-imeyile",
     "login.googleFailed": "Google ukungena akuphumelelanga",
-    "mail.invite.button": "Jonga",
-    "mail.invite.stats": "Iifoto: {photoCount} · Amalungu: {memberCount}",
-    "mail.invite.description": "Qokelela kwaye ulungelelanise iifoto zomsebenzi ngokuzenzekelayo nge Timeprint indawo yeqela",
-    "mail.verification.valid": "Sebenzisa le khowudi kube kanye ngaphambi ko-{expiresAt}.",
-    "home.feature.gps.desc": "Isibanzi esichanekileyo, ubude, kunye nedilesi yokuhamba ngefoto nganye.",
-    "gallery.selectionLimit": "Khetha izinto ezingadlulanga ku-{limit} ngexesha.",
-    "web.photoCount": "Iifoto neevidiyo: {count}",
-    "web.memberCount": "Amalungu: {count}"
+    "mail.verification.valid": "Sebenzisa le khowudi kube kanye ngaphambi ko-{expiresAt}."
   },
   "yi": {
     "deleteAccount.title": "בעטן אויסצומעקן דעם חשבון",
@@ -2640,14 +1905,7 @@
     "login.descCode": "קאָד געשיקט צו {email}",
     "login.emailLogin": "בליצפּאָסט וועראַפאַקיישאַן קאָד לאָגין",
     "login.googleFailed": "Google צייכן אין ניט אַנדערש",
-    "mail.invite.button": "View",
-    "mail.invite.stats": "פֿאָטאָס: {photoCount} · מיטגלידער: {memberCount}",
-    "mail.invite.description": "קלייַבן און אָרגאַניזירן אַרבעט פאָטאָס אויטאָמאַטיש מיט Timeprint טעאַמספּאַסע",
-    "mail.verification.valid": "ניצט דעם קאָד איין מאָל פֿאַר {expiresAt}.",
-    "home.feature.gps.desc": "גענוי ברייט, לאַנדזשאַטוד און אַדרעס קאָנטעקסט אַרומפאָרן מיט יעדער פאָטאָ.",
-    "gallery.selectionLimit": "קלײַבט אויס ביז {limit} איינסן אויף איין מאָל.",
-    "web.photoCount": "פֿאָטאָס און ווידעאָס: {count}",
-    "web.memberCount": "מיטגלידער: {count}"
+    "mail.verification.valid": "ניצט דעם קאָד איין מאָל פֿאַר {expiresAt}."
   },
   "yo": {
     "deleteAccount.title": "Béèrè pé kí a pa àkọọ́lẹ̀ rẹ́ rẹ́",
@@ -2665,14 +1923,7 @@
     "login.descCode": "Ti fi koodu ranṣẹ si {email}",
     "login.emailLogin": "Imeeli ijerisi koodu wiwọle",
     "login.googleFailed": "Iwọle Google kuna",
-    "mail.invite.button": "Wo",
-    "mail.invite.stats": "Àwọn fọ́tò: {photoCount} · Àwọn ọmọ ẹgbẹ́: {memberCount}",
-    "mail.invite.description": "Gba ati ṣeto awọn fọto iṣẹ laifọwọyi pẹlu aaye ẹgbẹ Timeprint",
-    "mail.verification.valid": "Lo kóòdù yìí lẹ́ẹ̀kan ṣáájú {expiresAt}.",
-    "home.feature.gps.desc": "Ila titọ, gigun, ati ọrọ ayika adirẹsi rin pẹlu fọto kọọkan.",
-    "gallery.selectionLimit": "Yan ohun tí kò ju {limit} lọ lẹ́ẹ̀kan.",
-    "web.photoCount": "Fọ́tò àti fídíò: {count}",
-    "web.memberCount": "Àwọn ọmọ ẹgbẹ́: {count}"
+    "mail.verification.valid": "Lo kóòdù yìí lẹ́ẹ̀kan ṣáájú {expiresAt}."
   },
   "zh-HK": {
     "deleteAccount.title": "申請刪除帳戶",
@@ -2690,14 +1941,7 @@
     "login.descCode": "代碼發送至 {email}",
     "login.emailLogin": "郵箱驗證碼登入",
     "login.googleFailed": "Google 登入失敗",
-    "mail.invite.button": "查看",
-    "mail.invite.stats": "相片：{photoCount} · 成員：{memberCount}",
-    "mail.invite.description": "使用 Timeprint teamspace 自動收集和整理工作照片",
-    "mail.verification.valid": "驗證碼只可使用一次，請於 {expiresAt} 前使用。",
-    "home.feature.gps.desc": "每張照片都包含精確的緯度、經度和地址背景。",
-    "gallery.selectionLimit": "每次最多選取 {limit} 項，請分批選取。",
-    "web.photoCount": "相片和影片：{count}",
-    "web.memberCount": "成員：{count}"
+    "mail.verification.valid": "驗證碼只可使用一次，請於 {expiresAt} 前使用。"
   },
   "zh-Hans": {
     "deleteAccount.title": "申请删除账号",
@@ -2715,14 +1959,7 @@
     "login.descCode": "验证码已发送至 {email}",
     "login.emailLogin": "邮箱验证码登陆",
     "login.googleFailed": "Google 登录失败",
-    "mail.invite.button": "查看",
-    "mail.invite.stats": "照片：{photoCount} · 成员：{memberCount}",
-    "mail.invite.description": "使用 Timeprint teamspace 自动收集和整理工作照片",
-    "mail.verification.valid": "验证码仅限使用一次，请在 {expiresAt} 前使用。",
-    "home.feature.gps.desc": "精确经纬度、地址和现场信息随照片一起保存。",
-    "gallery.selectionLimit": "每次最多选择 {limit} 项，请分批选择。",
-    "web.photoCount": "照片和视频：{count}",
-    "web.memberCount": "成员：{count}"
+    "mail.verification.valid": "验证码仅限使用一次，请在 {expiresAt} 前使用。"
   },
   "zh-Hant": {
     "deleteAccount.title": "申請刪除帳號",
@@ -2740,14 +1977,7 @@
     "login.descCode": "驗證碼已傳送至 {email}",
     "login.emailLogin": "電子郵件驗證碼登入",
     "login.googleFailed": "Google 登入失敗",
-    "mail.invite.button": "查看",
-    "mail.invite.stats": "照片：{photoCount} · 成員：{memberCount}",
-    "mail.invite.description": "使用 Timeprint teamspace 自動收集和整理工作照片",
-    "mail.verification.valid": "驗證碼僅限使用一次，請在 {expiresAt} 前使用。",
-    "home.feature.gps.desc": "精確經緯度、地址和現場資訊會隨照片保存。",
-    "gallery.selectionLimit": "每次最多選取 {limit} 項，請分批選取。",
-    "web.photoCount": "照片和影片：{count}",
-    "web.memberCount": "成員：{count}"
+    "mail.verification.valid": "驗證碼僅限使用一次，請在 {expiresAt} 前使用。"
   },
   "zu": {
     "deleteAccount.title": "Cela ukususwa kwe-akhawunti",
@@ -2765,14 +1995,7 @@
     "login.descCode": "Ikhodi ithunyelwe ku-{email}",
     "login.emailLogin": "Ngena ngekhodi ye-imeyili",
     "login.googleFailed": "Ukungena nge-Google kwehlulekile",
-    "mail.invite.button": "Buka",
-    "mail.invite.stats": "Izithombe: {photoCount} · Amalungu: {memberCount}",
-    "mail.invite.description": "Qoqa futhi uhlele izithombe zomsebenzi ngokuzenzakalelayo nge-Timeprint teamspace",
-    "mail.verification.valid": "Sebenzisa le khodi kanye ngaphambi kuka-{expiresAt}.",
-    "home.feature.gps.desc": "Ububanzi, ubude bendawo nekheli kugcinwa nesithombe ngasinye.",
-    "gallery.selectionLimit": "Khetha izinto ezingadluli ku-{limit} ngesikhathi.",
-    "web.photoCount": "Izithombe namavidiyo: {count}",
-    "web.memberCount": "Amalungu: {count}"
+    "mail.verification.valid": "Sebenzisa le khodi kanye ngaphambi kuka-{expiresAt}."
   },
   "zu-ZA": {
     "deleteAccount.title": "Cela ukususwa kwe-akhawunti",
@@ -2790,13 +2013,6 @@
     "login.descCode": "Ikhodi ithunyelwe ku-{email}",
     "login.emailLogin": "Ukungena ngemvume ngekhodi yokuqinisekisa i-imeyili",
     "login.googleFailed": "Google ukungena ngemvume kwehlulekile",
-    "mail.invite.button": "Buka",
-    "mail.invite.stats": "Izithombe: {photoCount} · Amalungu: {memberCount}",
-    "mail.invite.description": "Qoqa futhi uhlele izithombe zomsebenzi ngokuzenzakalelayo nge-Timeprint yeqembu",
-    "mail.verification.valid": "Sebenzisa le khodi kanye ngaphambi kuka-{expiresAt}.",
-    "home.feature.gps.desc": "I-latitude enembile, i-longitude, nohambo lokuqukethwe kwekheli ngesithombe ngasinye.",
-    "gallery.selectionLimit": "Khetha izinto ezingadluli ku-{limit} ngesikhathi.",
-    "web.photoCount": "Izithombe namavidiyo: {count}",
-    "web.memberCount": "Amalungu: {count}"
+    "mail.verification.valid": "Sebenzisa le khodi kanye ngaphambi kuka-{expiresAt}."
   }
 }

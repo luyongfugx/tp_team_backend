@@ -157,14 +157,14 @@ export async function sendVerificationEmail(email: string, code: string, locale:
   return sendLoggedMail({ to: email, ...verificationMail(code, expiresAt, locale) })
 }
 
-export function teamInviteMail({
+export async function sendTeamInviteEmail({
   email,
   groupName,
   inviterName,
   inviteCode,
   memberCount,
   photoCount,
-  locale: language = "zh-Hans",
+  locale = "zh-Hans",
 }: {
   email: string
   groupName: string
@@ -174,14 +174,6 @@ export function teamInviteMail({
   photoCount: number
   locale?: AppLocale | string
 }) {
-  const locale = resolveLocale(language)
-  const direction = isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"
-  const name = (value: string) => {
-    const clean = value.replace(/[\r\n]+/g, " ")
-    return direction === "rtl" ? `\u2068${clean}\u2069` : clean
-  }
-  inviterName = name(inviterName)
-  groupName = name(groupName)
   const link = inviteLink(inviteCode)
   const escapedGroupName = escapeHtml(groupName)
   const content = t(locale, "mail.invite.text", { inviterName, groupName, link })
@@ -190,12 +182,12 @@ export function teamInviteMail({
   const button = t(locale, "mail.invite.button")
   const stats = t(locale, "mail.invite.stats", { memberCount, photoCount })
 
-  return {
+  return sendLoggedMail({
     to: email,
     subject: t(locale, "mail.invite.subject", { inviterName, groupName }),
-    text: `${content}\n\n${stats}`,
+    text: content,
     html: `
-      <div lang="${locale}" dir="${direction}" style="margin: 0; padding: 0; background: #f6f7f9; overflow-wrap: anywhere;">
+      <div style="margin: 0; padding: 0; background: #f6f7f9;">
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 40px 18px;">
           <div style="background: #ffffff; border: 1px solid #edf0f3; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);">
             <div style="padding: 34px 32px 28px;">
@@ -215,7 +207,7 @@ export function teamInviteMail({
               <p style="color: #5f6368; font-size: 21px; line-height: 1.5; margin: 0 0 34px;">
                 ${escapeHtml(description)}
               </p>
-              <a href="${escapeHtml(link)}" style="display: block; background: #1f456d; color: #ffffff; text-decoration: none; text-align: center; font-size: 21px; font-weight: 700; padding: 17px 22px; border-radius: 10px;">
+              <a href="${link}" style="display: block; background: #1f456d; color: #ffffff; text-decoration: none; text-align: center; font-size: 21px; font-weight: 700; padding: 17px 22px; border-radius: 10px;">
                 ${escapeHtml(button)}
               </a>
             </div>
@@ -245,9 +237,5 @@ export function teamInviteMail({
         contentType: "image/png",
       },
     ],
-  }
-}
-
-export async function sendTeamInviteEmail(options: Parameters<typeof teamInviteMail>[0]) {
-  return sendLoggedMail(teamInviteMail(options))
+  })
 }

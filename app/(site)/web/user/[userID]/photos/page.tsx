@@ -1,4 +1,3 @@
-import { headers } from "next/headers"
 import { verifiedShareAttribution } from "@/lib/web/share-attribution"
 import { loadTeamspaceTranslations } from "@/lib/teamspace/translations"
 import { notFound } from "next/navigation"
@@ -20,7 +19,7 @@ export default async function UserPhotosPage({
   const { userID } = await params
   if (!userID || userID.length > 100) notFound()
   const query = await searchParams
-  const locale = resolveLocale(firstParam(query.lang) || firstParam(query.locale) || firstParam(query.language) || (await headers()).get("accept-language") || "en")
+  const locale = resolveLocale(firstParam(query.lang) || firstParam(query.locale) || firstParam(query.language))
   const { user, days, photoCount, snapshot } = await getUserGallery(userID, locale)
   if (!user) notFound()
 

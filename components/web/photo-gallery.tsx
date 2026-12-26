@@ -20,7 +20,6 @@ import {
   SlidersHorizontal,
   CopyPlus,
 } from "lucide-react";
-import { t as publicText } from "@/lib/i18n";
 import { viewerToken } from "@/lib/web/viewer-auth";
 import { CopyPhotosDialog, type CopyTargets } from "./copy-photos-dialog";
 import { GalleryFiltersPanel, filterChips } from "./gallery-filters";
@@ -404,17 +403,6 @@ export function WebPhotoGallery({
     expectedCount: exportCount,
   });
   const maxExport = 200;
-  const [linkOpen, setLinkOpen] = useState(false);
-  const linkScope = wt(scope.kind === "team" ? "shareTeamScope" : scope.kind === "project" ? "shareProjectScope" : "shareMemberScope");
-  async function copyGalleryLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setNotice(t("copied"));
-    } catch {
-      setNotice(t("copyFailed"));
-    }
-    setLinkOpen(false);
-  }
   useEffect(() => {
     const read = () => {
       const q = new URLSearchParams(window.location.search);
@@ -525,14 +513,8 @@ export function WebPhotoGallery({
           day,
         }),
       });
-      const { ids, error } = await r.json();
-      if (!r.ok || !Array.isArray(ids)) {
-        if (r.status === 400 && error === "SELECTION_LIMIT") {
-          setNotice(t("selectionLimit"));
-          return;
-        }
-        throw Error();
-      }
+      if (!r.ok) throw Error();
+      const { ids } = await r.json();
       if (
         identity !== filterIdentity.current ||
         epoch !== selectionEpoch.current ||
@@ -545,7 +527,7 @@ export function WebPhotoGallery({
         setExportFormat(download);
       } else choose(ids, checked, false);
     } catch {
-      setNotice(wt("error"));
+      setNotice(t("selectionLimit"));
     }
   }
   function openPhoto(id: string) {
@@ -785,7 +767,14 @@ export function WebPhotoGallery({
             </button>
             <button
               className="share-copy"
-              onClick={() => setLinkOpen(true)}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(window.location.href);
+                  setNotice(t("copied"));
+                } catch {
+                  setNotice(t("copyFailed"));
+                }
+              }}
             >
               <Link2 size={17} />
               {t("link")}
@@ -1183,7 +1172,6 @@ export function WebPhotoGallery({
         !active &&
         !exportFormat &&
         !exportMenu &&
-        !linkOpen &&
         !copyRequest &&
         !filtersOpen && (
           <div className="share-selection">
@@ -1239,22 +1227,6 @@ export function WebPhotoGallery({
           tz="UTC"
           captureTimeText={active.timeText}
         />
-      )}
-      {linkOpen && (
-        <WorkspaceDialog className="share-export-dialog" label={wt("shareLink")} onClose={() => setLinkOpen(false)}>
-          <header>
-            <h2>{wt("shareLink")}</h2>
-            <button aria-label={t("close")} onClick={() => setLinkOpen(false)}><X /></button>
-          </header>
-          <div className="share-export-body">
-            <p>{linkScope}</p>
-            <p>{wt("shareUnfiltered")}</p>
-          </div>
-          <footer>
-            <button onClick={() => setLinkOpen(false)}>{t("cancel")}</button>
-            <button className="share-primary" onClick={copyGalleryLink}>{t("link")}</button>
-          </footer>
-        </WorkspaceDialog>
       )}
       {exportMenu && (
         <WorkspaceDialog
@@ -1344,13 +1316,10 @@ export function WebPhotoGallery({
               <strong>{exportCount}</strong>
               <span>{t("count")}</span>
             </div>
-            {exportFormat === "xlsx" && <>
-              <p>{t("excelImagesHint")}</p>
-              <p>{linkScope} {wt("shareUnfiltered")}</p>
-            </>}
-            {(exportCount > maxExport || exportFormat === "print") && (
-              <p className={exportCount > maxExport ? "share-error" : undefined} role="status">
-                {publicText(currentLocale, "gallery.selectionLimit", { limit: maxExport })}
+            {exportFormat === "xlsx" && <p>{t("excelImagesHint")}</p>}
+            {exportCount > maxExport && (
+              <p className="share-error">
+                {t("exportRange")}: {maxExport} {t("count")}
               </p>
             )}
           </div>
