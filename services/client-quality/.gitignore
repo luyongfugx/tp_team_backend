@@ -1,0 +1,7 @@
+data/
+.client-quality-secrets-v1
+.env*
+*.db*
+*.sqlite*
+*.log
+node_modules/

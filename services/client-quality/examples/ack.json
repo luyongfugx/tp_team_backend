@@ -1,0 +1,29 @@
+{
+  "batch_id": "728ffc3f-b5bf-4427-b0c9-745749d6b19e",
+  "results": [
+    {
+      "event_id": "82db2a6f-3a04-4701-a973-670ca55f2aeb",
+      "status": "accepted"
+    },
+    {
+      "event_id": "4ddca9cb-555f-4b8d-a18a-cbeec536b230",
+      "status": "accepted"
+    },
+    {
+      "event_id": "6dd50c72-0fba-4195-af46-cb4493acd22b",
+      "status": "accepted"
+    },
+    {
+      "event_id": "fd858ce0-4281-4cc0-ba88-e1868ac0e41f",
+      "status": "accepted"
+    },
+    {
+      "event_id": "c7fa5b15-01be-4968-be03-1606076845fc",
+      "status": "accepted"
+    },
+    {
+      "event_id": "a4cb95ed-bcfb-4b06-a44c-86fdafa9bd50",
+      "status": "accepted"
+    }
+  ]
+}
