@@ -116,6 +116,7 @@ async function handle(req,res) {
   const auth=req.headers.authorization
   if (key==='GET '+c.prefix+'/v1/quality/report') {
     checkRead(c,auth)
+    res.setHeader('Cache-Control','private, no-store')
     global.take('reports',5,10)
     const report=await reader.request(filters(searchParams,Date.now()))
     if (searchParams.get('format')==='csv') {

@@ -9,7 +9,7 @@ test('OpenAPI is generated from the server dictionaries and contains all endpoin
   const generated=execFileSync(process.execPath,['scripts/openapi.mjs'],{cwd:new URL('../',import.meta.url)})
   assert.deepEqual(api,JSON.parse(generated))
   assert.equal(Object.keys(api.paths).length,4)
-  assert.equal(api.components.schemas.Event.oneOf.length,7)
+  assert.equal(api.components.schemas.Event.oneOf.length,9)
 })
 
 test('Shanghai calendar comparisons handle Sunday, year boundary, and invalid dates',()=>{
@@ -34,6 +34,7 @@ test('export follows all pages and never treats an empty latency or camera rate 
   const result=await readPeriod(get,windows('2026-12-26').current,{})
   assert.equal(result.models[501],501)
   assert.deepEqual(result.reasons,[])
-  assert.deepEqual(compare(result,result),{app_ready_p90_ms:0,camera_frame_p90_ms:null,
+  assert.ok(!('app_ready' in result.summary))
+  assert.deepEqual(compare(result,result),{android_cold_ttid_p90_ms:null,ios_first_draw_p90_ms_range:null,camera_frame_p90_ms:null,
     black_rate_percentage_points:null,photo_fail_count:0,team_fail_count:0})
 })

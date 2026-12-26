@@ -48,7 +48,8 @@ UUID 采用 8-4-4-4-12 的十六进制文本格式，大小写都可，服务端
 
 | 类型 | 结果及允许错误码 |
 |---|---|
-| 1003 | ok，用户冷启动到首屏可交互 |
+| 1003 | 历史首屏可交互记录，仅兼容旧队列。新客户端停止产生，不进入启动大盘 |
+| 1004 | ok，系统启动指标。Android 冷启动 TTID 和 iOS MetricKit 首次绘制分平台统计 |
 | 1102 | ok，冷启动直达相机至首个有效画面提交。仅 direct，允许晚于超时结果 |
 | 1103 | ok 表示按时出帧。fail 仅允许 first_timeout、camera_open_failed、unknown。6 秒没有有效画面用 first_timeout，提前明确失败单列。使用 stage 补充原因 |
 | 1105 | fail，正常出帧后持续 6 秒断流，仅记第一次。错误码可用 preview_stall 或下文任一相机阶段码 |
@@ -67,9 +68,43 @@ UUID 采用 8-4-4-4-12 的十六进制文本格式，大小写都可，服务端
 |---|---|
 | 1003、1102、1103、1105 | scope 为 ready 或 prompt。已有权限且无引导遮挡用 ready，授权弹窗或引导影响样本用 prompt |
 | 1102、1103、1105 | entry 为 direct、navigate、resume、switch。path 为 ios_gl、android_gl、android_stream，须与平台一致。opened_at 为同次预览开始的 UTC 时刻，不能迟于 occurred_at |
-| 失败 | stage 为固定阶段码，raw_code 为平台数值错误码（有符号 32 位整数）。不明原因填 unknown，缺失数值省略 |
+| 1004 iOS | period_start 和 buckets 必填，Android 1004 不传这两个字段 |
+| 失败 | stage 为固定阶段码，raw_code 为平台数值错误码（有符号 32 位整数）。不明原因填 unknown，缺失数值省略。diag 为可选的失败现场 |
 
 相机阶段码为 camera_busy、interrupted、init、bind、session_stopped、no_input、no_present、egl、surface、stream_stalled、unknown。1202 和 1503 的阶段码分别使用对应行的错误码集合。
+
+### 3.1　平台系统启动
+
+上面的两份旧队列样包仍包含 1003，供兼容性回放。新客户端统一使用 1004。以下只展示新增字段，每条记录仍需有自己的事件 ID、操作 ID、发生时间、上下文和 rev。相机首帧继续用 1102，起点和终点均保持原有定义。
+
+- Android 15 / API 35 及以上，取同一前台冷启动 ApplicationStartInfo 的 FIRST_FRAME 与 LAUNCH 两个系统时间戳之差，纳秒转毫秒。duration_ms 必填，props 省略或为空对象。低版本或系统漏报时不使用客户端自定义计时替代。只进入 android_cold_ttid。详见 [Android TTID](https://developer.android.com/topic/performance/issues/launch-time) 和 [ApplicationStartInfo](https://developer.android.com/reference/android/app/ApplicationStartInfo)。
+- iOS 使用 [Apple MetricKit 首次绘制直方图](https://developer.apple.com/documentation/metrickit/mxapplaunchmetric/histogrammedtimetofirstdraw)。报告通常延迟到达，按报告结束时刻 occurred_at 归档。仅提交同一构建、授权期完整的区间。首次绘制分布单列 ios_first_draw，不能与 Android 冷启动合并，不能绑定到一次相机打开。Apple [系统交付说明](https://developer.apple.com/documentation/metrickit/mxmetricmanager)。
+- iOS 不传 duration_ms。period_start 是 UTC 开始时刻，区间大于 0 且最多 48 小时。每个桶为 [下界毫秒,上界毫秒,启动次数]，只传有样本的桶，按下界递增且不重叠，边界可相同。1–256 桶，每份最多 1,000,000 次，毫秒边界 0–259200000。重复收到同一报告须保持标识与内容不变。
+
+```json
+{
+  "type_id": 1004, "rev": 2, "result": "ok",
+  "occurred_at": "2026-12-26T10:00:00.000Z",
+  "props": {
+    "period_start": "2026-12-25T10:00:00.000Z",
+    "buckets": [[100,200,2],[200,400,4],[400,800,1]]
+  }
+}
+```
+
+### 3.2　诊断现场
+
+仅 1103、1105、1202、1503 的 fail 事件可带 `props.diag`。对象不能为空。原有 stage 是故障所处阶段，error_code 是客户端分类，raw_code 是可核对的数字错误码。steps 为最多 12 个实际观察到的节点，保持顺序。链路较长可只保留最后 12 步。缺失值一律省略，不按默认成功或失败补全。各字段枚举以 [OpenAPI](openapi.json) 中的 Diag1103、Diag1105、Diag1202、Diag1503 为准。
+
+| 适用范围 | 字段 |
+|---|---|
+| 全部失败 | steps、network、app_state、storage、low_power、thermal、error_domain、elapsed_ms |
+| 预览、拍照 | lens、mode、camera_granted |
+| 预览 | input_seen、present_seen、last_input_ms、last_present_ms、recoveries |
+| 拍照 | target 表示失败的保存目标 |
+| 上传 | retries、http_status、file_present |
+
+last_input_ms 和 last_present_ms 是故障时距最近输入或画面提交的毫秒数。elapsed_ms 为当前操作或本次尝试的耗时。retries 为已知重试次数。网络只记连接类型，空间只记区间。没有采集到某一步不能直接推出该步没有执行。环境仅反映故障附近的观测，不能单独证明因果关系。禁止把本地文件路径、位置、照片、团队、用户、网络名称、地址、错误原文或请求内容放入任何字段。
 
 ## 4　确认及重试
 

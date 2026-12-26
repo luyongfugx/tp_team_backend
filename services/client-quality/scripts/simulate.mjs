@@ -28,7 +28,8 @@ function makeBatch(context, size) {
   function event(type_id, op_id, t, fields) {
     events.push({ type_id, event_id: randomUUID(), op_id, rev: 2, context, occurred_at: iso(t), ...fields })
   }
-  // Complete cold-start triples. A trailing pair represents one photo and one upload failure.
+  // Exercise both official wire formats. A single-count iOS bucket is a test payload,
+  // not the cadence at which MetricKit reports arrive on real devices.
   while (events.length + 3 <= size) {
     const camera = randomUUID()
     const t = now - 2000 - (size - events.length) * 200
@@ -36,12 +37,16 @@ function makeBatch(context, size) {
       entry: 'direct', path: context.platform === 'ios' ? 'ios_gl' : 'android_gl',
       scope: 'ready', opened_at: iso(t + 300)
     }
-    event(1003, randomUUID(), t + 700, { result: 'ok', duration_ms: 700 })
+    event(1004, randomUUID(), t + 700, context.platform === 'android'
+      ? { result:'ok', duration_ms:700 }
+      : { result:'ok', props:{period_start:iso(t + 700 - 86400000),buckets:[[600,800,1]]} })
     event(1102, camera, t + 1050, { result: 'ok', duration_ms: 1050, props })
     event(1103, camera, t + 1050, { result: 'ok', duration_ms: 750, props })
   }
-  if (events.length < size) event(1202, randomUUID(), now - 900, { result: 'fail', error_code: 'render' })
-  if (events.length < size) event(1503, randomUUID(), now - 500, { result: 'fail', error_code: 'network' })
+  if (events.length < size) event(1202, randomUUID(), now - 900, { result: 'fail', error_code: 'render',
+    props:{stage:'render',diag:{steps:['shutter','captured','render','failed'],target:'album'}} })
+  if (events.length < size) event(1503, randomUUID(), now - 500, { result: 'fail', error_code: 'network',
+    props:{stage:'cos',diag:{steps:['queued','cos','failed'],network:'offline',retries:3}} })
   return { schema_version: 2, project: 'timeprint', env: 'dev', source: 'mobile', batch_id: randomUUID(),
     sent_at: iso(now), events }
 }
@@ -127,7 +132,7 @@ async function drive(call, readToken, { rps, seconds, size }, signal) {
   if (failed || readFailed || times.length !== count) throw Error(JSON.stringify(result))
   const final = await summary()
   const launches = Math.floor(size / 3) * count
-  assert.equal(final.app_ready.samples, launches, 'app ready count after replay')
+  assert.equal(final.android_cold_ttid.samples + final.ios_first_draw.samples, launches, 'system launch samples after replay')
   assert.equal(final.camera_frame.samples, launches, 'camera frame count after replay')
   assert.equal(final.camera.opens, launches, 'camera opens after replay')
   assert.equal(final.photo_fail.failures, size % 3 >= 1 ? count : 0, 'photo failures after replay')

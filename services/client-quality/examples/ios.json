@@ -98,7 +98,24 @@
         "entry": "direct",
         "path": "ios_gl",
         "opened_at": "2026-12-26T10:00:00.310Z",
-        "scope": "ready"
+        "scope": "ready",
+        "diag": {
+          "app_state": "foreground",
+          "steps": [
+            "open",
+            "session",
+            "input",
+            "first_frame",
+            "stall"
+          ],
+          "input_seen": true,
+          "present_seen": true,
+          "last_input_ms": 20,
+          "last_present_ms": 6000,
+          "lens": "back",
+          "mode": "photo",
+          "error_domain": "gl"
+        }
       }
     },
     {
@@ -120,7 +137,19 @@
       "error_code": "storage_full",
       "props": {
         "stage": "album_write",
-        "raw_code": 28
+        "raw_code": 28,
+        "diag": {
+          "app_state": "foreground",
+          "steps": [
+            "shutter",
+            "captured",
+            "album_write",
+            "failed"
+          ],
+          "target": "album",
+          "storage": "lt100mb",
+          "error_domain": "file"
+        }
       }
     },
     {
@@ -142,7 +171,21 @@
       "error_code": "network",
       "props": {
         "stage": "cos",
-        "raw_code": -1009
+        "raw_code": -1009,
+        "diag": {
+          "app_state": "foreground",
+          "steps": [
+            "queued",
+            "read_file",
+            "sts",
+            "cos",
+            "failed"
+          ],
+          "retries": 2,
+          "file_present": true,
+          "network": "offline",
+          "error_domain": "network"
+        }
       }
     }
   ]

@@ -47,13 +47,22 @@ try {
       const t=start+Math.floor((i+0.5)*(day-30000)/opens)+1
       const op=randomUUID(), timeout=i%500===0, stall=i%500===1
       const props={entry:'direct',path:i%2?'ios_gl':'android_gl',opened_at:iso(t)}
-      emit(i,t,randomUUID(),1003,{duration_ms:200+i%900})
+      if (i%2===0) emit(i,t,randomUUID(),1004,{duration_ms:200+i%900})
+      // One daily system histogram per iOS installation, even across multiple opens.
+      else if (i<users) emit(i,t,randomUUID(),1004,{props:{
+        period_start:iso(t-day),buckets:[[200,500,1],[500,800,i<users/2?2:1]]
+      }})
       emit(i,t+(timeout?6100:300),op,1102,{props,duration_ms:timeout?7000:600+i%1300})
       emit(i,t+(timeout?6000:300),op,1103,timeout?
-        {props:{...props,stage:'no_input'},result:'fail',error_code:'first_timeout'}:{props})
-      if (stall) emit(i,t+6500,op,1105,{props:{...props,stage:'no_present'},result:'fail',error_code:'preview_stall'})
-      if (i%50===0) emit(i,t+7500,randomUUID(),1202,{result:'fail',error_code:'album_write'})
-      if (i%250<3) emit(i,t+8000,randomUUID(),1503,{result:'fail',error_code:'network'})
+        {props:{...props,stage:'no_input',diag:{steps:['open','bind','timeout'],input_seen:false,present_seen:false,
+          camera_granted:true,mode:'photo',lens:'back',network:'wifi'}},result:'fail',error_code:'first_timeout'}:{props})
+      if (stall) emit(i,t+6500,op,1105,{props:{...props,stage:'no_present',diag:{steps:['open','first_frame','stall'],
+        last_present_ms:6000,last_input_ms:12,present_seen:true}},result:'fail',error_code:'preview_stall'})
+      if (i%50===0) emit(i,t+7500,randomUUID(),1202,{result:'fail',error_code:'album_write',
+        props:{stage:'album_write',diag:{steps:['shutter','captured','encode','album_write','failed'],
+          target:'album',storage:'lt100mb',error_domain:'file',low_power:false}}})
+      if (i%250<3) emit(i,t+8000,randomUUID(),1503,{result:'fail',error_code:'network',
+        props:{stage:'cos',diag:{steps:['queued','read_file','cos','failed'],network:'offline',retries:3,file_present:true}}})
       if (i%10000===0) {
         await new Promise(resolve=>setImmediate(resolve))
         if (interrupted) throw Error('Interrupted')
@@ -69,15 +78,16 @@ try {
   info.walBytes=(await stat(file+'-wal')).size
   reader=openStore(file,{readOnly:true})
   for (const days of [1,7,14]) {
-    for (const view of ['summary','models','reasons']) {
+    for (const view of ['summary','models','reasons','failures']) {
       const before=performance.now()
-      const data=reader.report({from:now-days*day,to:now,view,limit:500},now)
+      const data=reader.report({from:now-days*day,to:now,view,limit:100},now)
       const ms=Math.round(performance.now()-before)
       info.queries.push({days,view,ms,opens:data.camera?.opens,rate:data.camera?.black_rate,groups:data.total})
       if (view==='summary') {
         assert.equal(data.camera.opens,days*opens)
         assert.equal(data.camera.black_rate,0.004)
-        assert.equal(data.app_ready.samples,days*opens)
+        assert.equal(data.android_cold_ttid.samples,days*opens/2)
+        assert.equal(data.ios_first_draw.samples,days*opens/2)
         assert.equal(data.camera_frame.samples,days*opens)
       }
     }

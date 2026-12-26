@@ -3,7 +3,7 @@ import { problem } from './access.mjs'
 export function filters(params, now) {
   const out = { view:'summary', scope:'ready', to:now, offset:0, limit:100 }
   const options = {
-    view:['summary','models','reasons'], scope:['ready','prompt','all'],
+    view:['summary','models','reasons','failures'], scope:['ready','prompt','all'],
     path:['ios_gl','android_gl','android_stream'], platform:['ios','android']
   }
   const seen = new Set()
@@ -12,7 +12,7 @@ export function filters(params, now) {
     seen.add(k)
     if (Object.hasOwn(options,k)) {
       if (!options[k].includes(v)) throw problem(400,'invalid_filter')
-    } else if (['from','to','limit','offset'].includes(k)) {
+    } else if (['from','to','limit','offset','type_id'].includes(k)) {
       if (!/^\d{1,15}$/.test(v)) throw problem(400,'invalid_filter')
       out[k] = Number(v)
       continue
@@ -25,6 +25,9 @@ export function filters(params, now) {
     out[k]=v
   }
   out.from ??= out.to - 86400000
+  if (out.type_id != null && (out.view !== 'failures' || ![1103,1105,1202,1503].includes(out.type_id)))
+    throw problem(400,'invalid_filter')
+  if (out.view==='failures' && out.limit>100) throw problem(400,'invalid_range')
   if (out.from>=out.to || out.limit<1 || out.limit>500 || out.offset>100000000)
     throw problem(400,'invalid_range')
   return out
@@ -33,6 +36,7 @@ export function filters(params, now) {
 function cell(value) {
   if (value == null) return ''
   if (typeof value==='number') return String(value)
+  if (typeof value==='object') value=JSON.stringify(value)
   // Don't allow untrusted device labels to become spreadsheet formulas.
   const safe = /^[\s=+@-]/.test(value) ? "'"+value : value
   return '"' + safe.replaceAll('"','""') + '"'

@@ -20,8 +20,15 @@ function query(db, params, filters) {
     clauses.push("coalesce(q.scope,'ready')=:scope")
     args.scope = filters.scope ?? 'ready'
   }
+  if (filters.view === 'failures' && filters.type_id != null) {
+    clauses.push('q.kind=:type_id')
+    args.type_id = filters.type_id
+  }
+  // Failure drill-down uses the instant of failure, even if the camera
+  // opened the day before. The black-rate denominator still uses open time.
+  const anchor = filters.view === 'failures' ? 'q.occurred' : 'coalesce(q.opened,q.occurred)'
   const window = `
-    coalesce(q.opened,q.occurred)>=:lo AND coalesce(q.opened,q.occurred)<:hi
+    ${anchor}>=:lo AND ${anchor}<:hi
     AND q.occurred>=:earliest AND q.occurred<=:now
     ${clauses.length ? 'AND ' + clauses.join(' AND ') : ''}`
   const prepare = sql => {
@@ -76,13 +83,13 @@ function speed(q) {
   const bins = q.each(`
     SELECT q.kind,q.duration,count(*) AS n,sum(count(*)) OVER (PARTITION BY q.kind) AS samples
     FROM events q
-    WHERE q.kind IN (1003,1102) AND q.outcome='ok' AND q.duration IS NOT NULL AND ${q.window}
+    WHERE q.kind IN (1003,1004,1102) AND q.outcome='ok' AND q.duration IS NOT NULL AND ${q.window}
     GROUP BY q.kind,q.duration ORDER BY q.kind,q.duration`)
   const empty = () => ({ samples: 0, avg_ms: null, p50_ms: null, p90_ms: null })
-  const app_ready = empty(), camera_frame = empty()
+  const app_ready = empty(), camera_frame = empty(), android_cold_ttid = empty()
   let sum = 0, rank = 0
   for (const b of bins) {
-    const stat = b.kind === 1003 ? app_ready : camera_frame
+    const stat = b.kind === 1003 ? app_ready : b.kind === 1004 ? android_cold_ttid : camera_frame
     if (!stat.samples) {
       stat.samples = b.samples
       sum = rank = 0
@@ -93,7 +100,57 @@ function speed(q) {
     if (rank >= Math.ceil(b.samples * 9 / 10)) stat.p90_ms ??= b.duration
     if (rank === b.samples) stat.avg_ms = sum / b.samples
   }
-  return { app_ready, camera_frame }
+  return { app_ready, camera_frame, android_cold_ttid, ios_first_draw: firstDraw(q) }
+}
+
+// A bucket represents n samples in [lo,hi]. Aggregate counts at each endpoint
+// independently, so distributions with different bucket widths remain comparable.
+// Do not expand buckets, take their midpoints or combine them with Android TTID.
+function firstDraw(q) {
+  const stat = { samples:0, avg_ms_range:null, p50_ms_range:null, p90_ms_range:null }
+  const bins = q.each(`
+    WITH bins AS (
+      SELECT endpoint.column1 AS edge, b.value ->> endpoint.column1 AS ms,
+        sum(b.value ->> 2) AS n
+      FROM events q CROSS JOIN json_each(q.details,'$.buckets') b
+        CROSS JOIN (VALUES(0),(1)) endpoint
+      WHERE q.kind=1004 AND q.details IS NOT NULL AND ${q.window}
+      GROUP BY edge,ms
+    )
+    SELECT edge,ms,n,sum(n) OVER (PARTITION BY edge) samples FROM bins ORDER BY edge,ms`)
+  let edge, rank, sum
+  for (const b of bins) {
+    if (edge !== b.edge) {
+      edge = b.edge
+      rank = sum = 0
+      stat.samples = b.samples
+      stat.avg_ms_range ??= []
+      stat.p50_ms_range ??= []
+      stat.p90_ms_range ??= []
+    }
+    rank += b.n
+    sum += b.ms * b.n
+    if (rank >= Math.ceil(b.samples / 2)) stat.p50_ms_range[edge] ??= b.ms
+    if (rank >= Math.ceil(b.samples * 9 / 10)) stat.p90_ms_range[edge] ??= b.ms
+    if (rank === b.samples) stat.avg_ms_range[edge] = sum / b.samples
+  }
+  return stat
+}
+
+function failurePage(q, info, limit, offset) {
+  if (limit > 100) throw new RangeError('Failure page too large')
+  const where = `q.outcome='fail' AND ${q.window}`
+  const total = q.one(`SELECT count(*) AS n FROM events q WHERE ${where}`).n
+  const rows = offset >= total ? [] : q.all(`
+    SELECT q.occurred,p.platform,p.manufacturer,p.model,p.os_version,p.version,p.build,
+      q.kind type_id,q.err error_code,q.stage,q.native_code raw_code,q.duration duration_ms,
+      q.entry,q.path,q.scope,q.details
+    FROM events q JOIN profiles p ON q.profile=p.id
+    WHERE ${where}
+    ORDER BY q.occurred DESC,q.id DESC LIMIT :limit OFFSET :offset`)
+  return { ...info, offset, limit, total, rows:rows.map(({ occurred,details,...r }) => ({
+    ...r, occurred_at:new Date(occurred).toISOString(), diag:details == null ? null : JSON.parse(details)
+  })) }
 }
 
 function summary(q) {
@@ -160,10 +217,11 @@ export function buildReport(db, filters, now) {
   const q = query(db, { lo: Math.max(earliest, from), hi: to, earliest, now, limit, offset }, filters)
   const info = { view, scope, from, to, as_of: now, truncated: from < now - KEEP_MS }
   if (view === 'summary') return { ...info, ...summary(q) }
-  if (view !== 'models' && view !== 'reasons') throw new RangeError('Unknown report view')
   if (!Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(offset) || offset < 0) {
     throw new RangeError('Invalid pagination')
   }
+  if (view === 'failures') return failurePage(q, info, limit, offset)
+  if (view !== 'models' && view !== 'reasons') throw new RangeError('Unknown report view')
   const body = view === 'models' ? models(q) : reasons(q)
   const order = view === 'models'
     ? 'affected DESC,unpaired_stalls DESC,platform,manufacturer,model,os_version,version,build,path'

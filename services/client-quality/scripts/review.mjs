@@ -27,7 +27,9 @@ export function baseURL(value) {
 export async function readPeriod(get, period, filters) {
   const query={from:period.from,to:period.to,...filters}
   const summary=await get({...query,view:'summary'})
-  const result={...period,summary}
+  // The old 1003 "any control enabled" gauge is retained only for old API consumers.
+  const {app_ready:legacy,...dashboard}=summary
+  const result={...period,summary:dashboard}
   for (const view of ['models','reasons']) {
     const rows=[]
     let total
@@ -50,13 +52,18 @@ function delta(a,b) {
 export function compare(current, previous) {
   const a=current.summary, b=previous.summary
   return {
-    app_ready_p90_ms:delta(a.app_ready.p90_ms,b.app_ready.p90_ms),
+    android_cold_ttid_p90_ms:delta(a.android_cold_ttid?.p90_ms,b.android_cold_ttid?.p90_ms),
+    ios_first_draw_p90_ms_range:rangeDelta(a.ios_first_draw?.p90_ms_range,b.ios_first_draw?.p90_ms_range),
     camera_frame_p90_ms:delta(a.camera_frame.p90_ms,b.camera_frame.p90_ms),
     black_rate_percentage_points:a.camera.black_rate==null || b.camera.black_rate==null ? null :
       100*(a.camera.black_rate-b.camera.black_rate),
     photo_fail_count:delta(a.photo_fail.failures,b.photo_fail.failures),
     team_fail_count:delta(a.team_fail.failures,b.team_fail.failures)
   }
+}
+
+function rangeDelta(a,b) {
+  return a && b ? [a[0]-b[1],a[1]-b[0]] : null
 }
 
 async function run() {

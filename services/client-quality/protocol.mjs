@@ -2,7 +2,7 @@
 const PROJECT = 'timeprint'
 const ENVS = ['dev', 'staging', 'prod']
 const PLATFORMS = ['ios', 'android']
-const TYPES = [1003, 1102, 1103, 1105, 1202, 1503]
+const TYPES = [1003, 1004, 1102, 1103, 1105, 1202, 1503]
 const ADMIT = 312 * 3600_000
 const FUTURE = 120_000
 const MAX_DURATION = 259_200_000
@@ -20,6 +20,62 @@ export const ERRORS = {
   1503: UPLOAD,
 }
 export const STAGES = { 1103: CAMERA, 1105: CAMERA, 1202: PHOTO, 1503: UPLOAD }
+
+// No free text, arbitrary nesting, file paths, account identifiers or URL values.
+// These schema fragments are also consumed by the OpenAPI generator.
+const choice = words => ({ enum: words.split(' ') })
+const bounded = (maximum, minimum = 0) => ({ type: 'integer', minimum, maximum })
+const steps = words => ({ type:'array', minItems:1, maxItems:12, items:choice(words) })
+const flag = { type:'boolean' }
+const common = {
+  network: choice('offline wifi cellular wired other unknown'),
+  app_state: choice('foreground background inactive unknown'),
+  storage: choice('lt100mb 100mb_1gb 1gb_5gb ge5gb unknown'),
+  low_power: flag, thermal: choice('nominal fair serious critical unknown'),
+  error_domain: choice('camera gl media photos file os network http cos api app unknown'),
+  elapsed_ms: bounded(MAX_DURATION)
+}
+const capture = { ...common, lens:choice('front back external unknown'),
+  mode:choice('photo video unknown'), camera_granted:flag }
+const preview = { ...capture,
+  steps:steps('open permission init bind surface session input present first_frame interrupted resume switch recover timeout stall failed'),
+  input_seen:flag, present_seen:flag, last_input_ms:bounded(MAX_DURATION),
+  last_present_ms:bounded(MAX_DURATION), recoveries:bounded(10000) }
+export const DIAG = {
+  1103: preview, 1105: preview,
+  1202: { ...capture, target:choice('album team both local unknown'),
+    steps:steps('shutter capture captured render watermark encode album_permission album_write queue_write local_save recover failed') },
+  1503: { ...common, retries:bounded(10000), http_status:bounded(599,100), file_present:flag,
+    steps:steps('queued read_file membership auth sts cos uploaded register reconcile retry failed') }
+}
+export function validDiag(diag, typeId) {
+  if (!Object.hasOwn(DIAG, typeId) || !shape(diag, [], Object.keys(DIAG[typeId]))) return false
+  const entries = Object.entries(diag)
+  return entries.length > 0 && entries.every(([k, v]) => {
+    const field = DIAG[typeId][k]
+    if (field.enum) return field.enum.includes(v)
+    if (field.type === 'boolean') return typeof v === 'boolean'
+    if (field.type === 'integer') return Number.isInteger(v) && v >= field.minimum && v <= field.maximum
+    return Array.isArray(v) && v.length >= field.minItems && v.length <= field.maxItems &&
+      v.every(step => field.items.enum.includes(step))
+  })
+}
+
+// Apple supplies an interval histogram, never a single launch duration.
+function validHistogram(p, occurred) {
+  if (!shape(p, ['period_start','buckets']) || !iso(p.period_start)) return false
+  const interval = Date.parse(occurred) - Date.parse(p.period_start)
+  if (interval <= 0 || interval > 48 * 3600_000 || !Array.isArray(p.buckets) ||
+      p.buckets.length === 0 || p.buckets.length > 256) return false
+  let end = 0, total = 0
+  for (const bucket of p.buckets) {
+    if (!Array.isArray(bucket) || bucket.length !== 3 || !bucket.every(Number.isSafeInteger)) return false
+    const [lo, hi, n] = bucket
+    if (lo < end || hi < lo || hi > MAX_DURATION || n < 1 || (total += n) > 1000000) return false
+    end = hi
+  }
+  return true
+}
 const TICKET = ['project', 'env', 'platform', 'install_key']
 const BATCH = ['project', 'env', 'source', 'schema_version', 'batch_id', 'sent_at', 'events']
 const EVENT = ['event_id', 'op_id', 'type_id', 'rev', 'occurred_at', 'context', 'result']
@@ -72,7 +128,7 @@ function validProps(e, occurred) {
   const keys = []
   if (k === 1003 || k === 1102 || k === 1103 || k === 1105) keys.push('scope')
   if (k === 1102 || k === 1103 || k === 1105) keys.push('entry', 'path', 'opened_at')
-  if (e.result === 'fail') keys.push('stage', 'raw_code')
+  if (e.result === 'fail') keys.push('stage', 'raw_code', 'diag')
   if (!shape(p, [], keys)) return false
   if ('scope' in p && !['ready', 'prompt'].includes(p.scope)) return false
   if ('entry' in p && !(k === 1102 ? ['direct'] : ['direct', 'navigate', 'resume', 'switch']).includes(p.entry)) return false
@@ -82,6 +138,7 @@ function validProps(e, occurred) {
     if (!opened || opened > occurred) return false
   }
   if ('stage' in p && !STAGES[k]?.includes(p.stage)) return false
+  if ('diag' in p && !validDiag(p.diag, k)) return false
   if ('raw_code' in p && (!Number.isInteger(p.raw_code) || p.raw_code < -2147483648 || p.raw_code > 2147483647)) return false
   return true
 }
@@ -95,7 +152,12 @@ function invalidRow(e, occurred, install, platform, now) {
   if (age >= ADMIT) return 'expired'
   if (age < -FUTURE) return 'clock'
 
-  const timed = e.type_id === 1003 || e.type_id === 1102
+  if (e.type_id === 1004 && platform === 'ios') {
+    if (e.result !== 'ok' || 'error_code' in e) return 'invalid_result'
+    if ('duration_ms' in e) return 'invalid_duration'
+    return validHistogram(e.props, occurred) ? null : 'invalid_props'
+  }
+  const timed = e.type_id === 1003 || e.type_id === 1004 || e.type_id === 1102
   if (e.result === 'ok') {
     if ((!timed && e.type_id !== 1103) || 'error_code' in e) return 'invalid_result'
   } else if (e.result !== 'fail' || !ERRORS[e.type_id]?.includes(e.error_code)) return 'invalid_result'
@@ -134,6 +196,7 @@ export function validateBatch(body, { env, installKey, platform, nowMs = Date.no
     if (record.props) {
       record.props = { ...record.props }
       if (record.props.opened_at) record.props.opened_at = iso(record.props.opened_at)
+      if (record.props.period_start) record.props.period_start = iso(record.props.period_start)
     }
     events.push(record)
   }

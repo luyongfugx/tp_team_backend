@@ -46,7 +46,16 @@ export async function check(base, readToken) {
       occurred_at:new Date(Date.now()-12.5*86400_000).toISOString()}
     const expired={...newer,event_id:randomUUID(),op_id:randomUUID(),
       occurred_at:new Date(Date.now()-13.5*86400_000).toISOString()}
-    envelope.events.push(newer,expired)
+    const launch={...envelope.events[0],type_id:1004,event_id:randomUUID(),op_id:randomUUID()}
+    if (platform==='android') {
+      delete launch.props
+      launch.duration_ms=850
+    } else {
+      delete launch.duration_ms
+      launch.props={period_start:new Date(Date.parse(launch.occurred_at)-86400000).toISOString(),
+        buckets:[[400,500,8],[500,600,2]]}
+    }
+    envelope.events.push(newer,expired,launch)
     const ticket=await call('/v2/tickets',{project:'timeprint',env:'staging',install_key,platform})
     for (const expected of ['accepted','duplicate']) {
       envelope.batch_id=randomUUID()
@@ -71,6 +80,9 @@ export async function check(base, readToken) {
     const query=new URLSearchParams({build,version:'quality-check',scope:'all',from:String(start-13*86400000)})
     const report=await call('/v1/quality/report?'+query,undefined,readToken)
     assert.equal(report.app_ready.samples,4)
+    assert.equal(report.android_cold_ttid.p90_ms,850)
+    assert.deepEqual(report.ios_first_draw.p90_ms_range,[500,600])
+    assert.equal(report.ios_first_draw.samples,10)
     assert.equal(report.camera_frame.samples,2)
     assert.equal(report.camera.opens,3)
     assert.equal(report.camera.first_timeout,1)
@@ -82,6 +94,9 @@ export async function check(base, readToken) {
     assert.equal(reasons.rows.reduce((n,row)=>n+row.failures,0),7)
     assert.equal(report.photo_fail.failures,2)
     assert.equal(report.team_fail.failures,2)
+    const failures=await call('/v1/quality/report?view=failures&'+query,undefined,readToken)
+    assert.equal(failures.total,7)
+    assert.ok(failures.rows.every(f=>f.diag?.steps.length>0 && !('install_key' in f)))
     reportVerified=true
   }
   return {version:'quality-check',build,results,reportVerified}

@@ -4,8 +4,8 @@ import { buildReport, KEEP_MS } from './report.mjs'
 
 const ADMIT_MS = 13 * 86400_000
 const FUTURE_MS = 120_000
-const SCHEMA = 1
-const ddl = `
+const SCHEMA = 2
+const profilesDDL = `
   CREATE TABLE profiles (
     id INTEGER PRIMARY KEY,
     platform TEXT NOT NULL,
@@ -16,11 +16,13 @@ const ddl = `
     build TEXT NOT NULL,
     UNIQUE(platform,manufacturer,model,os_version,version,build)
   ) STRICT;
+`
+const eventsDDL = `
   CREATE TABLE events (
     id INTEGER PRIMARY KEY,
     eid BLOB NOT NULL UNIQUE CHECK(length(eid)=16),
     op BLOB NOT NULL CHECK(length(op)=16),
-    kind INTEGER NOT NULL CHECK(kind IN (1003,1102,1103,1105,1202,1503)),
+    kind INTEGER NOT NULL CHECK(kind IN (1003,1004,1102,1103,1105,1202,1503)),
     rev INTEGER NOT NULL CHECK(rev=2),
     occurred INTEGER NOT NULL,
     received INTEGER NOT NULL,
@@ -35,11 +37,13 @@ const ddl = `
     stage TEXT,
     native_code INTEGER,
     scope TEXT,
+    details TEXT,
     UNIQUE(kind,op)
   ) STRICT;
   CREATE INDEX events_time ON events(occurred);
   CREATE INDEX events_profile ON events(profile);
   CREATE INDEX events_kind_time ON events(kind,coalesce(opened,occurred));
+  CREATE INDEX failures_time ON events(occurred) WHERE outcome='fail';
   PRAGMA user_version = ${SCHEMA};
 `
 
@@ -67,7 +71,30 @@ function sameContent(existing, row) {
     (v instanceof Uint8Array ? Buffer.from(v).equals(row[i]) : v === row[i]))
 }
 
-const fields = 'eid,op,kind,rev,occurred,received,opened,install,profile,outcome,duration,err,entry,path,stage,native_code,scope'
+const oldFields = 'eid,op,kind,rev,occurred,received,opened,install,profile,outcome,duration,err,entry,path,stage,native_code,scope'
+const fields = oldFields + ',details'
+function details(e) {
+  if (e.type_id === 1004 && e.context.platform === 'ios') {
+    return JSON.stringify({ period_start:e.props.period_start, buckets:e.props.buckets })
+  }
+  if (e.props?.diag == null) return null
+  // Payload key order is not significant. The sequence of observed steps is.
+  return JSON.stringify(e.props.diag, Object.keys(e.props.diag).sort())
+}
+
+// v1's CHECK constraint cannot admit 1004. Rebuild only the isolated event table,
+// atomically, leaving profiles, row ids, delivery times and both unique keys intact.
+function migrateV1(db) {
+  db.exec(`
+    ALTER TABLE events RENAME TO events_v1;
+    DROP INDEX events_time;
+    DROP INDEX events_profile;
+    DROP INDEX events_kind_time;
+    ${eventsDDL}
+    INSERT INTO events(id,${oldFields}) SELECT id,${oldFields} FROM events_v1;
+    DROP TABLE events_v1;
+  `)
+}
 function makeWriter(db) {
   const findProfile = db.prepare(`
     SELECT id FROM profiles WHERE platform=? AND manufacturer=? AND model=? AND os_version=? AND version=? AND build=?
@@ -76,7 +103,7 @@ function makeWriter(db) {
     INSERT INTO profiles(platform,manufacturer,model,os_version,version,build) VALUES (?,?,?,?,?,?)
   `)
   const put = db.prepare(`
-    INSERT INTO events(${fields}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    INSERT INTO events(${fields}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT DO NOTHING
   `)
   const find = db.prepare(`SELECT ${fields} FROM events WHERE eid=? OR (kind=? AND op=?)`)
@@ -109,7 +136,7 @@ function makeWriter(db) {
       uuidBytes(e.event_id), uuidBytes(e.op_id), e.type_id, e.rev, occurred, now,
       props.opened_at == null ? null : Date.parse(props.opened_at), install, profile,
       e.result, e.duration_ms ?? null, e.error_code ?? null, props.entry ?? null, props.path ?? null,
-      props.stage ?? null, props.raw_code ?? null, props.scope ?? null,
+      props.stage ?? null, props.raw_code ?? null, props.scope ?? null, details(e),
     ]
     if (put.run(...row).changes === 1) return { ...ack, status: 'accepted' }
     if (!oldProfile) discardProfile.run(profile, profile)
@@ -157,7 +184,8 @@ export function openStore(file, { readOnly = false, env = 'dev', dbMiB = 6144 } 
   const db = new DatabaseSync(file, { readOnly, timeout: 2000 })
   try {
     requireSafeWal(db)
-    const fresh = !db.prepare('PRAGMA user_version').get().user_version
+    const version = db.prepare('PRAGMA user_version').get().user_version
+    const fresh = version === 0
     const appId = db.prepare('PRAGMA application_id').get().application_id
     if (appId !== appIds[env] && (!fresh || readOnly || appId !== 0 ||
         db.prepare('SELECT count(*) AS n FROM sqlite_schema').get().n !== 0))
@@ -174,9 +202,11 @@ export function openStore(file, { readOnly = false, env = 'dev', dbMiB = 6144 } 
       db.exec('PRAGMA max_page_count=' + Math.floor(dbMiB * 1048576 / pageSize))
       if (fresh) {
         transaction(db, 'BEGIN IMMEDIATE', () => {
-          db.exec(ddl)
+          db.exec(profilesDDL + eventsDDL)
           db.exec('PRAGMA application_id=' + appIds[env])
         })
+      } else if (version === 1) {
+        transaction(db, 'BEGIN IMMEDIATE', () => migrateV1(db))
       }
     }
     checkVersion(db)
