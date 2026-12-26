@@ -2,7 +2,7 @@
 // Apply both retention and [from,to) even when cleanup has not yet run.
 export const KEEP_MS = 14 * 86400_000
 
-function query(db, params, filters) {
+function query(db, params, filters, managerPlatform) {
   const profile = []
   const clauses = []
   const args = { ...params }
@@ -39,12 +39,18 @@ function query(db, params, filters) {
   const all = sql => prepare(sql).all(args)
   const one = sql => ({ ...prepare(sql).get(args) })
   const each = sql => prepare(sql).iterate(args)
-  return { window, all, one, each }
+  return { window, all, one, each, managerPlatform }
 }
 
 // Probe the unique (kind,op) index once per open. A late stall belongs to its
 // original open, even across days. Never join different app installations.
-const cameras = window => `
+// The dashboard is always single-platform and excludes prompted sessions.
+// The paired event can carry a different profile after a version change.
+const samePlatform = (alias, platform) => platform ? `
+  AND (${alias}.profile=q.profile OR EXISTS (
+    SELECT 1 FROM profiles p WHERE p.id=${alias}.profile AND p.platform=:platform
+  ))` : ''
+const cameras = ({ window, managerPlatform }) => `
   camera AS (
     SELECT q.profile,q.path,q.install,
       CASE WHEN q.err='first_timeout' THEN 'first_timeout'
@@ -57,6 +63,8 @@ const cameras = window => `
       CASE WHEN q.outcome='fail' THEN q.occurred ELSE s.occurred END AS last_ms
     FROM events q LEFT JOIN events s ON s.kind=1105 AND s.op=q.op AND s.install=q.install
       AND s.occurred>=:earliest AND s.occurred<=:now
+      ${managerPlatform ? "AND coalesce(s.scope,'ready')='ready'" : ''}
+      ${samePlatform('s', managerPlatform)}
     WHERE q.kind=1103 AND ${window}
     UNION ALL
     SELECT q.profile,q.path,q.install,'unpaired',q.err,q.stage,q.native_code,q.occurred
@@ -64,6 +72,7 @@ const cameras = window => `
       AND NOT EXISTS (
         SELECT 1 FROM events x WHERE x.kind=1103 AND x.op=q.op AND x.install=q.install
         AND x.occurred>=:earliest AND x.occurred<=:now
+        ${samePlatform('x', managerPlatform)}
       )
   )`
 
@@ -80,10 +89,12 @@ const ratio = 'affected*1.0/nullif(opens,0) AS black_rate'
 // Integer millisecond histogram. Percentiles use nearest rank over the whole
 // requested window, including late but successful first frames.
 function speed(q) {
+  // The dashboard never displays app-ready (1003) or the other OS's launch metric.
+  const kinds = q.managerPlatform === 'ios' ? '1102' : q.managerPlatform === 'android' ? '1004,1102' : '1003,1004,1102'
   const bins = q.each(`
     SELECT q.kind,q.duration,count(*) AS n,sum(count(*)) OVER (PARTITION BY q.kind) AS samples
     FROM events q
-    WHERE q.kind IN (1003,1004,1102) AND q.outcome='ok' AND q.duration IS NOT NULL AND ${q.window}
+    WHERE q.kind IN (${kinds}) AND q.outcome='ok' AND q.duration IS NOT NULL AND ${q.window}
     GROUP BY q.kind,q.duration ORDER BY q.kind,q.duration`)
   const empty = () => ({ samples: 0, avg_ms: null, p50_ms: null, p90_ms: null })
   const app_ready = empty(), camera_frame = empty(), android_cold_ttid = empty()
@@ -100,6 +111,8 @@ function speed(q) {
     if (rank >= Math.ceil(b.samples * 9 / 10)) stat.p90_ms ??= b.duration
     if (rank === b.samples) stat.avg_ms = sum / b.samples
   }
+  if (q.managerPlatform === 'android') return { android_cold_ttid, camera_frame }
+  if (q.managerPlatform === 'ios') return { ios_first_draw: firstDraw(q), camera_frame }
   return { app_ready, camera_frame, android_cold_ttid, ios_first_draw: firstDraw(q) }
 }
 
@@ -155,7 +168,7 @@ function failurePage(q, info, limit, offset) {
 
 function summary(q) {
   const camera = q.one(`
-    WITH ${cameras(q.window)}, totals AS (SELECT ${cameraCounters} FROM camera)
+    WITH ${cameras(q)}, totals AS (SELECT ${cameraCounters} FROM camera)
     SELECT *,${ratio} FROM totals`)
   const failed = q.all(`
     SELECT q.kind, count(*) AS failures, count(DISTINCT install) AS affected_installs
@@ -170,7 +183,7 @@ function summary(q) {
 
 function models(q) {
   return `
-    WITH ${cameras(q.window)}, totals AS (
+    WITH ${cameras(q)}, totals AS (
       SELECT profile,coalesce(path,'unknown') AS path,${cameraCounters},
         max(last_ms) FILTER (WHERE state IN ('first_timeout','stall','unpaired')) AS last_seen_ms
       FROM camera GROUP BY profile,coalesce(path,'unknown')
@@ -183,7 +196,7 @@ function models(q) {
 
 function reasons(q) {
   return `
-    WITH ${cameras(q.window)}, incidents AS (
+    WITH ${cameras(q)}, incidents AS (
       SELECT CASE WHEN state IN ('stall','unpaired') THEN 1105 ELSE 1103 END AS kind,
         state,err,stage,native_code,install,last_ms
       FROM camera WHERE state<>'ok'
@@ -196,6 +209,32 @@ function reasons(q) {
       count(*)*1.0 / sum(count(*)) OVER (PARTITION BY kind,state) AS share
     FROM incidents
     GROUP BY kind,state,err,stage,native_code`
+}
+
+const modelOrder = 'affected DESC,unpaired_stalls DESC,platform,manufacturer,model,os_version,version,build,path'
+const reasonOrder = 'failures DESC,error_code,stage,raw_code'
+
+// The Manager API uses the same metrics as the export, without its page totals.
+export function managerAggregate(db, { from, to, platform, version, build, view }, now) {
+  const earliest = now - KEEP_MS + 1
+  const q = query(db, { lo: Math.max(earliest, from), hi: to, earliest, now },
+    { platform, version, build, scope: 'ready' }, platform)
+  if (view === 'summary') return summary(q)
+  if (view === 'models') {
+    const rows = q.all(`${models(q)} ORDER BY ${modelOrder} LIMIT 21`)
+    return { more_groups: rows.length > 20, rows: rows.slice(0, 20) }
+  }
+  if (view !== 'reasons') throw new RangeError('Unknown aggregate')
+  // Compute shares BEFORE limiting each (kind, state). A sixth group signals overflow.
+  const ranked = q.all(`
+    SELECT * FROM (
+      SELECT *, row_number() OVER (PARTITION BY type_id,state ORDER BY ${reasonOrder}) AS pos
+      FROM (${reasons(q)})
+    ) WHERE pos<=6 ORDER BY type_id,state,pos`)
+  return {
+    more_groups: ranked.some(r => r.pos > 5),
+    rows: ranked.filter(r => r.pos <= 5).map(({ pos, ...row }) => row),
+  }
 }
 
 /**
@@ -223,9 +262,7 @@ export function buildReport(db, filters, now) {
   if (view === 'failures') return failurePage(q, info, limit, offset)
   if (view !== 'models' && view !== 'reasons') throw new RangeError('Unknown report view')
   const body = view === 'models' ? models(q) : reasons(q)
-  const order = view === 'models'
-    ? 'affected DESC,unpaired_stalls DESC,platform,manufacturer,model,os_version,version,build,path'
-    : 'type_id,state,failures DESC,error_code,stage,raw_code'
+  const order = view === 'models' ? modelOrder : 'type_id,state,' + reasonOrder
   // Do not duplicate expensive scans for nonempty pages.
   const rows = q.all(`SELECT *,count(*) OVER () AS page_total FROM (${body}) ORDER BY ${order} LIMIT :limit OFFSET :offset`)
   let total = rows[0]?.page_total ?? 0

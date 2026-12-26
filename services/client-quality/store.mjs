@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { buildReport, KEEP_MS } from './report.mjs'
+import { buildManagerReport } from './manager-report.mjs'
 
 const ADMIT_MS = 13 * 86400_000
 const FUTURE_MS = 120_000
@@ -217,6 +218,10 @@ export function openStore(file, { readOnly = false, env = 'dev', dbMiB = 6144 } 
       // The pagination count, rows and summary must all reflect the same data snapshot.
       report(filters, now = Date.now()) {
         return transaction(db, 'BEGIN', () => buildReport(db, filters, now))
+      },
+      // Both platforms, periods and release comparisons see one WAL snapshot.
+      managerReport(query, now = Date.now()) {
+        return transaction(db, 'BEGIN', () => buildManagerReport(db, query, now))
       },
       close() { db.close() },
     }
