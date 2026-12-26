@@ -1,3 +1,5 @@
+import { verificationSummary } from "@/lib/verificationSummary"
+import shareNotices from "@/lib/verificationShareNotice.json"
 import { headers } from "next/headers"
 import type { Metadata } from "next"
 import { getPhotoShareCopy } from "@/lib/photoShareI18n"
@@ -44,16 +46,13 @@ export async function ReportPage({ report, search, sample = false }: { report: V
     captureTime={captureTime} captureDate={captureDate} captureClock={captureClock} completedTime={completedTime}
     embedded={search.embed === "1"} theme="light"
     websiteOrigin={process.env.NODE_ENV === "development" && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(process.env.TP_VERIFICATION_WEBSITE_ORIGIN || "") ? process.env.TP_VERIFICATION_WEBSITE_ORIGIN : "https://www.timeprint.net"}
+    shareNotice={shareNotices[locale as keyof typeof shareNotices]}
     sample={sample} legacy={search.legacy === "1"} />
 }
 export async function reportMetadata(report: VerificationReport, search: ReportSearch): Promise<Metadata> {
   const { copy } = await reportCopy(search)
   const title = copy.reportTitle
-  const description = report.state === "passed"
-    ? `${copy.resultLabel}: ${copy.passedTitle}`
-    : report.state === "record" && report.capture ? copy.recordLookupTip
-    : report.mode === "record" ? (report.state === "error" ? copy.serviceError : copy.recordNotFound)
-    : report.state === "mismatch" ? copy.warningBody : copy.partialBody
+  const description = verificationSummary(report, copy)
   return { title: `${title} | Timeprint`, description, robots: { index: false, follow: false, nocache: true },
     openGraph: { title, description, type: "website", images: report.imageUrl ? [{ url: report.imageUrl }] : [] }, referrer: "no-referrer" }
 }

@@ -7,7 +7,7 @@ import type { VerificationReport, VerificationCheck } from "@/lib/verificationRe
 import styles from "./report.module.css"
 import CaptureRecord from "./capture-record"
 
-type Props = { report: VerificationReport; copy: PhotoShareCopy; locale: string; direction: "ltr" | "rtl"; embedded: boolean; theme: string; captureTime: string; captureDate: string; captureClock: string; completedTime: string; sample?: boolean; legacy?: boolean; websiteOrigin?: string }
+type Props = { shareNotice: string; report: VerificationReport; copy: PhotoShareCopy; locale: string; direction: "ltr" | "rtl"; embedded: boolean; theme: string; captureTime: string; captureDate: string; captureClock: string; completedTime: string; sample?: boolean; legacy?: boolean; websiteOrigin?: string }
 
 function nativeAction(action: string, value?: string) {
   const bridge = (window as unknown as { webkit?: { messageHandlers?: { timeprintVerification?: { postMessage: (value: unknown) => void } } } }).webkit?.messageHandlers?.timeprintVerification
@@ -15,7 +15,7 @@ function nativeAction(action: string, value?: string) {
   bridge.postMessage({ action, value }); return true
 }
 
-export default function VerificationReportPage({ report, copy: c, locale, direction, embedded, theme, captureTime, captureDate, captureClock, completedTime, sample = false, legacy = false, websiteOrigin = "https://www.timeprint.net" }: Props) {
+export default function VerificationReportPage({ shareNotice, report, copy: c, locale, direction, embedded, theme, captureTime, captureDate, captureClock, completedTime, sample = false, legacy = false, websiteOrigin = "https://www.timeprint.net" }: Props) {
   const [zoom, setZoom] = useState(false)
   const [copied, setCopied] = useState(false)
   const [canShare, setCanShare] = useState(false)
@@ -31,7 +31,7 @@ export default function VerificationReportPage({ report, copy: c, locale, direct
   const retry = r.state === "error" || r.state === "processing"
   const ready = !["not_found", "error", "processing"].includes(r.state)
   const showClearPhotoHint = !record && ["partial", "unavailable", "unsupported"].includes(r.state)
-  const shareable = r.taskID !== null || (record && capture !== null) || (sample && ready)
+  const shareable = ready && (r.taskID !== null || authenticRecord || sample)
   const title = ({ passed: c.passedTitle, mismatch: c.warningTitle, partial: c.partialTitle, unavailable: c.unableTitle,
     unsupported: c.unableTitle, processing: c.checkingTitle, error: c.unableTitle, record: c.recordFoundTitle,
     not_found: record ? c.recordNotFound : c.reportNotFound })[r.state]
@@ -140,7 +140,8 @@ export default function VerificationReportPage({ report, copy: c, locale, direct
         </section>
         <div className={styles.resultSummary}>
           {showClearPhotoHint && <p className={styles.recoveryHint} dir="auto">{c.clearPhotoHint}</p>}
-          {description && r.state !== "passed" && !(r.state === "unavailable" && r.reason !== "reference_missing") && <p dir="auto">{description}</p>}
+          {description && r.state !== "passed" && <p dir="auto">{description}</p>}
+          {shareable && !sample && <p className={styles.shareNotice}>{shareNotice}</p>}
         </div>
 
         <div className={`${styles.actions} ${styles.desktopActions}`}>

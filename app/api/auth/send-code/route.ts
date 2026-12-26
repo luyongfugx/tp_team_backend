@@ -18,11 +18,12 @@ export async function POST(req: Request) {
     const normalizedEmail = email.toLowerCase().trim()
     const { code, expiresAt, reused } = await getOrCreateVerificationCode(normalizedEmail)
 
-    await sendVerificationEmail(normalizedEmail, code, locale)
+    const delivery = await sendVerificationEmail(normalizedEmail, code, locale, expiresAt)
+    if (!delivery.ok || expiresAt.getTime() <= Date.now()) return NextResponse.json({ error: t(locale, "common.sendFailed") }, { status: 503 })
 
     return NextResponse.json({ success: true, message: t(locale, "common.sentCode"), expiresAt, reused })
-  } catch (err) {
-    console.log("[v0] send-code error:", err)
+  } catch {
+    console.error("[auth/send-code] Unable to request code")
     return NextResponse.json({ error: t(localeFromRequest(req), "common.serverError") }, { status: 500 })
   }
 }

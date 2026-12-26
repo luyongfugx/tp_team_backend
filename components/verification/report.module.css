@@ -33,6 +33,7 @@
 .resultSummary{padding:14px 18px 0}
 .resultSummary p{font-size:14px;line-height:1.7;margin:0;color:#333}
 .resultSummary .recoveryHint{font-size:17px;font-weight:650;line-height:1.55;margin-bottom:12px}
+.resultSummary .shareNotice{font-size:13px;color:#48596a;margin-bottom:10px}
 .resultSummary:empty{display:none}
 .scope{display:flex;gap:8px;align-items:flex-start;margin-top:14px;padding:12px;background:var(--pale);color:var(--blue);font-size:12px;font-weight:600}
 .scope svg{margin-top:2px}

@@ -1,3 +1,4 @@
+import { headers } from "next/headers"
 import { verifiedShareAttribution } from "@/lib/web/share-attribution"
 import { loadTeamspaceTranslations } from "@/lib/teamspace/translations"
 import { notFound } from "next/navigation"
@@ -19,7 +20,7 @@ export default async function TeamPhotosPage({
   const { groupID } = await params
   if (!groupID || groupID.length > 100) notFound()
   const query = await searchParams
-  const locale = resolveLocale(firstParam(query.lang) || firstParam(query.locale) || firstParam(query.language))
+  const locale = resolveLocale(firstParam(query.lang) || firstParam(query.locale) || firstParam(query.language) || (await headers()).get("accept-language") || "en")
   const { team, days, photoCount, memberCount, snapshot } = await getTeamGallery(groupID, locale)
   if (!team) notFound()
 

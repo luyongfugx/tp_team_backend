@@ -1,3 +1,7 @@
+import { resolvePhotoShareLocale } from '@/lib/photoShareI18n'
+import { headers } from 'next/headers'
+import { resolveLocale } from '@/lib/i18n'
+import { isRTLTeamspaceLocale } from '@/lib/teamspace/translations'
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import '@/app/globals.css'
@@ -19,15 +23,21 @@ export const siteMetadata: Metadata = {
   },
 }
 
-export function SiteDocument({
+export async function SiteDocument({
   children,
   analytics,
+  verification,
 }: Readonly<{
   children: React.ReactNode
   analytics?: React.ReactNode
+  verification?: boolean
 }>) {
+  const request = await headers()
+  const publicLocale = request.get("x-timeprint-page-locale")
+  const preferred = publicLocale || request.get("accept-language") || "en"
+  const locale = verification ? resolvePhotoShareLocale(preferred) : publicLocale === null ? "en" : resolveLocale(preferred)
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
+    <html lang={locale} dir={isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"} className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         {analytics}

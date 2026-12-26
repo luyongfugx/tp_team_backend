@@ -13,6 +13,15 @@ const PUBLIC_API = ["/api/auth/send-code", "/api/auth/verify-code"]
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
+  // Server-rendered documents and page content should use the same language.
+  if (!pathname.startsWith("/api/")) {
+    const headers = new Headers(req.headers)
+    const params = req.nextUrl.searchParams
+    const tag = params.get("lang") || (pathname.startsWith("/web/") && (params.get("locale") || params.get("language"))) || ""
+    headers.set("x-timeprint-page-locale", /^[a-z]{2,3}(?:[-_][a-z0-9]{1,8}){0,4}$/i.test(tag) ? tag : "")
+    return NextResponse.next({ request: { headers } })
+  }
+
   // 公开路由放行
   if (PUBLIC_API.some((p) => pathname.startsWith(p))) {
     return NextResponse.next()
@@ -35,6 +44,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // 只匹配 /api 路由
-  matcher: ["/api/:path*"],
+  matcher: ["/api/:path*", "/deleteaccount", "/record/:path*", "/r/:path*", "/verify/:path*", "/verification-example", "/verification-preview", "/web/:path*"],
 }

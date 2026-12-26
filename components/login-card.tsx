@@ -68,6 +68,8 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
   const [googleClientID, setGoogleClientID] = useState("")
   const [googleScriptReady, setGoogleScriptReady] = useState(false)
   const [error, setError] = useState("")
+  const [expiresAt, setExpiresAt] = useState<Date | null>(null)
+  const [sending, setSending] = useState(false)
   const [countdown, setCountdown] = useState(0)
   const googleButtonRef = useRef<HTMLDivElement>(null)
 
@@ -143,7 +145,7 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
     fetch("/api/auth/qr-login/create", { method: "POST" })
       .then(async (res) => {
         const data = await res.json()
-        if (!res.ok) throw new Error(data.error || t(locale, "common.networkError"))
+        if (!res.ok) throw new Error()
         const image = await QRCode.toDataURL(data.scanURL, {
           width: 240,
           margin: 1,
@@ -155,8 +157,8 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
           setQrImage(image)
         }
       })
-      .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : t(locale, "common.networkError"))
+      .catch(() => {
+        if (!cancelled) setError(t(locale, "common.networkError"))
       })
     return () => { cancelled = true }
   }, [step, qrRefreshKey, locale])
@@ -175,7 +177,13 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
           body: JSON.stringify({ scanToken: qrLogin?.scanToken, browserSecret: qrLogin?.browserSecret, locale }),
         })
         const data = await res.json()
-        if (!res.ok) throw new Error(data.error || t(locale, "common.verifyFailed"))
+        if (cancelled) return
+        if (res.status === 404 || res.status === 410) {
+          setError(t(locale, "login.qrExpired"))
+          return
+        }
+        if (!res.ok) throw new Error()
+        setError("")
         if (data.status === "authenticated") {
           setQrConfirmed(true)
           onSuccess({
@@ -193,8 +201,8 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
         } else if (data.status === "confirmed") {
           setQrConfirmed(true)
         }
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : t(locale, "common.networkError"))
+      } catch {
+        if (!cancelled) setError(t(locale, "common.networkError"))
       } finally {
         requesting = false
       }
@@ -208,6 +216,9 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
   }, [step, qrLogin, locale, onSuccess])
 
   async function sendCode() {
+    if (loading) return
+    setSending(true)
+    setExpiresAt(null)
     setError("")
     setLoading(true)
     try {
@@ -217,16 +228,20 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
         body: JSON.stringify({ email, locale }),
       })
       const data = await res.json()
-      if (!res.ok) {
-        setError(data.error || t(locale, "common.sendFailed"))
+      if (!res.ok || data.success !== true || !Number.isFinite(Date.parse(data.expiresAt))) {
+        setError(t(locale, res.status === 400 ? "common.invalidEmail" : "common.sendFailed"))
         return
       }
+      const deadline = new Date(data.expiresAt)
+      setExpiresAt(deadline)
+      setCode("")
       setStep("code")
-      setCountdown(60)
+      setCountdown(Math.max(0, Math.min(60, Math.ceil((deadline.getTime() - Date.now()) / 1000))))
     } catch {
       setError(t(locale, "common.networkError"))
     } finally {
       setLoading(false)
+      setSending(false)
     }
   }
 
@@ -241,7 +256,7 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error || t(locale, "common.verifyFailed"))
+        setError(t(locale, res.status === 400 ? "common.verifyFailed" : "common.serverError"))
         setCode("")
         return
       }
@@ -269,7 +284,7 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error || t(locale, "login.googleFailed"))
+        setError(t(locale, "login.googleFailed"))
         return
       }
       onSuccess({
@@ -295,13 +310,16 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
         <CardTitle role="heading" aria-level={2} className="text-3xl font-semibold leading-tight tracking-tight text-slate-950">
           {t(locale, step === "code" ? "login.titleCode" : "login.freeStart")}
         </CardTitle>
-        {step === "code" && <CardDescription className="text-slate-500">{t(locale, "login.descCode", { email })}</CardDescription>}
+        {step === "code" && expiresAt && <CardDescription className="text-slate-500">
+          {t(locale, "login.descCode", { email: `\u2066${email}\u2069` })}{" "}
+          {t(locale, "mail.verification.valid", { expiresAt: `\u2068${expiresAt.toLocaleTimeString(localeDateCode(resolveLocale(locale)))}\u2069` })}
+        </CardDescription>}
         {step === "qrCode" && <CardDescription className="text-slate-500">{t(locale, "login.qrDescription")}</CardDescription>}
       </CardHeader>
 
       {step !== "code" && (
         <div className={styles.methods} role="group" aria-label={t(locale, "login.titleEmail")}>
-          <button type="button" aria-pressed={step === "qrCode"} onClick={() => { if (step !== "qrCode") { setStep("qrCode"); setError("") } }}>
+          <button type="button" aria-pressed={step === "qrCode"} disabled={loading} onClick={() => { if (step !== "qrCode") { setStep("qrCode"); setError("") } }}>
             <QrCode size={17} aria-hidden="true" /> {t(locale, "login.qrButton")}
           </button>
           <button type="button" aria-pressed={step === "email"} onClick={() => { if (step !== "email") { setStep("email"); setQrLogin(null); setQrImage(""); setError("") } }}>
@@ -347,6 +365,8 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
                 <Input
                   id="email"
                   type="email"
+                  dir="ltr"
+                  disabled={loading}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
@@ -357,7 +377,7 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-600">{error}</p>}
               <Button type="submit" className="min-h-12 h-auto w-full whitespace-normal bg-[#006eff] py-3 text-white shadow-none hover:bg-[#005ddd]" disabled={loading || !email}>
                 {loading && <Loader2 className="size-4 animate-spin" />}
-                {loading ? t(locale, "login.sendingEmailCode") : t(locale, "login.emailLogin")}
+                {loading ? t(locale, "login.sendingEmailCode") : t(locale, "login.sendCode")}
               </Button>
             </form>
           </div>
@@ -389,6 +409,7 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
             <div className="flex flex-col items-center gap-3">
               <InputOTP
                 aria-label={t(locale, "login.titleCode")}
+                dir="ltr"
                 maxLength={6}
                 value={code}
                 onChange={(v) => {
@@ -397,7 +418,7 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
                 }}
                 disabled={loading}
               >
-                <InputOTPGroup className="gap-2">
+                <InputOTPGroup dir="ltr" className="gap-1 sm:gap-2">
                   <InputOTPSlot index={0} className="rounded-lg border border-slate-200 bg-white text-slate-950 data-[active=true]:border-blue-500 data-[active=true]:ring-blue-100" />
                   <InputOTPSlot index={1} className="rounded-lg border border-slate-200 bg-white text-slate-950 data-[active=true]:border-blue-500 data-[active=true]:ring-blue-100" />
                   <InputOTPSlot index={2} className="rounded-lg border border-slate-200 bg-white text-slate-950 data-[active=true]:border-blue-500 data-[active=true]:ring-blue-100" />
@@ -409,7 +430,7 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-600">{error}</p>}
               {loading && (
                 <p className="flex items-center gap-2 text-sm text-slate-500">
-                  <Loader2 className="size-4 animate-spin" /> {t(locale, "login.verifying")}
+                  <Loader2 className="size-4 animate-spin" /> {t(locale, sending ? "login.sendingEmailCode" : "login.verifying")}
                 </p>
               )}
             </div>
@@ -417,6 +438,7 @@ export function LoginCard({ onSuccess, className = "" }: LoginCardProps) {
             <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
               <button
                 type="button"
+                disabled={loading}
                 onClick={() => {
                   setStep("email")
                   setCode("")

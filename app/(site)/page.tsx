@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { isRTLTeamspaceLocale } from "@/lib/teamspace/translations"
 import { LoginCard } from "@/components/login-card"
 import { Workspace } from "@/components/workspace/workspace"
 import { LanguageSwitcher } from "@/components/language-switcher"
@@ -48,6 +49,16 @@ export default function Page() {
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
   }, [])
 
+  useEffect(() => {
+    if (!ready || auth) return
+    document.documentElement.lang = locale
+    document.documentElement.dir = isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"
+    return () => {
+      document.documentElement.lang = "en"
+      document.documentElement.dir = "ltr"
+    }
+  }, [ready, auth, locale])
+
   function handleSuccess(data: Auth) {
     resetExpiredSessionHandling()
     setAuth(data)
@@ -75,7 +86,7 @@ export default function Page() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} lang={locale} dir={isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"}>
       <header className={styles.header}>
         <a href="/" className={styles.brand} aria-label="Timeprint">
           <img src="/logo.png" alt="" width={36} height={36} />
@@ -110,7 +121,7 @@ export default function Page() {
         <div className={styles.downloadIntro}>
           <h2>{t(locale, "download.title")}</h2>
           <p>{t(locale, "download.subtitle")}</p>
-          <a href="http://dl.aiboot.cloud/Timeprint-core-release.apk" target="_blank" rel="noopener noreferrer" className={styles.apk}>
+          <a href="https://github.com/luyongfugx/timeprint_apk/releases/latest/download/Timeprint-core-release.apk" target="_blank" rel="noopener noreferrer" className={styles.apk}>
             <Download size={16} aria-hidden="true" /> {t(locale, "download.downloadApk")}
           </a>
         </div>
@@ -118,13 +129,13 @@ export default function Page() {
           <p>{t(locale, "download.scanQR")}</p>
           <div className={styles.storeOptions}>
             <div className={styles.store}>
-              <img src="/appstore.png" alt="App Store QR Code" width={100} height={100} loading="lazy" />
+              <img src="/appstore.png" alt="" width={100} height={100} loading="lazy" />
               <a href="https://apps.apple.com/us/app/timeprint-timestamp-gps-camera/id6480020509">
                 <Apple size={18} aria-hidden="true" /> {t(locale, "download.appStore")}
               </a>
             </div>
             <div className={styles.store}>
-              <img src="/googleplay.png" alt="Google Play QR Code" width={100} height={100} loading="lazy" />
+              <img src="/googleplay.png" alt="" width={100} height={100} loading="lazy" />
               <a href="https://play.google.com/store/apps/details?id=com.timestampcamerafree.gpsmapcameratimemark.geotagginglocationonphoto">
                 <Play size={18} aria-hidden="true" /> {t(locale, "download.googlePlay")}
               </a>
@@ -132,6 +143,11 @@ export default function Page() {
           </div>
         </div>
       </section>
+      <footer className="flex flex-wrap justify-center gap-6 px-6 pb-8 text-sm text-slate-600">
+        <a href={`https://www.timeprint.net/${locale}/privacy`}>{t(locale, "legal.privacy")}</a>
+        <a href={`https://www.timeprint.net/${locale}/terms`}>{t(locale, "legal.terms")}</a>
+        <a href={`/deleteaccount?lang=${locale}`}>{t(locale, "deleteAccount.title")}</a>
+      </footer>
     </main>
   )
 }

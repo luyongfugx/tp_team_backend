@@ -1,6 +1,7 @@
+import { isRTLTeamspaceLocale } from "@/lib/teamspace/translations"
 import nodemailer from "nodemailer"
 import path from "path"
-import { t, type AppLocale } from "@/lib/i18n"
+import { resolveLocale, t, type AppLocale } from "@/lib/i18n"
 
 type SendMailResult = {
   ok: boolean
@@ -72,53 +73,52 @@ async function sendLoggedMail({
   attachments?: MailAttachment[]
 }): Promise<SendMailResult> {
   const transporter = getTransporter()
-  const host = process.env.SMTP_HOST
-  const port = process.env.SMTP_PORT || "465"
   const from = process.env.SMTP_FROM || process.env.SMTP_USER
 
   if (!transporter) {
     const reason = "SMTP 未配置，邮件未真实发送"
-    console.warn(`[mail:${scene}] ${reason}`, { to, subject })
+    console.warn(`[mail:${scene}] ${reason}`)
     return { ok: false, skipped: true, reason }
   }
 
-  console.log(`[mail:${scene}] 开始发送邮件`, { to, subject, from, host, port })
-
   try {
     const info = await transporter.sendMail({ from, to, subject, text, html, attachments })
-    console.log(`[mail:${scene}] 邮件发送成功`, {
-      to,
-      subject,
-      messageId: info.messageId,
-      accepted: info.accepted,
-      rejected: info.rejected,
-      response: info.response,
-    })
+    if (!info.accepted?.length || info.rejected?.length) return { ok: false, reason: "Recipient not accepted" }
+    console.log(`[mail:${scene}] SMTP accepted`, { messageId: info.messageId })
     return { ok: true, messageId: info.messageId }
   } catch (err) {
     const reason = errorMessage(err)
-    console.error(`[mail:${scene}] 邮件发送失败`, { to, subject, reason, err })
+    console.error(`[mail:${scene}] SMTP send failed`)
     return { ok: false, reason }
   }
 }
 
-export async function sendVerificationEmail(email: string, code: string, locale: AppLocale | string = "zh-Hans") {
+// The server reuses an unconsumed code until its original deadline. A resend
+// must show that same instant, even if only a few seconds are left.
+export function verificationMail(code: string, expiresAt: Date, language: string) {
+  const locale = resolveLocale(language)
+  const direction = isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"
+  const deadline = expiresAt.toISOString().slice(0, 19).replace("T", " ") + " UTC"
+  const vars = { code, expiresAt: direction === "rtl" ? `\u2066${deadline}\u2069` : deadline }
+  const site = `https://www.timeprint.net/${locale}`
+  const privacy = t(locale, "legal.privacy")
+  const terms = t(locale, "legal.terms")
+
   const escapedCode = escapeHtml(code)
   const subject = t(locale, "mail.verification.subject")
-  const validText = t(locale, "mail.verification.valid")
+  const validText = t(locale, "mail.verification.valid", vars)
   const ignoreText = t(locale, "mail.verification.ignore")
   const teamText = t(locale, "mail.verification.team")
 
-  return sendLoggedMail({
-    to: email,
+  return {
     subject,
-    text: t(locale, "mail.verification.text", { code }),
+    text: [t(locale, "mail.verification.text", vars), `${privacy} ${site}/privacy`, `${terms} ${site}/terms`].join("\n\n"),
     html: `
-      <div style="margin: 0; padding: 0; background: #f6f7f9;">
+      <div lang="${locale}" dir="${direction}" style="margin: 0; padding: 0; background: #f6f7f9; overflow-wrap: anywhere;">
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 40px 18px;">
           <div style="background: #ffffff; border: 1px solid #edf0f3; border-radius: 18px; padding: 36px 32px; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);">
             <img src="cid:timeprint-app-icon" width="60" height="60" alt="Timeprint" style="display: block; width: 60px; height: 60px; border-radius: 14px; margin: 0 0 34px;" />
-            <div style="font-size: 48px; line-height: 1; font-weight: 800; letter-spacing: 8px; color: #050505; margin: 0 0 24px;">
+            <div dir="ltr" style="font-size: 36px; line-height: 1; font-weight: 800; letter-spacing: 4px; color: #050505; margin: 0 0 24px;">
               ${escapedCode}
             </div>
             <p style="color: #111827; font-size: 20px; line-height: 1.5; margin: 0 0 18px;">
@@ -129,14 +129,14 @@ export async function sendVerificationEmail(email: string, code: string, locale:
             </p>
             <p style="color: #111827; font-size: 20px; line-height: 1.5; margin: 34px 0 0;">
               ${escapeHtml(teamText)}<br />
-              <a href="https://timeprint.net" style="color: #1683d8; text-decoration: none;">timeprint.net</a>
+              <a href="${site}" style="color: #1683d8; text-decoration: none;">timeprint.net</a>
             </p>
           </div>
-          <div style="color: #9ca3af; font-size: 15px; line-height: 1.6; text-align: center; margin-top: 28px;">
-            © Timeprint 2026<br />
-            <a href="https://timeprint.net/privacy" style="color: #9ca3af; text-decoration: none;">Privacy</a>
+          <div style="color: #586477; font-size: 15px; line-height: 1.6; text-align: center; margin-top: 28px;">
+            © Timeprint ${new Date().getUTCFullYear()}<br />
+            <a href="${site}/privacy" style="color: #586477; text-decoration: none;">${escapeHtml(privacy)}</a>
             <span style="padding: 0 12px;">|</span>
-            <a href="https://timeprint.net/terms" style="color: #9ca3af; text-decoration: none;">Terms</a>
+            <a href="${site}/terms" style="color: #586477; text-decoration: none;">${escapeHtml(terms)}</a>
           </div>
         </div>
       </div>
@@ -150,17 +150,21 @@ export async function sendVerificationEmail(email: string, code: string, locale:
         contentType: "image/png",
       },
     ],
-  })
+  }
 }
 
-export async function sendTeamInviteEmail({
+export async function sendVerificationEmail(email: string, code: string, locale: AppLocale | string, expiresAt: Date) {
+  return sendLoggedMail({ to: email, ...verificationMail(code, expiresAt, locale) })
+}
+
+export function teamInviteMail({
   email,
   groupName,
   inviterName,
   inviteCode,
   memberCount,
   photoCount,
-  locale = "zh-Hans",
+  locale: language = "zh-Hans",
 }: {
   email: string
   groupName: string
@@ -170,6 +174,14 @@ export async function sendTeamInviteEmail({
   photoCount: number
   locale?: AppLocale | string
 }) {
+  const locale = resolveLocale(language)
+  const direction = isRTLTeamspaceLocale(locale) ? "rtl" : "ltr"
+  const name = (value: string) => {
+    const clean = value.replace(/[\r\n]+/g, " ")
+    return direction === "rtl" ? `\u2068${clean}\u2069` : clean
+  }
+  inviterName = name(inviterName)
+  groupName = name(groupName)
   const link = inviteLink(inviteCode)
   const escapedGroupName = escapeHtml(groupName)
   const content = t(locale, "mail.invite.text", { inviterName, groupName, link })
@@ -178,12 +190,12 @@ export async function sendTeamInviteEmail({
   const button = t(locale, "mail.invite.button")
   const stats = t(locale, "mail.invite.stats", { memberCount, photoCount })
 
-  return sendLoggedMail({
+  return {
     to: email,
     subject: t(locale, "mail.invite.subject", { inviterName, groupName }),
-    text: content,
+    text: `${content}\n\n${stats}`,
     html: `
-      <div style="margin: 0; padding: 0; background: #f6f7f9;">
+      <div lang="${locale}" dir="${direction}" style="margin: 0; padding: 0; background: #f6f7f9; overflow-wrap: anywhere;">
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 40px 18px;">
           <div style="background: #ffffff; border: 1px solid #edf0f3; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);">
             <div style="padding: 34px 32px 28px;">
@@ -203,7 +215,7 @@ export async function sendTeamInviteEmail({
               <p style="color: #5f6368; font-size: 21px; line-height: 1.5; margin: 0 0 34px;">
                 ${escapeHtml(description)}
               </p>
-              <a href="${link}" style="display: block; background: #1f456d; color: #ffffff; text-decoration: none; text-align: center; font-size: 21px; font-weight: 700; padding: 17px 22px; border-radius: 10px;">
+              <a href="${escapeHtml(link)}" style="display: block; background: #1f456d; color: #ffffff; text-decoration: none; text-align: center; font-size: 21px; font-weight: 700; padding: 17px 22px; border-radius: 10px;">
                 ${escapeHtml(button)}
               </a>
             </div>
@@ -233,5 +245,9 @@ export async function sendTeamInviteEmail({
         contentType: "image/png",
       },
     ],
-  })
+  }
+}
+
+export async function sendTeamInviteEmail(options: Parameters<typeof teamInviteMail>[0]) {
+  return sendLoggedMail(teamInviteMail(options))
 }

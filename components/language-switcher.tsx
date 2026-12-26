@@ -66,7 +66,7 @@ export function LanguageSwitcher({
 
       {open && (
         <div
-          className="absolute right-0 top-[calc(100%+10px)] w-[min(42rem,calc(100vw-2rem))] overflow-hidden rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg"
+          className="absolute end-0 top-[calc(100%+10px)] w-[min(42rem,calc(100vw-2rem))] overflow-hidden rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg"
           role="listbox"
         >
           <div className="relative mb-2">
@@ -95,7 +95,7 @@ export function LanguageSwitcher({
                       key={option.value}
                       type="button"
                       onClick={() => selectLocale(option.value)}
-                      className={`min-w-0 rounded-md px-2 py-2 text-left text-sm font-medium leading-tight transition hover:bg-muted ${
+                      className={`min-w-0 rounded-md px-2 py-2 text-start text-sm font-medium leading-tight transition hover:bg-muted ${
                         option.value === current.value ? "bg-muted text-foreground" : "text-foreground/85"
                       }`}
                       role="option"

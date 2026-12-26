@@ -1,3 +1,4 @@
+import { headers } from "next/headers"
 import { verifiedShareAttribution } from "@/lib/web/share-attribution"
 import { loadTeamspaceTranslations } from "@/lib/teamspace/translations"
 import { notFound } from "next/navigation"
@@ -18,7 +19,7 @@ export default async function ProjectPhotosPage({
 }) {
   const { projectID: rawProjectID } = await params
   const query = await searchParams
-  const locale = resolveLocale(firstParam(query.lang) || firstParam(query.locale) || firstParam(query.language))
+  const locale = resolveLocale(firstParam(query.lang) || firstParam(query.locale) || firstParam(query.language) || (await headers()).get("accept-language") || "en")
   const projectID = Number(rawProjectID)
   if (!/^[1-9]\d*$/.test(rawProjectID) || !Number.isSafeInteger(projectID) || projectID > 2147483647) notFound()
 
